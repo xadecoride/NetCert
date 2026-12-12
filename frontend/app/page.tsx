@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
@@ -21,11 +20,6 @@ import {
   Trophy,
   CheckCircle,
 } from "@phosphor-icons/react";
-
-const NetworkTopology3D = dynamic(() => import("@/components/landing/NetworkTopology3D"), {
-  ssr: false,
-  loading: () => <div className="min-h-[320px] w-full animate-pulse bg-coal-900" aria-hidden="true" />,
-});
 
 /* Данные сохранены от прежних версий (треки/фичи/сертификации из i18n и списков). */
 const tracks = [
@@ -52,19 +46,9 @@ const certifications = [
 export default function LandingPage() {
   const { t } = useTranslation();
   const { openPalette, openHelp } = useHotkeys();
-  const [use3D, setUse3D] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const routeLineRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const update = () => setUse3D(mq.matches && !reduced);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -112,7 +96,7 @@ export default function LandingPage() {
               <Network className="h-3 w-3" weight="fill" aria-hidden="true" />
               {t("landing.badge")}
             </Badge>
-            <h1 className="font-display text-4xl font-bold leading-[1.08] text-coal-950 dark:text-coal-50 sm:text-5xl xl:text-6xl">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.12] tracking-normal text-coal-950 [text-wrap:balance] dark:text-coal-50 sm:text-5xl xl:text-6xl">
               {t("landing.title")}
               <span className="block">{t("landing.titleAccent")}</span>
             </h1>
@@ -156,19 +140,15 @@ export default function LandingPage() {
 
           <div className="hud-panel relative overflow-hidden lg:col-span-7">
             <div className="flex items-center justify-between border-b border-coal-200 px-4 py-2.5 dark:border-coal-800">
-              <span className="font-mono text-[11px] tracking-widest text-coal-500 dark:text-coal-400">TOPOLOGY / LIVE</span>
+              <span className="font-mono text-[11px] tracking-widest text-coal-500 dark:text-coal-400">TOPOLOGY / 2D</span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-coal-500 dark:text-coal-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-signal-500" aria-hidden="true" />
-                DRAG TO ROTATE
+                CORE / PE / CE
               </span>
             </div>
-            {use3D ? (
-              <NetworkTopology3D className="h-[340px] bg-coal-950 sm:h-[420px]" />
-            ) : (
-              <div style={{ backgroundColor: "var(--svg-bg)" }}>
-                <TopologyAnimation className="p-4 sm:p-8" />
-              </div>
-            )}
+            <div style={{ backgroundColor: "var(--svg-bg)" }}>
+              <TopologyAnimation className="p-4 sm:p-8" />
+            </div>
           </div>
         </div>
 
@@ -176,8 +156,8 @@ export default function LandingPage() {
         <div className="mt-6 grid grid-cols-2 border border-coal-300 bg-white dark:border-coal-800 dark:bg-coal-950 lg:grid-cols-4">
           {metricFields.map((f, i) => (
             <div key={f.label} className={`px-4 py-3 ${i > 0 ? "border-l border-coal-200 dark:border-coal-800" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-coal-200 dark:max-lg:border-coal-800" : ""}`}>
-              <div className="font-mono text-[11px] text-coal-500 dark:text-coal-400">{f.label}</div>
-              <div className="mt-0.5 font-mono text-xl font-bold text-coal-950 dark:text-coal-50">{f.value}</div>
+              <div className="text-xs font-medium text-coal-600 dark:text-coal-300">{f.label}</div>
+              <div className={i === 3 ? "mt-0.5 text-base font-semibold text-coal-800 dark:text-coal-200" : "mt-0.5 font-mono text-xl font-bold text-coal-950 dark:text-coal-50"}>{f.value}</div>
             </div>
           ))}
         </div>
@@ -193,24 +173,24 @@ export default function LandingPage() {
         </div>
 
         <div className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
-          <div className="absolute left-0 right-0 top-4 hidden h-[2px] bg-coal-200 dark:bg-coal-800 md:block" aria-hidden="true">
+          <div className="absolute left-[16.66%] right-[16.66%] top-4 hidden h-[2px] bg-coal-200 dark:bg-coal-800 md:block" aria-hidden="true">
             <div ref={routeLineRef} className="h-full origin-left bg-signal-500" />
           </div>
           {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.titleKey} className="relative" data-reveal>
+              <div key={feature.titleKey} className="relative flex h-full flex-col" data-reveal>
                 <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-coal-950 bg-white font-mono text-sm font-bold text-coal-950 dark:border-coal-50 dark:bg-coal-1000 dark:text-coal-50" aria-hidden="true">
                   {i + 1}
                 </span>
-                <Icon className="mt-5 h-6 w-6 text-signal-600 dark:text-signal-400" weight="fill" aria-hidden="true" />
+                <Icon className="mt-5 h-7 w-7 text-signal-600 dark:text-signal-400" weight="regular" aria-hidden="true" />
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-coal-950 dark:text-coal-50">
                   {t(`landing.${feature.titleKey}` as never)}
                 </h3>
-                <p className="mt-2 leading-relaxed text-coal-600 dark:text-coal-300">
+                <p className="mt-2 text-[15px] leading-relaxed text-coal-700 dark:text-coal-200">
                   {t(`landing.${feature.descKey}` as never)}
                 </p>
-                <p className="mt-4 font-mono text-sm text-coal-500 dark:text-coal-400">
+                <p className="mt-auto pt-5 font-mono text-sm font-semibold text-coal-700 dark:text-coal-300">
                   {feature.value} {t(`landing.${feature.statKey}` as never).toLowerCase()}
                 </p>
               </div>

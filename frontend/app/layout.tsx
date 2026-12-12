@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { Manrope, Unbounded, JetBrains_Mono } from "next/font/google";
+import { Manrope, JetBrains_Mono } from "next/font/google";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-manrope",
-  display: "swap",
-});
-
-const unbounded = Unbounded({
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "700", "800"],
-  variable: "--font-unbounded",
   display: "swap",
 });
 
@@ -43,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${unbounded.variable} ${jbMono.variable} dark`}
+      className={`${manrope.variable} ${jbMono.variable} dark`}
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] antialiased">

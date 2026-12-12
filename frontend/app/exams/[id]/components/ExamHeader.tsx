@@ -71,7 +71,7 @@ export function ExamHeader({
             {formatTime(timeLeft)}
           </Badge>
           <Button
-            variant="danger"
+            variant="outline"
             size="sm"
             onClick={() => {
               if (confirm(confirmText)) {
@@ -79,7 +79,7 @@ export function ExamHeader({
               }
             }}
             disabled={submitting}
-            className="hidden sm:flex"
+            className="hidden border-red-400/60 text-red-600 hover:bg-red-50 dark:border-red-500/50 dark:text-red-400 dark:hover:bg-red-950 sm:flex"
           >
             {submitting ? (
               <Spinner className="h-4 w-4 mr-1.5" />

@@ -15,7 +15,6 @@ import {
   Layout,
   BookOpen,
   Gear,
-  SignOut,
   List,
   X,
   ComputerTower,
@@ -24,6 +23,7 @@ import {
   Moon,
   Translate,
   MagnifyingGlass,
+  DoorOpen,
 } from "@phosphor-icons/react";
 
 export function Header() {
@@ -58,7 +58,7 @@ export function Header() {
   const toggleLocale = () => setLocale(locale === "en" ? "ru" : "en");
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] w-full border-b border-coal-200 bg-white dark:border-coal-800 dark:bg-coal-950">
+    <header className="sticky top-0 z-[var(--z-sticky)] w-full border-b-2 border-coal-300 bg-white dark:border-coal-700 dark:bg-coal-950">
       <div className="container-page px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
@@ -146,7 +146,7 @@ export function Header() {
                   </span>
                 </div>
                 <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Sign out">
-                  <SignOut className="h-4 w-4" weight="regular" />
+                  <DoorOpen className="h-4 w-4" weight="regular" />
                 </Button>
               </div>
             ) : (
@@ -231,7 +231,7 @@ export function Header() {
                   onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors"
                 >
-                  <SignOut className="h-4 w-4" weight="regular" />
+                  <DoorOpen className="h-4 w-4" weight="regular" />
                   {t("nav.signOut")}
                 </button>
               ) : (

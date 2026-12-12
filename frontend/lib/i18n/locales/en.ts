@@ -25,7 +25,7 @@ export const en = {
     getStarted: "Get Started Free",
     signIn: "Sign In",
     freeForever: "Free forever",
-    noRegistration: "No registration required to browse",
+    noRegistration: "No account — just an access token",
     tracks: "Tracks",
     tracksTitle: "Certification Tracks",
     tracksSubtitle:

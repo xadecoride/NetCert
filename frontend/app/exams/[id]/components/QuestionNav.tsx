@@ -53,7 +53,7 @@ export function QuestionNav({
         </button>
       </div>
 
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="grid grid-cols-4 gap-1.5">
         {questionIds.map((qId, idx) => {
           const isAnswered = !!answers[qId];
           const isFlagged = flagged.has(qId);
@@ -79,19 +79,19 @@ export function QuestionNav({
 
       <div className="mt-6 space-y-2">
         <div className="flex items-center gap-2 text-xs text-coal-500">
-          <div className="w-3 h-3 rounded bg-signal-500/20" />
+          <div className="h-3.5 w-3.5 rounded-sm border border-signal-500 bg-signal-500/30" />
           <span>
             {answeredLabel} ({answeredCount})
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs text-coal-500">
-          <div className="w-3 h-3 rounded bg-coal-800" />
+          <div className="h-3.5 w-3.5 rounded-sm border border-coal-300 bg-coal-100 dark:border-coal-600 dark:bg-coal-800" />
           <span>
             {unansweredLabel} ({total - answeredCount})
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs text-coal-500">
-          <div className="w-3 h-3 rounded border border-amber-500" />
+          <div className="h-3.5 w-3.5 rounded-sm border border-amber-500 bg-amber-500/20" />
           <span>
             {flaggedLabel} ({flagged.size})
           </span>

@@ -15,7 +15,7 @@ import {
   House,
   Key,
   Moon,
-  SignOut,
+  DoorOpen,
   Sun,
   Translate,
   X,
@@ -189,7 +189,7 @@ export function HotkeyProvider({ children }: { children: ReactNode }) {
                     </Command.Item>
                   ) : (
                     <Command.Item value="sign out logout" onSelect={() => run(() => { logout(); router.push("/auth"); })} className="flex h-10 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm text-coal-700 data-[selected=true]:bg-coal-100 data-[selected=true]:text-coal-950 dark:text-coal-300 dark:data-[selected=true]:bg-coal-900 dark:data-[selected=true]:text-coal-50">
-                      <SignOut className="h-4 w-4" aria-hidden="true" />
+                      <DoorOpen className="h-4 w-4" aria-hidden="true" />
                       <span className="flex-1">{t("nav.signOut")}</span>
                     </Command.Item>
                   )}

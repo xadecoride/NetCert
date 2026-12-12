@@ -59,7 +59,7 @@ export function OptionsList({
               className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
                 isSelected
                   ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
-                  : "border-coal-200 hover:border-coal-400 text-coal-700 hover:text-coal-900 bg-white dark:border-coal-800 dark:hover:border-coal-600 dark:text-coal-300 dark:hover:text-white dark:bg-coal-900"
+                  : "border-coal-300 bg-white font-medium text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -91,7 +91,7 @@ export function OptionsList({
             className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
               isSelected
                 ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
-                : "border-coal-200 hover:border-coal-400 text-coal-700 hover:text-coal-900 bg-white dark:border-coal-800 dark:hover:border-coal-600 dark:text-coal-300 dark:hover:text-white dark:bg-coal-900"
+                : "border-coal-300 bg-white font-medium text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
             }`}
           >
             <div className="flex items-center gap-3">

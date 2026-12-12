@@ -25,7 +25,7 @@ export const ru: Record<string, any> = {
     getStarted: "Начать бесплатно",
     signIn: "Войти",
     freeForever: "Навсегда бесплатно",
-    noRegistration: "Регистрация не обязательна",
+    noRegistration: "Аккаунт не нужен, только токен доступа",
     tracks: "Треки",
     tracksTitle: "Сертификационные треки",
     tracksSubtitle:
@@ -59,7 +59,7 @@ export const ru: Record<string, any> = {
     statsLabs: "Лабораторий",
     statsTracks: "Треков",
     statsMetrics: "Метрик",
-    statsSelfHosted: "Self-hostable",
+    statsSelfHosted: "Локальная установка",
 
     trackAvailable: "Доступно",
     trackRoadmap: "Roadmap",
@@ -195,7 +195,7 @@ export const ru: Record<string, any> = {
     submitExam: "Завершить экзамен",
     previous: "Назад",
     next: "Далее",
-    flag: "Отметить",
+    flag: "Отметить вопрос",
     congratulations: "Поздравляем!",
     keepPracticing: "Продолжайте практиковаться",
     youPassed: "Вы сдали экзамен!",

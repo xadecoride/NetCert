@@ -19,17 +19,17 @@
   --color-coal-950: #0e0e11;
   --color-coal-1000: #09090b;
 
-  /* Signal — точечный акцент (#FF5500 QuestLog) */
-  --color-signal-50: #fff3eb;
-  --color-signal-100: #ffe4d1;
-  --color-signal-200: #ffc9a3;
-  --color-signal-300: #ffa26b;
-  --color-signal-400: #ff7a33;
-  --color-signal-500: #ff5500;
-  --color-signal-600: #e64a00;
-  --color-signal-700: #c23d00;
-  --color-signal-800: #9a2f00;
-  --color-signal-900: #732300;
+  /* Signal — голубой Cisco (#049FD9 семейство) вместо оранжевого */
+  --color-signal-50: #e6f7fd;
+  --color-signal-100: #cdeffb;
+  --color-signal-200: #a3e2f7;
+  --color-signal-300: #6fcbee;
+  --color-signal-400: #38b4e0;
+  --color-signal-500: #0288c2;
+  --color-signal-600: #036a9e;
+  --color-signal-700: #02567f;
+  --color-signal-800: #06445f;
+  --color-signal-900: #073044;
 
   /* Mint — вторичный цвет данных */
   --color-mint-50: #e6f7f3;
@@ -51,9 +51,9 @@
   --color-accent: #0e8a6d;
   --color-accent-foreground: #e6f7f3;
 
-  /* Типографика: Unbounded display + Manrope body + JetBrains Mono */
+  /* Типографика: Manrope (display extrabold + body) + JetBrains Mono */
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
-  --font-display: var(--font-unbounded), "Unbounded", var(--font-manrope), sans-serif;
+  --font-display: var(--font-manrope), "Manrope", system-ui, sans-serif;
   --font-mono: var(--font-jbmono), "JetBrains Mono", monospace;
   --font-family-sans: var(--font-sans);
   --font-family-mono: var(--font-mono);
@@ -87,7 +87,7 @@
   --svg-bg: #eceef0;
   --svg-device-router: #131316;
   --svg-device-switch: #45454d;
-  --svg-line-active: #e64a00;
+  --svg-line-active: #027fb0;
   --svg-line-accent: #0e8a6d;
   --svg-line-down: #c0392b;
   --svg-line-warning: #b97a12;
@@ -99,7 +99,7 @@
   --svg-bg: #09090b;
   --svg-device-router: #f4f4f5;
   --svg-device-switch: #a1a1aa;
-  --svg-line-active: #ff5500;
+  --svg-line-active: #38bdf8;
   --svg-line-accent: #57bfa9;
   --svg-line-down: #f87171;
   --svg-line-warning: #f59e0b;
@@ -135,7 +135,7 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 85, 0, 0.35);
+  background: rgba(2, 136, 194, 0.35);
 }
 
 /* ── HUD panel: hairline-рамка, без теней и стекла ─────────── */

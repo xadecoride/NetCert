@@ -371,9 +371,10 @@ export default function ExamSessionPage() {
       )}
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-6 lg:p-8">
+        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           {currentQuestion && (
-            <div className="max-w-3xl mx-auto">
+            <div className="mx-auto flex min-h-full w-full max-w-[880px] flex-col justify-center">
               <QuestionCard
                 question={currentQuestion}
                 index={currentIndex}
@@ -390,9 +391,12 @@ export default function ExamSessionPage() {
                 typeCommand={t("exam.typeCommand")}
                 fillBlankHint={t("exam.fillBlankHint")}
               />
-
-              {/* Navigation buttons */}
-              <div className="flex items-center justify-between mt-8">
+            </div>
+          )}
+        </div>
+        {/* Bottom navigation bar (desktop): зафиксирована внизу колонки вопроса */}
+        <div className="hidden border-t-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 lg:block">
+          <div className="mx-auto flex w-full max-w-[880px] items-center justify-between">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -420,9 +424,8 @@ export default function ExamSessionPage() {
                   {t("exam.next")}
                   <CaretRight className="h-4 w-4 ml-2" weight="regular" />
                 </Button>
-              </div>
-            </div>
-          )}
+          </div>
+        </div>
         </div>
 
         <QuestionNav
@@ -443,7 +446,7 @@ export default function ExamSessionPage() {
       </div>
 
       {/* Mobile bottom nav */}
-      <div className="lg:hidden flex items-center justify-between p-4 border-t border-coal-800 bg-coal-900">
+      <div className="flex items-center justify-between border-t-2 border-coal-900 bg-white p-4 dark:border-coal-100 dark:bg-coal-950 lg:hidden">
         <Button
           variant="ghost"
           size="sm"
