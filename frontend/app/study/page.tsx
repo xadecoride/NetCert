@@ -28,7 +28,7 @@ import { tracksApi, studyProgressApi } from "@/lib/api";
 import { springTransition, staggerContainer, fadeInUp } from "@/lib/motion";
 
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -55,10 +55,10 @@ const trackLabels: Record<string, string> = {
 
 const sectionBg: Record<GuideSection["type"], string> = {
   text: "",
-  code: "bg-zinc-900 dark:bg-zinc-950 border border-zinc-800",
-  command: "bg-black border border-zinc-800",
-  note: "bg-sky-900/10 border border-sky-800/20",
-  tip: "bg-emerald-900/10 border border-emerald-800/20",
+  code: "bg-coal-900 dark:bg-coal-1000 border border-coal-800",
+  command: "bg-black border border-coal-800",
+  note: "bg-mint-900/10 border border-mint-800/20",
+  tip: "bg-signal-900/10 border border-signal-800/20",
   warning: "bg-amber-900/10 border border-amber-800/20",
 };
 
@@ -71,11 +71,11 @@ function CopyButton({ text }: { text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="absolute top-2 right-2 p-1.5 rounded-lg bg-zinc-800/50 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 transition-all opacity-0 group-hover:opacity-100"
+      className="absolute top-2 right-2 p-1.5 rounded-lg bg-coal-800/50 hover:bg-coal-700 text-coal-400 hover:text-coal-200 transition-all opacity-0 group-hover:opacity-100"
       title="Copy"
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-400" weight="bold" />
+        <Check className="h-3.5 w-3.5 text-signal-400" weight="bold" />
       ) : (
         <Copy className="h-3.5 w-3.5" weight="regular" />
       )}
@@ -88,7 +88,7 @@ function SectionBlock({ section }: { section: GuideSection }) {
     return (
       <div className="relative group">
         <pre
-          className={`${sectionBg[section.type]} text-zinc-200 font-mono text-sm p-4 rounded-md overflow-x-auto leading-relaxed`}
+          className={`${sectionBg[section.type]} text-coal-200 font-mono text-sm p-4 rounded-md overflow-x-auto leading-relaxed`}
         >
           <code>{section.content}</code>
         </pre>
@@ -100,21 +100,21 @@ function SectionBlock({ section }: { section: GuideSection }) {
   if (section.type === "note" || section.type === "tip" || section.type === "warning") {
     const icon =
       section.type === "note" ? (
-        <BookOpen className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" weight="fill" />
+        <BookOpen className="h-4 w-4 text-mint-400 shrink-0 mt-0.5" weight="fill" />
       ) : section.type === "tip" ? (
-        <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" weight="bold" />
+        <Check className="h-4 w-4 text-signal-400 shrink-0 mt-0.5" weight="bold" />
       ) : (
         <ArrowsDownUp className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" weight="fill" />
       );
     return (
       <div className={`${sectionBg[section.type]} rounded-md p-4 flex gap-3`}>
         {icon}
-        <p className="text-sm text-zinc-300 whitespace-pre-wrap leading-relaxed">{section.content}</p>
+        <p className="text-sm text-coal-300 whitespace-pre-wrap leading-relaxed">{section.content}</p>
       </div>
     );
   }
 
-  return <p className="text-zinc-300 leading-relaxed text-sm">{section.content}</p>;
+  return <p className="text-coal-300 leading-relaxed text-sm">{section.content}</p>;
 }
 
 function TopicDetail({ guide, completed, onToggle }: { guide: TechnologyGuide; completed: boolean; onToggle: () => void }) {
@@ -154,14 +154,14 @@ function TopicDetail({ guide, completed, onToggle }: { guide: TechnologyGuide; c
             )}
           </Button>
         </div>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{guide.summary}</p>
+        <p className="text-sm text-coal-500 dark:text-coal-400">{guide.summary}</p>
         <div className="space-y-4">
           {guide.sections.map((section, idx) => (
             <div key={idx} className="space-y-2">
               {section.title && (
-                <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <h4 className="text-sm font-semibold text-coal-900 dark:text-coal-100 flex items-center gap-2">
                   {section.type === "code" || section.type === "command" ? (
-                    <Code className="h-3.5 w-3.5 text-emerald-500" weight="fill" />
+                    <Code className="h-3.5 w-3.5 text-signal-500" weight="fill" />
                   ) : null}
                   {section.title}
                 </h4>
@@ -250,17 +250,17 @@ function StudyPageContent() {
             {guides.length > 0 && (
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    <Gauge className="h-4 w-4 text-emerald-500" weight="fill" />
+                  <div className="flex items-center gap-2 text-sm font-medium text-coal-700 dark:text-coal-300">
+                    <Gauge className="h-4 w-4 text-signal-500" weight="fill" />
                     {t("studyPage.studyProgress")}
                   </div>
-                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  <span className="text-sm font-semibold text-coal-900 dark:text-coal-100">
                     {completedCount} / {guides.length} ({progressPercent}%)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-coal-200 dark:bg-coal-800 rounded-full overflow-hidden">
                   <motion.div
-                    className="h-full bg-emerald-500 rounded-full"
+                    className="h-full bg-signal-500 rounded-full"
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPercent}%` }}
                     transition={{ type: "spring", stiffness: 100, damping: 20 }}
@@ -274,8 +274,8 @@ function StudyPageContent() {
                 onClick={() => setActiveTrack("all")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                   activeTrack === "all"
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                    ? "bg-coal-900 text-white dark:bg-white dark:text-coal-900"
+                    : "bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 hover:bg-coal-200 dark:hover:bg-coal-700"
                 }`}
               >
                 All tracks
@@ -286,8 +286,8 @@ function StudyPageContent() {
                   onClick={() => setActiveTrack(track.slug)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                     activeTrack === track.slug
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
-                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                      ? "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
+                      : "bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 hover:bg-coal-200 dark:hover:bg-coal-700"
                   }`}
                 >
                   {track.name}
@@ -326,32 +326,32 @@ function StudyPageContent() {
                 className="contents"
               >
                 <div className="h-full">
-                  <BentoCard className="h-full flex flex-col p-0">
+                  <Card className="h-full flex flex-col p-0">
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : guide.id)}
                       className="text-left w-full p-6 flex flex-col h-full"
                     >
                       <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="p-2.5 rounded-md bg-emerald-100 dark:bg-emerald-900/20">
-                          <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
+                        <div className="p-2.5 rounded-md bg-signal-100 dark:bg-signal-900/20">
+                          <Icon className="h-5 w-5 text-signal-600 dark:text-signal-400" weight="fill" />
                         </div>
                         <div className="flex items-center gap-1.5">
                           {completed ? (
-                            <CheckCircle className="h-5 w-5 text-emerald-500" weight="fill" />
+                            <CheckCircle className="h-5 w-5 text-signal-500" weight="fill" />
                           ) : (
-                            <Circle className="h-5 w-5 text-zinc-300 dark:text-zinc-600" weight="regular" />
+                            <Circle className="h-5 w-5 text-coal-300 dark:text-coal-600" weight="regular" />
                           )}
                           <CaretDown
-                            className={`h-4 w-4 text-zinc-400 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                            className={`h-4 w-4 text-coal-400 transition-transform ${isExpanded ? "rotate-180" : ""}`}
                             weight="bold"
                           />
                         </div>
                       </div>
 
-                      <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100 mb-1">
+                      <h3 className="font-semibold text-lg text-coal-900 dark:text-coal-100 mb-1">
                         {guide.title}
                       </h3>
-                      <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 flex-1">
+                      <p className="text-sm text-coal-500 dark:text-coal-400 line-clamp-2 flex-1">
                         {guide.summary}
                       </p>
 
@@ -370,7 +370,7 @@ function StudyPageContent() {
                         )}
                       </AnimatePresence>
                     </button>
-                  </BentoCard>
+                  </Card>
                 </div>
               </motion.div>
             );
@@ -380,11 +380,11 @@ function StudyPageContent() {
 
       {filteredGuides.length === 0 && (
         <SectionReveal className="text-center py-20">
-          <BookOpen className="h-16 w-16 mx-auto mb-4 text-zinc-300 dark:text-zinc-600" weight="light" />
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+          <BookOpen className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
+          <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             {t("studyPage.noGuidesFound")}
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400">{t("studyPage.tryChangingFilters")}</p>
+          <p className="text-coal-500 dark:text-coal-400">{t("studyPage.tryChangingFilters")}</p>
         </SectionReveal>
       )}
     </PageShell>

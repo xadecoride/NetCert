@@ -103,7 +103,7 @@ export function LabTerminal({ deviceName, wsUrl, className = "" }: LabTerminalPr
           yellow: "#d29922",
           blue: "#58a6ff",
           magenta: "#bc8cff",
-          cyan: "#39c5cf",
+          cyan: "#39c5cf",  // xterm ANSI key (API), не дизайн-токен
           white: "#b1bac4",
           brightBlack: "#6e7681",
           brightRed: "#ffa198",

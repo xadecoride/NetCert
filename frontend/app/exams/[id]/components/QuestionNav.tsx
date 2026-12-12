@@ -38,15 +38,15 @@ export function QuestionNav({
   const answeredCount = questionIds.filter((id) => !!answers[id]).length;
 
   return (
-    <div className="hidden w-64 overflow-y-auto border-l-2 border-zinc-900 bg-white p-4 dark:border-zinc-100 dark:bg-[#16324f] lg:block">
+    <div className="hidden w-64 overflow-y-auto border-l-2 border-coal-900 bg-white p-4 dark:border-coal-100 dark:bg-[#16324f] lg:block">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Questions</h3>
+        <h3 className="text-sm font-medium text-coal-500 dark:text-coal-400">Questions</h3>
         <button
           onClick={onToggleFlag}
           className={`p-1.5 rounded-lg transition-colors ${
             flagged.has(questionIds[currentIndex])
               ? "text-amber-400 bg-amber-400/10"
-              : "text-zinc-500 hover:text-zinc-300"
+              : "text-coal-500 hover:text-coal-300"
           }`}
         >
           <Flag className="h-4 w-4" weight="regular" />
@@ -65,10 +65,10 @@ export function QuestionNav({
               onClick={() => onGoTo(idx)}
               className={`w-8 h-8 rounded-lg text-xs font-medium transition-all ${
                 isCurrent
-                  ? "ring-2 ring-emerald-500 bg-emerald-500/20 text-zinc-900 dark:text-white"
+                  ? "ring-2 ring-signal-500 bg-signal-500/20 text-coal-900 dark:text-white"
                   : isAnswered
-                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                  ? "bg-signal-500/20 text-signal-600 dark:text-signal-400"
+                  : "bg-coal-100 text-coal-600 hover:bg-coal-200 dark:bg-coal-800 dark:text-coal-400 dark:hover:bg-coal-700"
               } ${isFlagged ? "ring-1 ring-amber-500" : ""}`}
             >
               {idx + 1}
@@ -78,19 +78,19 @@ export function QuestionNav({
       </div>
 
       <div className="mt-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
-          <div className="w-3 h-3 rounded bg-emerald-500/20" />
+        <div className="flex items-center gap-2 text-xs text-coal-500">
+          <div className="w-3 h-3 rounded bg-signal-500/20" />
           <span>
             {answeredLabel} ({answeredCount})
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
-          <div className="w-3 h-3 rounded bg-zinc-800" />
+        <div className="flex items-center gap-2 text-xs text-coal-500">
+          <div className="w-3 h-3 rounded bg-coal-800" />
           <span>
             {unansweredLabel} ({total - answeredCount})
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
+        <div className="flex items-center gap-2 text-xs text-coal-500">
           <div className="w-3 h-3 rounded border border-amber-500" />
           <span>
             {flaggedLabel} ({flagged.size})

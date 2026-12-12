@@ -42,7 +42,7 @@ const NodeShell = memo(function NodeShell({
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-2 !h-2 !border-2 !bg-zinc-800 !border-white/20"
+        className="!w-2 !h-2 !border-2 !bg-coal-800 !border-white/20"
         style={{ top: -5 }}
       />
 
@@ -53,7 +53,7 @@ const NodeShell = memo(function NodeShell({
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-2 !h-2 !border-2 !bg-zinc-800 !border-white/20"
+        className="!w-2 !h-2 !border-2 !bg-coal-800 !border-white/20"
         style={{ bottom: -5 }}
       />
     </div>

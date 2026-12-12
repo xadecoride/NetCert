@@ -127,7 +127,7 @@ function WsIndicator({ connected }: { connected: boolean }) {
     <div className="flex items-center gap-1.5 text-[10px] font-mono">
       <div
         className={`w-1.5 h-1.5 rounded-full ${
-          connected ? "bg-emerald-500" : "bg-red-500"
+          connected ? "bg-signal-500" : "bg-red-500"
         }`}
       />
       <span style={{ color: "var(--svg-text-secondary, #94a3b8)" }}>
@@ -155,8 +155,8 @@ function ToolBtn({
       title={title}
       className={`p-1.5 rounded-md transition-all duration-150 hover:scale-105 active:scale-95 ${
         active
-          ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
-          : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+          ? "bg-signal-100 dark:bg-signal-900/30 text-signal-600 dark:text-signal-400"
+          : "bg-coal-100 dark:bg-coal-800 text-coal-500 dark:text-coal-400 hover:bg-coal-200 dark:hover:bg-coal-700"
       }`}
     >
       <Icon className="h-3.5 w-3.5" weight={active ? "fill" : "regular"} />
@@ -366,7 +366,7 @@ function InteractiveTopologyInner({
   return (
     <div
       ref={reactFlowRef}
-      className={`relative w-full h-full min-h-[400px] rounded-md overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 ${className}`}
+      className={`relative w-full h-full min-h-[400px] rounded-md overflow-hidden border border-coal-200 dark:border-coal-800 bg-coal-50 dark:bg-coal-1000 ${className}`}
     >
       <ReactFlow
         nodes={nodes}
@@ -392,7 +392,7 @@ function InteractiveTopologyInner({
         nodesFocusable
         edgesFocusable
         deleteKeyCode={null}
-        className="bg-zinc-50 dark:bg-zinc-950"
+        className="bg-coal-50 dark:bg-coal-1000"
       >
         <Background
           variant={BackgroundVariant.Dots}
@@ -421,32 +421,32 @@ function InteractiveTopologyInner({
             }
             maskColor="rgba(0, 0, 0, 0.08)"
             style={{ background: "var(--svg-bg-secondary, #1e293b)" }}
-            className="!rounded-lg !border !border-zinc-200 dark:!border-zinc-800"
+            className="!rounded-lg !border !border-coal-200 dark:!border-coal-800"
           />
         )}
 
         <Controls
-          className="!rounded-lg !border !border-zinc-200 dark:!border-zinc-800 !bg-white dark:!bg-zinc-900 !shadow-sm"
+          className="!rounded-lg !border !border-coal-200 dark:!border-coal-800 !bg-white dark:!bg-coal-900 !shadow-sm"
           showInteractive={false}
         />
 
         {/* Top Toolbar */}
         <Panel position="top-left" className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-zinc-300 dark:border-zinc-600 shadow-sm">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
             <ToolBtn
               icon={config.showTraffic ? WifiHigh : WifiSlash}
               active={config.showTraffic}
               onClick={toggleTraffic}
               title={config.showTraffic ? "Hide traffic" : "Show traffic"}
             />
-            <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-700" />
+            <div className="w-px h-4 bg-coal-200 dark:bg-coal-700" />
             <ToolBtn
               icon={config.showLabels ? Eye : EyeSlash}
               active={config.showLabels}
               onClick={toggleLabels}
               title={config.showLabels ? "Hide labels" : "Show labels"}
             />
-            <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-700" />
+            <div className="w-px h-4 bg-coal-200 dark:bg-coal-700" />
             <ToolBtn
               icon={MapPin}
               onClick={fitView}
@@ -464,12 +464,12 @@ function InteractiveTopologyInner({
 
           {/* WebSocket + Summary */}
           {topologyData.wsEndpoint && (
-            <div className="flex items-center gap-2 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-zinc-300 dark:border-zinc-600 shadow-sm">
+            <div className="flex items-center gap-2 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
               <WsIndicator connected={wsConnected} />
-              <div className="w-px h-3 bg-zinc-200 dark:bg-zinc-700" />
+              <div className="w-px h-3 bg-coal-200 dark:bg-coal-700" />
               <button
                 onClick={() => setShowSummary(!showSummary)}
-                className="flex items-center gap-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                className="flex items-center gap-1 text-[10px] font-mono text-coal-500 dark:text-coal-400 hover:text-coal-700 dark:hover:text-coal-200"
               >
                 {nodes.filter((n) => n.data?.status === "down").length > 0 ? (
                   <div className="flex items-center gap-1">
@@ -496,7 +496,7 @@ function InteractiveTopologyInner({
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden"
               >
-                <div className="p-2 rounded-md bg-white dark:bg-[#16324f] border border-zinc-300 dark:border-zinc-600 shadow-sm">
+                <div className="p-2 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
                   <DeviceSummary nodes={nodes as Node<DeviceNodeData>[]} />
                 </div>
               </motion.div>
@@ -508,7 +508,7 @@ function InteractiveTopologyInner({
         <Panel position="bottom-left">
           <button
             onClick={() => setShowLegend(!showLegend)}
-            className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 mb-1"
+            className="flex items-center gap-1 text-[10px] text-coal-500 dark:text-coal-400 hover:text-coal-700 dark:hover:text-coal-200 mb-1"
           >
             {showLegend ? (
               <CaretDown className="h-3 w-3" />
@@ -524,7 +524,7 @@ function InteractiveTopologyInner({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.15 }}
-                className="flex flex-wrap gap-2 p-2 rounded-md bg-white dark:bg-[#16324f] border border-zinc-300 dark:border-zinc-600 shadow-sm"
+                className="flex flex-wrap gap-2 p-2 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm"
               >
                 {statusLegendItems.map((item) => (
                   <div
@@ -546,8 +546,8 @@ function InteractiveTopologyInner({
 
         {/* Lab Title */}
         <Panel position="top-right">
-          <div className="px-3 py-1.5 rounded-md bg-white dark:bg-[#16324f] border border-zinc-300 dark:border-zinc-600 shadow-sm">
-            <h3 className="text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <div className="px-3 py-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
+            <h3 className="text-xs font-semibold tracking-tight text-coal-900 dark:text-coal-100">
               {topologyData.title}
             </h3>
           </div>

@@ -7,27 +7,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 /* Кнопки v2: чертежная рамка, без glow. primary = Drawing Blue. */
 const buttonVariants = cva(
   "relative inline-flex items-center justify-center rounded-md text-sm font-semibold transition-colors duration-150 " +
-    "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 " +
+    "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 focus-visible:outline-offset-2 " +
     "disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] select-none",
   {
     variants: {
       variant: {
         primary:
-          "bg-emerald-500 text-white hover:bg-emerald-600 border border-emerald-600",
+          "bg-signal-500 text-white hover:bg-signal-600 border border-signal-600",
         accent:
-          "bg-cyan-500 text-white hover:bg-cyan-600 border border-cyan-600",
+          "bg-mint-500 text-white hover:bg-mint-600 border border-mint-600",
         secondary:
-          "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-700",
+          "bg-coal-100 text-coal-900 hover:bg-coal-200 border border-coal-300 dark:bg-coal-800 dark:text-coal-100 dark:border-coal-700 dark:hover:bg-coal-700",
         outline:
-          "border border-zinc-400 bg-transparent text-zinc-800 hover:bg-zinc-100 dark:border-zinc-500 dark:text-zinc-100 dark:hover:bg-zinc-800",
+          "border border-coal-400 bg-transparent text-coal-800 hover:bg-coal-100 dark:border-coal-500 dark:text-coal-100 dark:hover:bg-coal-800",
         ghost:
-          "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
-        glass:
-          "sheet-frame text-zinc-900 hover:border-emerald-500 dark:text-zinc-100",
+          "text-coal-700 hover:bg-coal-100 dark:text-coal-300 dark:hover:bg-coal-800",
+        panel:
+          "hud-panel text-coal-900 hover:border-signal-500 dark:text-coal-100",
         danger:
           "bg-red-600 text-white hover:bg-red-700 border border-red-700",
         link:
-          "text-emerald-600 underline-offset-4 hover:underline dark:text-emerald-400 border-0",
+          "text-signal-600 underline-offset-4 hover:underline dark:text-signal-400 border-0",
       },
       size: {
         sm: "h-9 px-3 text-xs",

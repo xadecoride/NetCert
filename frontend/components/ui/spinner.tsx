@@ -14,7 +14,7 @@ export function Spinner({ className = "", size = "md" }: SpinnerProps) {
 
   return (
     <svg
-      className={`animate-spin text-emerald-500 ${sizeClasses[size]} ${className}`}
+      className={`animate-spin text-signal-500 ${sizeClasses[size]} ${className}`}
       viewBox="0 0 24 24"
       fill="none"
     >

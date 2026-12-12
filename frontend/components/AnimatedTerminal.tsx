@@ -140,15 +140,15 @@ export default function AnimatedTerminal({ commands, onClose }: AnimatedTerminal
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden rounded-md border border-zinc-700/50 mb-4"
+      className="overflow-hidden rounded-md border border-coal-700/50 mb-4"
     >
       {/* Terminal window chrome */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-zinc-700/50">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-coal-900 border-b border-coal-700/50">
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-red-500/80" />
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-          <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-          <span className="ml-2 text-xs text-zinc-500 font-mono">junos-terminal — bash</span>
+          <div className="w-3 h-3 rounded-full bg-signal-500/80" />
+          <span className="ml-2 text-xs text-coal-500 font-mono">junos-terminal — bash</span>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -159,8 +159,8 @@ export default function AnimatedTerminal({ commands, onClose }: AnimatedTerminal
             }}
             className={`p-1 rounded transition-all ${
               muted
-                ? "bg-zinc-800 text-zinc-500"
-                : "hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200"
+                ? "bg-coal-800 text-coal-500"
+                : "hover:bg-coal-700 text-coal-400 hover:text-coal-200"
             }`}
             title={muted ? "Unmute" : "Mute"}
           >
@@ -173,13 +173,13 @@ export default function AnimatedTerminal({ commands, onClose }: AnimatedTerminal
           <motion.span
             animate={{ opacity: [1, 0.5, 1] }}
             transition={{ repeat: Infinity, duration: 1.5 }}
-            className="text-[10px] text-emerald-500/60 font-mono"
+            className="text-[10px] text-signal-500/60 font-mono"
           >
             {finished ? "● done" : "● running"}
           </motion.span>
           <button
             onClick={onClose}
-            className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 transition-all"
+            className="p-1 rounded hover:bg-coal-700 text-coal-400 hover:text-coal-200 transition-all"
           >
             <CaretDown className="h-4 w-4" weight="bold" />
           </button>
@@ -191,31 +191,31 @@ export default function AnimatedTerminal({ commands, onClose }: AnimatedTerminal
         {lines.map((line, i) => (
           <div key={i} className="whitespace-pre-wrap">
             {line.startsWith("$") ? (
-              <span className="text-emerald-400">{line}</span>
+              <span className="text-signal-400">{line}</span>
             ) : line.startsWith("✓") ? (
-              <span className="text-zinc-500 italic">{line}</span>
+              <span className="text-coal-500 italic">{line}</span>
             ) : line === "" && i === lines.length - 1 && !finished ? (
-              <span className="text-zinc-500">&nbsp;</span>
+              <span className="text-coal-500">&nbsp;</span>
             ) : (
-              <span className="text-zinc-500">{line}</span>
+              <span className="text-coal-500">{line}</span>
             )}
             {/* Blinking cursor on the current line when typing or when idle */}
             {i === lines.length - 1 && !finished && (
               <motion.span
                 animate={{ opacity: [1, 0] }}
                 transition={{ repeat: Infinity, duration: 0.8 }}
-                className="inline-block w-2 h-4 bg-emerald-400 ml-0.5 align-middle"
+                className="inline-block w-2 h-4 bg-signal-400 ml-0.5 align-middle"
               />
             )}
           </div>
         ))}
         {finished && (
           <div className="mt-2 flex items-center gap-2">
-            <span className="text-emerald-400">$</span>
+            <span className="text-signal-400">$</span>
             <motion.span
               animate={{ opacity: [1, 0] }}
               transition={{ repeat: Infinity, duration: 0.8 }}
-              className="inline-block w-2 h-4 bg-emerald-400 align-middle"
+              className="inline-block w-2 h-4 bg-signal-400 align-middle"
             />
           </div>
         )}

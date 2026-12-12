@@ -10,7 +10,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CardHeader, CardTitle, CardDescription, CardContent, GlassCard } from "@/components/ui/card";
+import { CardHeader, CardTitle, CardDescription, CardContent, Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TokenReveal } from "@/components/auth/TokenReveal";
 
@@ -26,7 +26,7 @@ function Alert({ type, message, onDismiss }: { type: "success" | "error"; messag
       transition={springQuick}
       className={`flex items-start gap-2 rounded-md px-4 py-3 text-sm ${
         type === "success"
-          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
+          ? "bg-signal-50 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
           : "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300"
       }`}
     >
@@ -49,12 +49,12 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
   return (
     <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{label}</p>
-        {description && <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{description}</p>}
+        <p className="text-sm font-medium text-coal-900 dark:text-coal-100">{label}</p>
+        {description && <p className="text-xs text-coal-500 dark:text-coal-400 mt-0.5">{description}</p>}
       </div>
       <div className="relative inline-flex items-center shrink-0">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only peer" />
-        <div className="w-11 h-6 rounded-full transition-colors duration-200 bg-zinc-200 peer-checked:bg-emerald-500 dark:bg-zinc-700 dark:peer-checked:bg-emerald-500" />
+        <div className="w-11 h-6 rounded-full transition-colors duration-200 bg-coal-200 peer-checked:bg-signal-500 dark:bg-coal-700 dark:peer-checked:bg-signal-500" />
         <div className="absolute top-1 left-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 peer-checked:translate-x-5" />
       </div>
     </label>
@@ -69,8 +69,8 @@ function ChoiceButton({ active, onClick, children }: { active: boolean; onClick:
       aria-pressed={active}
       className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
         active
-          ? "bg-emerald-500 text-white"
-          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+          ? "bg-signal-500 text-white"
+          : "bg-coal-100 text-coal-600 hover:bg-coal-200 dark:bg-coal-800 dark:text-coal-400 dark:hover:bg-coal-700"
       }`}
     >
       {children}
@@ -193,22 +193,22 @@ export default function SettingsPage() {
         </AnimatePresence>
 
         {/* ─── Доступ ─── */}
-        <GlassCard>
+        <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <Shield className="h-5 w-5 text-signal-600 dark:text-signal-400" aria-hidden="true" />
               <CardTitle>{t("settings.access")}</CardTitle>
             </div>
             <CardDescription>{t("settings.accessDesc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-coal-200 px-4 py-3 dark:border-coal-800">
               <div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("settings.yourId")}</p>
-                <p className="font-mono text-base text-zinc-900 dark:text-zinc-100" aria-label={user?.id}>{shortId}</p>
+                <p className="text-xs text-coal-500 dark:text-coal-400">{t("settings.yourId")}</p>
+                <p className="font-mono text-base text-coal-900 dark:text-coal-100" aria-label={user?.id}>{shortId}</p>
               </div>
-              <span className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-xs text-coal-500 dark:text-coal-400">
+                <span className="h-2 w-2 rounded-full bg-signal-500" aria-hidden="true" />
                 {t("auth.tokenTitle")}
               </span>
             </div>
@@ -231,19 +231,19 @@ export default function SettingsPage() {
               </div>
             )}
           </CardContent>
-        </GlassCard>
+        </Card>
 
         {/* ─── Предпочтения (локально) ─── */}
-        <GlassCard>
+        <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Globe className="h-5 w-5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+              <Globe className="h-5 w-5 text-mint-600 dark:text-mint-400" aria-hidden="true" />
               <CardTitle>{t("settings.language")}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{t("settings.language")}</p>
+              <p className="text-sm font-medium text-coal-900 dark:text-coal-100">{t("settings.language")}</p>
               <div className="flex gap-2" role="group" aria-label={t("settings.language")}>
                 <ChoiceButton active={locale === "en"} onClick={() => setLocale("en")}>
                   <span className="font-bold text-xs">EN</span> English
@@ -255,7 +255,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <p className="text-sm font-medium text-coal-900 dark:text-coal-100">
                 <Sun className="mr-1 inline h-4 w-4" aria-hidden="true" />
                 <Moon className="mr-1 inline h-4 w-4" aria-hidden="true" />
                 <Desktop className="mr-2 inline h-4 w-4" aria-hidden="true" />
@@ -269,7 +269,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-1">
-              <p className="flex items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <p className="flex items-center gap-2 text-sm font-medium text-coal-900 dark:text-coal-100">
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {t("settings.notifications")}
               </p>
@@ -279,7 +279,7 @@ export default function SettingsPage() {
               <Toggle label={t("settings.marketing")} checked={notifMarketing} onChange={(v) => setNotif("marketing", v)} />
             </div>
           </CardContent>
-        </GlassCard>
+        </Card>
       </div>
     </PageShell>
   );

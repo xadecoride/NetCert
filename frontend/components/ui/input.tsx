@@ -4,12 +4,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "flex w-full rounded-md border bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors duration-150 " +
-  "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-1 " +
-  "dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500";
+  "flex w-full rounded-md border bg-white px-3.5 py-2.5 text-sm text-coal-900 placeholder:text-coal-400 transition-colors duration-150 " +
+  "focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 focus-visible:outline-offset-1 " +
+  "dark:bg-coal-900 dark:text-coal-100 dark:placeholder:text-coal-500";
 
 const fieldBorderNormal =
-  "border-zinc-300 hover:border-zinc-400 dark:border-zinc-600 dark:hover:border-zinc-500";
+  "border-coal-300 hover:border-coal-400 dark:border-coal-600 dark:hover:border-coal-500";
 const fieldBorderError =
   "border-red-400 focus-visible:outline-red-500 dark:border-red-700";
 
@@ -28,7 +28,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className={cn("space-y-1.5", className)}>
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label htmlFor={inputId} className="block text-sm font-medium text-coal-700 dark:text-coal-300">
             {label}
             {props.required && <span className="text-red-500 ml-1">*</span>}
           </label>
@@ -41,7 +41,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightElement && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-coal-400 dark:text-coal-500">
               {rightElement}
             </div>
           )}
@@ -49,7 +49,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {error ? (
           <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
         ) : helper ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">{helper}</p>
+          <p className="text-xs text-coal-500 dark:text-coal-400">{helper}</p>
         ) : null}
       </div>
     );
@@ -70,7 +70,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className={cn("space-y-1.5", className)}>
         {label && (
-          <label htmlFor={textareaId} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label htmlFor={textareaId} className="block text-sm font-medium text-coal-700 dark:text-coal-300">
             {label}
           </label>
         )}
@@ -85,7 +85,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {error ? (
           <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
         ) : helper ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">{helper}</p>
+          <p className="text-xs text-coal-500 dark:text-coal-400">{helper}</p>
         ) : null}
       </div>
     );
@@ -106,7 +106,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className={cn("space-y-1.5", className)}>
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label htmlFor={selectId} className="block text-sm font-medium text-coal-700 dark:text-coal-300">
             {label}
           </label>
         )}
@@ -119,7 +119,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           >
             {children}
           </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400">
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-coal-400">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="m6 9 6 6 6-6" />
             </svg>
@@ -128,7 +128,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {error ? (
           <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
         ) : helper ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">{helper}</p>
+          <p className="text-xs text-coal-500 dark:text-coal-400">{helper}</p>
         ) : null}
       </div>
     );

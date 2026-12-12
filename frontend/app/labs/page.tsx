@@ -25,7 +25,7 @@ import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 const trackIcons: Record<string, React.ElementType> = {
@@ -61,7 +61,7 @@ function LoadingSkeleton() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {Array.from({ length: 6 }).map((_, i) => (
-        <BentoCard key={i} className="h-60 flex flex-col">
+        <Card key={i} className="h-60 flex flex-col">
           <div className="flex items-start justify-between mb-4">
             <Skeleton className="h-10 w-10 rounded-md" />
             <Skeleton className="h-5 w-20 rounded-full" />
@@ -72,7 +72,7 @@ function LoadingSkeleton() {
             <Skeleton className="h-4 w-16" />
             <Skeleton className="h-4 w-16" />
           </div>
-        </BentoCard>
+        </Card>
       ))}
     </div>
   );
@@ -141,8 +141,8 @@ function LabsPageContent() {
             onClick={() => setActiveTrack("all")}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
               activeTrack === "all"
-                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                ? "bg-coal-900 text-white dark:bg-white dark:text-coal-900"
+                : "bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 hover:bg-coal-200 dark:hover:bg-coal-700"
             }`}
           >
             {t("exams.allTracks")}
@@ -155,8 +155,8 @@ function LabsPageContent() {
                 onClick={() => setActiveTrack(track.slug)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                   activeTrack === track.slug
-                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
-                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                    ? "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
+                    : "bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 hover:bg-coal-200 dark:hover:bg-coal-700"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" weight="fill" />
@@ -189,11 +189,11 @@ function LabsPageContent() {
               return (
                 <motion.div key={lab.id} layout variants={fadeInUp} transition={springTransition}>
                   <div className="h-full">
-                    <BentoCard className="h-full flex flex-col p-0">
+                    <Card className="h-full flex flex-col p-0">
                       <div className="p-6 flex flex-col h-full">
                         <div className="flex items-start justify-between gap-3 mb-4">
-                          <div className="p-2.5 rounded-md bg-emerald-100 dark:bg-emerald-900/20">
-                            <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
+                          <div className="p-2.5 rounded-md bg-signal-100 dark:bg-signal-900/20">
+                            <Icon className="h-5 w-5 text-signal-600 dark:text-signal-400" weight="fill" />
                           </div>
                           <div className="flex gap-1.5 flex-wrap justify-end">
                             <Badge variant="outline">{lab.level}</Badge>
@@ -203,14 +203,14 @@ function LabsPageContent() {
                           </div>
                         </div>
 
-                        <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100 mb-1">
+                        <h3 className="font-semibold text-lg text-coal-900 dark:text-coal-100 mb-1">
                           {lab.title}
                         </h3>
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 flex-1">
+                        <p className="text-sm text-coal-500 dark:text-coal-400 line-clamp-2 flex-1">
                           {lab.description || "Short practice lab."}
                         </p>
 
-                        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
+                        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-coal-200 dark:border-coal-800 text-sm text-coal-500 dark:text-coal-400">
                           <span className="flex items-center gap-1.5">
                             <ListChecks className="h-3.5 w-3.5" weight="regular" />
                             Guided
@@ -231,7 +231,7 @@ function LabsPageContent() {
                           </Link>
                         </div>
                       </div>
-                    </BentoCard>
+                    </Card>
                   </div>
                 </motion.div>
               );
@@ -242,11 +242,11 @@ function LabsPageContent() {
 
       {!loading && filtered.length === 0 && (
         <SectionReveal className="text-center py-20">
-          <Lightning className="h-16 w-16 mx-auto mb-4 text-zinc-300 dark:text-zinc-600" weight="light" />
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+          <Lightning className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
+          <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             {t("labs.noLabs")}
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mb-6">{t("labs.noLabsDesc")}</p>
+          <p className="text-coal-500 dark:text-coal-400 mb-6">{t("labs.noLabsDesc")}</p>
           <Button variant="outline" onClick={() => setActiveTrack("all")}>
             {t("labs.viewAll")}
           </Button>
@@ -261,7 +261,7 @@ function LabsPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[100dvh]">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       }
     >

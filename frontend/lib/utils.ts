@@ -26,7 +26,7 @@ export function formatDate(dateStr: string, locale: "en" | "ru" = "en"): string 
 }
 
 export function getDifficultyColor(difficulty: number): string {
-  if (difficulty <= 2) return "text-emerald-500";
+  if (difficulty <= 2) return "text-signal-500";
   if (difficulty <= 3) return "text-amber-500";
   return "text-red-500";
 }
@@ -40,7 +40,7 @@ export function getDifficultyLabel(difficulty: number): string {
 }
 
 export function getScoreColor(score: number): string {
-  if (score >= 85) return "text-emerald-500";
+  if (score >= 85) return "text-signal-500";
   if (score >= 70) return "text-amber-500";
   return "text-red-500";
 }

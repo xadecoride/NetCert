@@ -10,7 +10,7 @@ export function Skeleton({ className, variant = "shimmer", style: _style }: Skel
   return (
     <div
       className={cn(
-        "rounded-xl bg-zinc-200 dark:bg-zinc-800",
+        "rounded-xl bg-coal-200 dark:bg-coal-800",
         variant === "shimmer" && "skeleton-shimmer",
         variant === "pulse" && "animate-pulse",
         className

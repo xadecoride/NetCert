@@ -43,18 +43,18 @@ export function ExamHeader({
   const progress = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
 
   return (
-    <div className="flex flex-col gap-3 border-b-2 border-zinc-900 bg-white px-4 py-3 dark:border-zinc-100 dark:bg-[#102a47] sm:px-6">
+    <div className="flex flex-col gap-3 border-b-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-[#102a47] sm:px-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <BookOpen className="h-5 w-5 text-emerald-500" weight="regular" />
-          <span className="font-medium text-sm text-zinc-900 dark:text-zinc-100">{code || label}</span>
-          <span className="text-zinc-500 text-sm font-mono">
+          <BookOpen className="h-5 w-5 text-signal-500" weight="regular" />
+          <span className="font-medium text-sm text-coal-900 dark:text-coal-100">{code || label}</span>
+          <span className="text-coal-500 text-sm font-mono">
             {currentIndex + 1}/{total}
           </span>
         </div>
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-            <CheckCircle className="h-4 w-4 text-emerald-500" weight="fill" />
+          <div className="flex items-center gap-1.5 text-sm text-coal-500 dark:text-coal-400">
+            <CheckCircle className="h-4 w-4 text-signal-500" weight="fill" />
             <span className="font-mono">
               {answeredCount}/{total}
             </span>
@@ -64,7 +64,7 @@ export function ExamHeader({
             className={`flex items-center gap-2 text-sm font-mono px-3 py-1 rounded-lg ${
               timeLeft < 300
                 ? "bg-red-50 text-red-600 border-red-200 dark:bg-red-900/40 dark:text-red-400 dark:border-red-800 timer-warning"
-                : "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700"
+                : "bg-coal-100 text-coal-700 border-coal-200 dark:bg-coal-800 dark:text-coal-200 dark:border-coal-700"
             }`}
           >
             <Clock className="h-4 w-4" weight="regular" />
@@ -90,10 +90,10 @@ export function ExamHeader({
           </Button>
         </div>
       </div>
-      <div className="dimension-line h-[7px] w-full text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
-      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+      <div className="tick-rule h-[7px] w-full text-coal-400 dark:text-coal-500" aria-hidden="true" />
+      <div className="w-full h-1.5 bg-coal-200 dark:bg-coal-700 overflow-hidden">
         <motion.div
-          className="h-full bg-emerald-500"
+          className="h-full bg-signal-500"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.4, ease: "easeOut" }}

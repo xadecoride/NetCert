@@ -43,20 +43,20 @@ export function PageHeader({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           {badge && <div className="mb-3">{badge}</div>}
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-[2.75rem] md:leading-[1.05]">
+          <h1 className="font-display text-[1.65rem] font-bold leading-[1.15] tracking-tight text-coal-900 dark:text-coal-50 md:text-4xl">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-zinc-600 dark:text-zinc-300 md:text-lg">
+            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-coal-600 dark:text-coal-300 md:text-lg">
               {subtitle}
             </p>
           )}
         </div>
         {children}
       </div>
-      {/* Размерная линия под заголовком: двойное правило чертежа */}
-      <div className="mt-5 border-t-2 border-zinc-900 dark:border-zinc-100" aria-hidden="true">
-        <div className="dimension-line mt-1 h-[7px] text-zinc-400 dark:text-zinc-500" />
+      {/* Hairline-разделитель HUD + сигнальный сегмент под заголовком */}
+      <div className="relative mt-5 border-t border-coal-200 dark:border-coal-800" aria-hidden="true">
+        <div className="absolute -top-px left-0 h-[2px] w-14 bg-signal-500" />
       </div>
     </div>
   );

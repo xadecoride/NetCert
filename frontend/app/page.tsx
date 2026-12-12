@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Kbd } from "@/components/ui/kbd";
 import { TopologyAnimation } from "@/components/landing/TopologyAnimation";
 import { useTranslation } from "@/lib/i18n/context";
+import { useHotkeys } from "@/lib/hotkey-provider";
 import {
   Network,
   ShieldCheck,
@@ -17,9 +22,12 @@ import {
   CheckCircle,
 } from "@phosphor-icons/react";
 
-/* Контент сохранён от прежней версии лендинга (треки, фичи, сертификации),
-   подача — новый «лист чертежа»: hero-схема, маршрут, спецификация-таблица,
-   основная надпись вместо hero-«большой цифры». */
+const NetworkTopology3D = dynamic(() => import("@/components/landing/NetworkTopology3D"), {
+  ssr: false,
+  loading: () => <div className="min-h-[320px] w-full animate-pulse bg-coal-900" aria-hidden="true" />,
+});
+
+/* Данные сохранены от прежних версий (треки/фичи/сертификации из i18n и списков). */
 const tracks = [
   { name: "Enterprise Routing & Switching", vendor: "juniper" as const, slug: "junos-ent", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "Core enterprise networking with Junos OS", icon: Network, available: true },
   { name: "Service Provider", vendor: "juniper" as const, slug: "junos-sp", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "MPLS, BGP, and service provider technologies", icon: Network, available: true },
@@ -41,142 +49,168 @@ const certifications = [
   "JNCIS-SEC", "JNCIP-SEC", "JNCIS-DC", "JNCIS-AUT",
 ];
 
-function TitleBlock() {
+export default function LandingPage() {
   const { t } = useTranslation();
-  const fields = [
+  const { openPalette, openHelp } = useHotkeys();
+  const [use3D, setUse3D] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const routeLineRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const update = () => setUse3D(mq.matches && !reduced);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      if (progressRef.current) {
+        gsap.fromTo(progressRef.current, { scaleX: 0 }, {
+          scaleX: 1, ease: "none", transformOrigin: "left center",
+          scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 },
+        });
+      }
+      if (routeLineRef.current) {
+        gsap.fromTo(routeLineRef.current, { scaleX: 0 }, {
+          scaleX: 1, ease: "none", transformOrigin: "left center",
+          scrollTrigger: { trigger: routeLineRef.current, start: "top 80%", end: "bottom 55%", scrub: 0.4 },
+        });
+      }
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+        gsap.from(el, {
+          y: 22, opacity: 0, duration: 0.55, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        });
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
+
+  const metricFields = [
     { value: "9150+", label: t("landing.statsQuestions") },
     { value: "10+", label: t("landing.statsLabs") },
     { value: "6", label: t("landing.statsTracks") },
     { value: "AGPL-3.0", label: t("landing.statsSelfHosted") },
   ];
-  return (
-    <div className="grid grid-cols-2 border-t-2 border-zinc-900 dark:border-zinc-100 lg:grid-cols-4" aria-label={t("landing.statsTitle")}>
-      {fields.map((f, i) => (
-        <div key={f.label} className={`px-4 py-3 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-700" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-zinc-300 dark:max-lg:border-zinc-700" : ""}`}>
-          <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{f.label}</div>
-          <div className="mt-0.5 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">{f.value}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export default function LandingPage() {
-  const { t } = useTranslation();
 
   return (
-    <div className="min-h-[100dvh] bg-zinc-50 dark:bg-zinc-950">
-      {/* ─── Лист 01: hero-схема ─── */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="sheet-frame overflow-hidden"
-        >
-          {/* Верхняя основная надпись */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-zinc-900 px-4 py-3 dark:border-zinc-100 sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-500 text-white">
-                <Network className="h-4 w-4" weight="fill" aria-hidden="true" />
-              </span>
-              <span className="font-display text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">NetCert</span>
-              <Badge variant="secondary" className="hidden sm:inline-flex">{t("landing.badge")}</Badge>
+    <div ref={rootRef} className="min-h-[100dvh] bg-coal-100 dark:bg-coal-1000">
+      {/* Scroll progress hairline (GSAP scrub) */}
+      <div ref={progressRef} className="fixed inset-x-0 top-0 z-[var(--z-sticky)] h-[2px] origin-left bg-signal-500" aria-hidden="true" />
+
+      {/* ─── Hero: заголовок + живая 3D-топология ─── */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="grid items-stretch gap-6 lg:grid-cols-12">
+          <div className="flex flex-col justify-center py-6 lg:col-span-5 lg:py-10">
+            <Badge variant="secondary" className="mb-5 w-fit">
+              <Network className="h-3 w-3" weight="fill" aria-hidden="true" />
+              {t("landing.badge")}
+            </Badge>
+            <h1 className="font-display text-4xl font-bold leading-[1.08] text-coal-950 dark:text-coal-50 sm:text-5xl xl:text-6xl">
+              {t("landing.title")}
+              <span className="block">{t("landing.titleAccent")}</span>
+            </h1>
+            <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-coal-600 dark:text-coal-300">
+              {t("landing.subtitle")}
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/auth">
+                <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                  {t("landing.getStarted")}
+                </Button>
+              </Link>
+              <Link href="/auth">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  {t("landing.signIn")}
+                </Button>
+              </Link>
             </div>
-            <div className="flex items-center gap-4 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-              <span>SHEET 01 / 01</span>
-              <span aria-hidden="true" className="hidden sm:inline">REV 2.0</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-coal-500 dark:text-coal-400">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-signal-500" aria-hidden="true" />
                 {t("landing.freeForever")}
               </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle className="h-4 w-4 text-mint-600 dark:text-mint-400" weight="fill" aria-hidden="true" />
+                {t("landing.noRegistration")}
+              </span>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-coal-500 dark:text-coal-400">
+              <button type="button" onClick={openPalette} className="inline-flex items-center gap-1.5 rounded-sm border border-coal-300 px-2 py-1 transition-colors hover:bg-coal-200 dark:border-coal-700 dark:hover:bg-coal-800">
+                <Kbd>Ctrl</Kbd><Kbd>K</Kbd> {t("common.commandPalette")}
+              </button>
+              <button type="button" onClick={openHelp} className="inline-flex items-center gap-1.5 rounded-sm border border-coal-300 px-2 py-1 transition-colors hover:bg-coal-200 dark:border-coal-700 dark:hover:bg-coal-800">
+                <Kbd>?</Kbd> {t("common.hotkeys")}
+              </button>
+              <span className="hidden items-center gap-1.5 sm:inline-flex">
+                <Kbd>G</Kbd><Kbd>D</Kbd> {t("nav.dashboard")}
+              </span>
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-12">
-            {/* Левая часть листа */}
-            <div className="px-4 py-10 sm:px-8 lg:col-span-5 lg:py-14">
-              <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl xl:text-6xl">
-                {t("landing.title")}
-                <span className="block">{t("landing.titleAccent")}</span>
-              </h1>
-              <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
-                {t("landing.subtitle")}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/auth">
-                  <Button variant="primary" size="lg" className="w-full sm:w-auto">
-                    {t("landing.getStarted")}
-                  </Button>
-                </Link>
-                <Link href="/auth">
-                  <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                    {t("landing.signIn")}
-                  </Button>
-                </Link>
-              </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-500 dark:text-zinc-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
-                  {t("landing.noRegistration")}
-                </span>
-                <span className="font-mono text-xs">AGPL-3.0</span>
-              </div>
-
-              {/* Выноски к схеме: 1/2/3 → маршрут ниже */}
-              <ol className="mt-10 space-y-2 text-sm">
-                {features.map((f, i) => (
-                  <li key={f.titleKey} className="flex items-baseline gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 translate-y-0.5 items-center justify-center rounded-full border border-zinc-400 font-mono text-[11px] text-zinc-600 dark:border-zinc-500 dark:text-zinc-300" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <span className="text-zinc-700 dark:text-zinc-200">{t(`landing.${f.titleKey}` as never)}</span>
-                  </li>
-                ))}
-              </ol>
+          <div className="hud-panel relative overflow-hidden lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-coal-200 px-4 py-2.5 dark:border-coal-800">
+              <span className="font-mono text-[11px] tracking-widest text-coal-500 dark:text-coal-400">TOPOLOGY / LIVE</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-coal-500 dark:text-coal-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-signal-500" aria-hidden="true" />
+                DRAG TO ROTATE
+              </span>
             </div>
-
-            {/* Правая часть: чертёж топологии */}
-            <div className="relative border-t border-zinc-300 dark:border-zinc-700 lg:col-span-7 lg:border-l lg:border-t-0" style={{ backgroundColor: "var(--svg-bg)" }}>
-              <span className="absolute left-2 top-1 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
-              <span className="absolute right-2 top-1 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
-              <span className="absolute bottom-1 left-2 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
-              <span className="absolute bottom-1 right-2 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
-              <TopologyAnimation className="p-4 sm:p-8" />
-              <div className="dimension-line mx-8 mb-4 h-[7px] text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
-            </div>
+            {use3D ? (
+              <NetworkTopology3D className="h-[340px] bg-coal-950 sm:h-[420px]" />
+            ) : (
+              <div style={{ backgroundColor: "var(--svg-bg)" }}>
+                <TopologyAnimation className="p-4 sm:p-8" />
+              </div>
+            )}
           </div>
+        </div>
 
-          <TitleBlock />
-        </motion.div>
+        {/* Метрики основной надписью */}
+        <div className="mt-6 grid grid-cols-2 border border-coal-300 bg-white dark:border-coal-800 dark:bg-coal-950 lg:grid-cols-4">
+          {metricFields.map((f, i) => (
+            <div key={f.label} className={`px-4 py-3 ${i > 0 ? "border-l border-coal-200 dark:border-coal-800" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-coal-200 dark:max-lg:border-coal-800" : ""}`}>
+              <div className="font-mono text-[11px] text-coal-500 dark:text-coal-400">{f.label}</div>
+              <div className="mt-0.5 font-mono text-xl font-bold text-coal-950 dark:text-coal-50">{f.value}</div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ─── Маршрут подготовки ─── */}
       <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+        <div className="max-w-2xl" data-reveal>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
             {t("landing.featuresTitle")}
           </h2>
-          <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">{t("landing.featuresSubtitle")}</p>
+          <p className="mt-3 text-lg text-coal-600 dark:text-coal-300">{t("landing.featuresSubtitle")}</p>
         </div>
 
         <div className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
-          <div className="absolute left-0 right-0 top-4 hidden border-t-2 border-dashed border-zinc-300 dark:border-zinc-600 md:block" aria-hidden="true" />
+          <div className="absolute left-0 right-0 top-4 hidden h-[2px] bg-coal-200 dark:bg-coal-800 md:block" aria-hidden="true">
+            <div ref={routeLineRef} className="h-full origin-left bg-signal-500" />
+          </div>
           {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.titleKey} className="relative">
-                <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-zinc-900 bg-white font-mono text-sm font-bold text-zinc-900 dark:border-zinc-100 dark:bg-[#102a47] dark:text-zinc-50" aria-hidden="true">
+              <div key={feature.titleKey} className="relative" data-reveal>
+                <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-coal-950 bg-white font-mono text-sm font-bold text-coal-950 dark:border-coal-50 dark:bg-coal-1000 dark:text-coal-50" aria-hidden="true">
                   {i + 1}
                 </span>
-                <Icon className="mt-5 h-6 w-6 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
-                <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <Icon className="mt-5 h-6 w-6 text-signal-600 dark:text-signal-400" weight="fill" aria-hidden="true" />
+                <h3 className="mt-2 text-xl font-bold tracking-tight text-coal-950 dark:text-coal-50">
                   {t(`landing.${feature.titleKey}` as never)}
                 </h3>
-                <p className="mt-2 leading-relaxed text-zinc-600 dark:text-zinc-300">
+                <p className="mt-2 leading-relaxed text-coal-600 dark:text-coal-300">
                   {t(`landing.${feature.descKey}` as never)}
                 </p>
-                <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+                <p className="mt-4 font-mono text-sm text-coal-500 dark:text-coal-400">
                   {feature.value} {t(`landing.${feature.statKey}` as never).toLowerCase()}
                 </p>
               </div>
@@ -186,20 +220,20 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Спецификация треков ─── */}
-      <section className="border-y-2 border-zinc-900 bg-white dark:border-zinc-100 dark:bg-[#16324f]">
+      <section className="border-y border-coal-300 bg-white dark:border-coal-800 dark:bg-coal-950">
         <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+          <div className="max-w-2xl" data-reveal>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
               {t("landing.tracksTitle")}
             </h2>
-            <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">{t("landing.tracksSubtitle")}</p>
+            <p className="mt-3 text-lg text-coal-600 dark:text-coal-300">{t("landing.tracksSubtitle")}</p>
           </div>
 
-          <div className="mt-10 overflow-x-auto">
+          <div className="mt-10 overflow-x-auto" data-reveal>
             <table className="w-full min-w-[640px] border-collapse text-left">
               <caption className="sr-only">{t("landing.tracksTitle")}</caption>
               <thead>
-                <tr className="border-b-2 border-zinc-900 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:border-zinc-100 dark:text-zinc-400">
+                <tr className="border-b border-coal-200 font-mono text-[11px] text-coal-500 dark:border-coal-800 dark:text-coal-400">
                   <th scope="col" className="py-3 pr-4 font-medium">{t("landing.specItem")}</th>
                   <th scope="col" className="py-3 pr-4 font-medium">{t("landing.specName")}</th>
                   <th scope="col" className="hidden py-3 pr-4 font-medium lg:table-cell">{t("landing.specDescription")}</th>
@@ -211,33 +245,33 @@ export default function LandingPage() {
                 {tracks.map((track, i) => {
                   const Icon = track.icon;
                   return (
-                    <tr key={track.slug} className={`border-b border-zinc-200 align-top dark:border-zinc-700 ${track.available ? "" : "opacity-60"}`}>
-                      <td className="py-4 pr-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">{String(i + 1).padStart(2, "0")}</td>
+                    <tr key={track.slug} className={`border-b border-coal-100 align-top transition-colors hover:bg-coal-50 dark:border-coal-900 dark:hover:bg-coal-900 ${track.available ? "" : "opacity-60"}`}>
+                      <td className="py-4 pr-4 font-mono text-sm text-coal-500 dark:text-coal-400">{String(i + 1).padStart(2, "0")}</td>
                       <td className="py-4 pr-4">
                         <span className="flex items-center gap-2.5">
-                          <Icon className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
+                          <Icon className="h-5 w-5 shrink-0 text-signal-600 dark:text-signal-400" weight="fill" aria-hidden="true" />
                           <span>
-                            <span className="block font-bold text-zinc-900 dark:text-zinc-50">{track.name}</span>
+                            <span className="block font-bold text-coal-950 dark:text-coal-50">{track.name}</span>
                             <span className="mt-0.5 flex flex-wrap gap-1">
                               {track.levels.map((level) => (
-                                <Badge key={level} variant="outline" className="text-[11px]">{level}</Badge>
+                                <Badge key={level} variant="outline" className="font-mono text-[11px]">{level}</Badge>
                               ))}
                             </span>
                           </span>
                         </span>
                       </td>
-                      <td className="hidden py-4 pr-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 lg:table-cell">{track.description}</td>
+                      <td className="hidden py-4 pr-4 text-sm leading-relaxed text-coal-600 dark:text-coal-300 lg:table-cell">{track.description}</td>
                       <td className="py-4 pr-4">
                         <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
-                          <span className={`h-2 w-2 rounded-full ${track.available ? "bg-emerald-500" : "border border-zinc-400 bg-transparent dark:border-zinc-500"}`} aria-hidden="true" />
-                          <span className="text-zinc-700 dark:text-zinc-200">
+                          <span className={`h-2 w-2 rounded-full ${track.available ? "bg-signal-500" : "border border-coal-400 bg-transparent dark:border-coal-600"}`} aria-hidden="true" />
+                          <span className="text-coal-700 dark:text-coal-200">
                             {track.vendor === "cisco" ? "Cisco" : "Juniper"} · {track.available ? t("landing.trackAvailable") : t("landing.trackRoadmap")}
                           </span>
                         </span>
                       </td>
                       <td className="py-4 text-right">
                         {track.available ? (
-                          <Link href={`/exams?track=${track.slug}`} className="text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400">
+                          <Link href={`/exams?track=${track.slug}`} className="text-sm font-semibold text-signal-700 underline-offset-4 hover:underline dark:text-signal-400">
                             {t("landing.viewExams")}
                           </Link>
                         ) : null}
@@ -249,12 +283,11 @@ export default function LandingPage() {
             </table>
           </div>
 
-          {/* Указатель сертификаций */}
-          <div className="mt-10 border-t border-zinc-300 pt-5 dark:border-zinc-700">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("landing.specIndex")}</p>
+          <div className="mt-10 border-t border-coal-200 pt-5 dark:border-coal-800" data-reveal>
+            <p className="font-mono text-[11px] text-coal-500 dark:text-coal-400">{t("landing.specIndex")}</p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {certifications.map((cert) => (
-                <li key={cert} className="border border-zinc-300 px-2 py-1 font-mono text-xs text-zinc-600 dark:border-zinc-600 dark:text-zinc-300">
+                <li key={cert} className="border border-coal-300 px-2 py-1 font-mono text-xs text-coal-600 dark:border-coal-700 dark:text-coal-300">
                   {cert}
                 </li>
               ))}
@@ -263,13 +296,46 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── CTA: нижняя надпись листа ─── */}
-      <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="sheet-frame px-6 py-12 text-center sm:px-12">
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl">
+      {/* ─── Лабораторный стенд ─── */}
+      <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div data-reveal>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
+            {t("landing.labs")}
+          </h2>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed text-coal-600 dark:text-coal-300">
+            {t("landing.labsDesc")}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/labs">
+              <Button variant="primary" size="lg">{t("landing.labs")}</Button>
+            </Link>
+            <span className="inline-flex items-center gap-1.5 text-xs text-coal-500 dark:text-coal-400">
+              <Kbd>G</Kbd><Kbd>L</Kbd>
+            </span>
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-sm border border-coal-800 bg-coal-950" data-reveal aria-hidden="true">
+          <div className="flex items-center gap-2 border-b border-coal-800 px-4 py-2 font-mono text-[11px] text-coal-400">
+            <span className="h-2 w-2 rounded-full bg-signal-500" />
+            <span>TERMINAL</span>
+          </div>
+          <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-coal-300">
+            <span className="text-signal-400">$</span> netcert exam start --track ccna{"\n"}
+            <span className="text-mint-300">ok</span> 34 questions · blueprint v2.0 · timer 120m{"\n"}
+            <span className="text-signal-400">$</span> netcert lab deploy --topology evpn-2pe{"\n"}
+            <span className="text-mint-300">ok</span> topology applied · 4 devices · grading ready{"\n"}
+            <span className="text-signal-400">$</span> <span className="animate-pulse">▊</span>
+          </pre>
+        </div>
+      </section>
+
+      {/* ─── CTA ─── */}
+      <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
+        <div className="hud-panel px-6 py-12 text-center sm:px-12" data-reveal>
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-5xl">
             {t("landing.ctaTitle")}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-zinc-600 dark:text-zinc-300">{t("landing.ctaSubtitle")}</p>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-coal-600 dark:text-coal-300">{t("landing.ctaSubtitle")}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/auth">
               <Button variant="primary" size="lg" className="w-full sm:w-auto">
@@ -285,8 +351,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t-2 border-zinc-900 dark:border-zinc-100">
-        <div className="mx-auto max-w-[1400px] px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400 sm:px-6 lg:px-8">
+      <footer className="border-t border-coal-200 dark:border-coal-800">
+        <div className="mx-auto max-w-[1400px] px-4 py-8 text-center text-sm text-coal-500 dark:text-coal-400 sm:px-6 lg:px-8">
           <p>{t("landing.footer")}</p>
         </div>
       </footer>

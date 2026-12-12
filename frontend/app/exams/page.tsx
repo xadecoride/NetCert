@@ -186,15 +186,15 @@ function ExamsPage() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Funnel className="h-4 w-4 text-zinc-400" weight="regular" />
+          <Funnel className="h-4 w-4 text-coal-400" weight="regular" />
           {filters.map((f) => (
             <button
               key={f}
               onClick={() => setActiveFilter(f)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
                 activeFilter === f
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                  ? "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
+                  : "bg-coal-100 text-coal-600 hover:bg-coal-200 dark:bg-coal-800 dark:text-coal-400 dark:hover:bg-coal-700"
               }`}
             >
               {f === "all" ? "All" : f === "active" ? "Active" : "Completed"}
@@ -205,7 +205,7 @@ function ExamsPage() {
               {selectedTrack}
               <button
                 onClick={() => router.push("/exams")}
-                className="p-0.5 hover:text-emerald-500"
+                className="p-0.5 hover:text-signal-500"
               >
                 <X className="h-3 w-3" weight="bold" />
               </button>
@@ -230,13 +230,13 @@ function ExamsPage() {
           transition={{ type: "spring", stiffness: 100, damping: 20 }}
           className="flex flex-col items-center justify-center py-24 text-center"
         >
-          <div className="sheet-frame mb-4 p-4">
-            <BookOpen className="h-10 w-10 text-zinc-400" weight="light" />
+          <div className="hud-panel mb-4 p-4">
+            <BookOpen className="h-10 w-10 text-coal-400" weight="light" />
           </div>
-          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+          <h3 className="text-lg font-semibold text-coal-900 dark:text-coal-100 mb-1">
             No exams found
           </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-xs mb-6">
+          <p className="text-sm text-coal-500 dark:text-coal-400 max-w-xs mb-6">
             Try changing filters or search query.
           </p>
           <Button variant="outline" onClick={() => { setActiveFilter("all"); setSearch(""); }}>
@@ -261,29 +261,29 @@ function ExamsPage() {
                     <div
                       className={`p-2.5 rounded-md ${
                         isJuniper
-                          ? "bg-emerald-100 dark:bg-emerald-900/20"
-                          : "bg-sky-100 dark:bg-sky-900/20"
+                          ? "bg-signal-100 dark:bg-signal-900/20"
+                          : "bg-mint-100 dark:bg-mint-900/20"
                       }`}
                     >
                       <Icon
                         className={`h-5 w-5 ${
                           isJuniper
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-sky-600 dark:text-sky-400"
+                            ? "text-signal-600 dark:text-signal-400"
+                            : "text-mint-600 dark:text-mint-400"
                         }`}
                         weight="fill"
                       />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                        <h2 className="text-xl font-semibold tracking-tight text-coal-900 dark:text-coal-100">
                           {track?.name || slug}
                         </h2>
                         <Badge variant="outline" className="text-xs">
                           {isJuniper ? "Juniper" : "Cisco"}
                         </Badge>
                       </div>
-                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                      <p className="text-sm text-coal-500 dark:text-coal-400">
                         {track?.description}
                       </p>
                     </div>
@@ -295,33 +295,33 @@ function ExamsPage() {
                       const progress = status?.completed ? 100 : status?.active ? 50 : 0;
                       return (
                         <Link key={exam.id} href={`/exams/${exam.id}`} className="block">
-                          <div className="sheet-frame group flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3.5 transition-colors hover:border-emerald-500 dark:hover:border-emerald-400">
+                          <div className="hud-panel group flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3.5 transition-colors hover:border-signal-500 dark:hover:border-signal-400">
                             <Badge variant="outline" className="font-mono text-xs">{exam.code}</Badge>
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-bold text-zinc-900 group-hover:text-emerald-700 dark:text-zinc-50 dark:group-hover:text-emerald-400">
+                              <h3 className="font-bold text-coal-900 group-hover:text-signal-700 dark:text-coal-50 dark:group-hover:text-signal-400">
                                 {exam.name}
                               </h3>
-                              <p className="mt-0.5 line-clamp-1 text-sm text-zinc-600 dark:text-zinc-300">
+                              <p className="mt-0.5 line-clamp-1 text-sm text-coal-600 dark:text-coal-300">
                                 {exam.description || "Practice exam for certification preparation."}
                               </p>
                             </div>
-                            <div className="flex items-center gap-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="flex items-center gap-4 font-mono text-xs text-coal-500 dark:text-coal-400">
                               <span className="inline-flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5" weight="regular" />{exam.total_questions} {t("exams.questions")}</span>
                               <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" weight="regular" />{exam.duration_minutes} {t("exams.min")}</span>
                               <span className="inline-flex items-center gap-1.5"><ChartBar className="h-3.5 w-3.5" weight="regular" />{exam.passing_score}%</span>
                             </div>
                             <div className="flex items-center gap-3">
                               <div className="hidden w-28 sm:block">
-                                <div className="dimension-line h-[7px] text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
-                                <div className="mt-1 h-1.5 w-full overflow-hidden bg-zinc-200 dark:bg-zinc-700">
-                                  <div className="h-full bg-emerald-500" style={{ width: `${progress}%` }} />
+                                <div className="tick-rule h-[7px] text-coal-400 dark:text-coal-500" aria-hidden="true" />
+                                <div className="mt-1 h-1.5 w-full overflow-hidden bg-coal-200 dark:bg-coal-700">
+                                  <div className="h-full bg-signal-500" style={{ width: `${progress}%` }} />
                                 </div>
                               </div>
-                              <span className="font-mono text-xs text-zinc-600 dark:text-zinc-300">{progress}%</span>
+                              <span className="font-mono text-xs text-coal-600 dark:text-coal-300">{progress}%</span>
                               <Badge variant={status?.completed ? "success" : status?.active ? "warning" : "secondary"} className="text-xs">
                                 {status?.completed ? "Completed" : status?.active ? "In Progress" : exam.level}
                               </Badge>
-                              <span className="hidden items-center text-sm font-semibold text-emerald-700 dark:text-emerald-400 md:inline-flex">
+                              <span className="hidden items-center text-sm font-semibold text-signal-700 dark:text-signal-400 md:inline-flex">
                                 {t("exams.startExam")}
                                 <CaretRight className="ml-1 h-4 w-4" weight="regular" />
                               </span>
@@ -346,7 +346,7 @@ export default function ExamsPageWrapper() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[60dvh]">
-          <Spinner className="h-8 w-8 animate-spin text-emerald-500" />
+          <Spinner className="h-8 w-8 animate-spin text-signal-500" />
         </div>
       }
     >

@@ -33,7 +33,7 @@ export function ExamResults({
   const passed = score >= passingScore;
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center px-4 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-[100dvh] flex items-center justify-center px-4 bg-coal-50 dark:bg-coal-1000 text-coal-900 dark:text-coal-100">
       <div className="max-w-md text-center">
         <motion.div
           initial={{ scale: 0 }}
@@ -41,18 +41,18 @@ export function ExamResults({
           transition={{ type: "spring", stiffness: 150, damping: 15 }}
         >
           <div className="mb-6 flex justify-center">
-            <span className={`stamp text-lg font-bold ${passed ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+            <span className={`inline-block -rotate-2 border-2 px-3 py-1 font-mono text-lg font-bold ${passed ? "text-signal-600 dark:text-signal-400" : "text-red-600 dark:text-red-400"}`}>
               {passed ? youPassed : youFailed}
             </span>
           </div>
         </motion.div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2 text-zinc-900 dark:text-zinc-100">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2 text-coal-900 dark:text-coal-100">
           {passed ? congratulations : keepPracticing}
         </h1>
-                <div className="font-mono text-6xl font-bold tracking-tighter mb-2 text-zinc-900 dark:text-zinc-100">
+                <div className="font-mono text-6xl font-bold tracking-tighter mb-2 text-coal-900 dark:text-coal-100">
           {Math.round(score)}%
         </div>
-        <p className="text-zinc-500 dark:text-zinc-500 mb-8">
+        <p className="text-coal-500 dark:text-coal-500 mb-8">
           {passingScore}
           {requiredToPass}
         </p>

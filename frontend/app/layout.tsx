@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Golos_Text, JetBrains_Mono } from "next/font/google";
+import { Manrope, Unbounded, JetBrains_Mono } from "next/font/google";
 
-const golos = Golos_Text({
+const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-golos",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const unbounded = Unbounded({
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "700", "800"],
+  variable: "--font-unbounded",
   display: "swap",
 });
 
@@ -14,9 +21,11 @@ const jbMono = JetBrains_Mono({
   variable: "--font-jbmono",
   display: "swap",
 });
+
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/lib/auth-context";
 import { I18nProvider } from "@/lib/i18n/context";
+import { HotkeyProvider } from "@/lib/hotkey-provider";
 import { Header } from "@/components/layout/header";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Toaster } from "@/components/ui/toast";
@@ -34,17 +43,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${golos.variable} ${jbMono.variable} dark`}
+      className={`${manrope.variable} ${unbounded.variable} ${jbMono.variable} dark`}
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <AuthProvider>
             <I18nProvider>
+              <HotkeyProvider>
               <Header />
               <main className="min-h-[calc(100dvh-4rem)]">{children}</main>
-              <MobileNav />
-              <Toaster />
+                <MobileNav />
+                <Toaster />
+              </HotkeyProvider>
             </I18nProvider>
           </AuthProvider>
         </ThemeProvider>

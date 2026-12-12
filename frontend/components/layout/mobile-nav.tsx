@@ -27,7 +27,7 @@ export function MobileNav() {
   if (pathname === "/" || pathname?.startsWith("/exams/")) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-overlay)] border-t-2 border-zinc-900 bg-white dark:border-zinc-100 dark:bg-[#102a47] md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-overlay)] border-t-2 border-coal-900 bg-white dark:border-coal-100 dark:bg-[#102a47] md:hidden">
       <div className="flex items-center justify-around px-2 pb-safe">
         {links.map((link) => {
           const Icon = link.icon;
@@ -39,17 +39,17 @@ export function MobileNav() {
               className={cn(
                 "relative flex flex-col items-center gap-0.5 py-2.5 px-3 text-[10px] font-medium transition-colors",
                 isActive
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-zinc-500 dark:text-zinc-400"
+                  ? "text-signal-600 dark:text-signal-400"
+                  : "text-coal-500 dark:text-coal-400"
               )}
             >
               <Icon
-                className={cn("h-5 w-5", isActive && "text-emerald-600 dark:text-emerald-400")}
+                className={cn("h-5 w-5", isActive && "text-signal-600 dark:text-signal-400")}
                 weight={isActive ? "fill" : "regular"}
               />
               <span className="truncate max-w-[3.5rem]">{link.label}</span>
               {isActive && (
-                <span className="absolute top-0 h-0.5 w-6 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+                <span className="absolute top-0 h-0.5 w-6 rounded-full bg-mint-500 dark:bg-mint-400" />
               )}
             </Link>
           );

@@ -47,7 +47,7 @@ export function TokenReveal({ token, onConfirm, confirming = false }: TokenRevea
       </div>
 
       <div>
-        <label htmlFor="issued-token" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <label htmlFor="issued-token" className="mb-1.5 block text-sm font-medium text-coal-700 dark:text-coal-300">
           {t("auth.tokenTitle")}
         </label>
         <input
@@ -55,11 +55,11 @@ export function TokenReveal({ token, onConfirm, confirming = false }: TokenRevea
           readOnly
           value={token}
           onFocus={(e) => e.target.select()}
-          className="w-full rounded-md border-2 border-zinc-900 bg-white px-4 py-3 font-mono text-base tracking-wide text-zinc-900 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-100 dark:bg-zinc-900 dark:text-zinc-50"
+          className="w-full rounded-md border-2 border-coal-900 bg-white px-4 py-3 font-mono text-base tracking-wide text-coal-900 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 dark:border-coal-100 dark:bg-coal-900 dark:text-coal-50"
         />
       </div>
 
-      <div className="cut-line pt-4" aria-hidden="true" />
+      <div className="tear-line pt-4" aria-hidden="true" />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={copy}>
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
@@ -71,12 +71,12 @@ export function TokenReveal({ token, onConfirm, confirming = false }: TokenRevea
         </Button>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-coal-700 dark:text-coal-300">
         <input
           type="checkbox"
           checked={saved}
           onChange={(e) => setSaved(e.target.checked)}
-          className="h-4 w-4 rounded border-zinc-300 accent-amber-500"
+          className="h-4 w-4 rounded border-coal-300 accent-amber-500"
         />
         {t("auth.savedToken")}
       </label>

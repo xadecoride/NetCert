@@ -210,6 +210,7 @@ export const ru: Record<string, any> = {
     loadQuestionsError: "Не удалось загрузить вопросы",
     typeCommand: "Введите полную команду...",
     fillBlankHint: "Введите точный синтаксис команды как в CLI Junos.",
+    selectAnswer: "Выбрать ответ",
   },
 
   // Review page
@@ -370,5 +371,11 @@ export const ru: Record<string, any> = {
     cancel: "Отмена",
     confirm: "Подтвердить",
     save: "Сохранить",
+    commandPalette: "Команды",
+    searchCommands: "Введите команду или поиск…",
+    noCommands: "Нет подходящих команд.",
+    hotkeys: "Горячие клавиши",
+    paused: "Пауза",
+    pressSpaceToResume: "Нажмите Space, чтобы продолжить",
   },
 };

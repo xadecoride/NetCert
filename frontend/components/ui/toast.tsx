@@ -7,7 +7,7 @@ export const Toaster = () => (
     position="bottom-right"
     toastOptions={{
       className:
-        "bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 shadow-sm rounded-md",
+        "bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 text-coal-900 dark:text-coal-100 shadow-sm rounded-md",
     }}
   />
 );

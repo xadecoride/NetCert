@@ -210,6 +210,7 @@ export const en = {
     loadQuestionsError: "Failed to load questions",
     typeCommand: "Type the full command...",
     fillBlankHint: "Type the exact command syntax as shown in Junos CLI.",
+    selectAnswer: "Select answer",
   },
 
   // Review page
@@ -370,5 +371,11 @@ export const en = {
     cancel: "Cancel",
     confirm: "Confirm",
     save: "Save",
+    commandPalette: "Commands",
+    searchCommands: "Type a command or search…",
+    noCommands: "No matching commands.",
+    hotkeys: "Keyboard shortcuts",
+    paused: "Paused",
+    pressSpaceToResume: "Press Space to resume",
   },
 };

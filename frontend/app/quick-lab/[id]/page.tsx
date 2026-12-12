@@ -93,13 +93,13 @@ const getDifficultyLabel = (d: number) => {
 
 const getDifficultyColor = (d: number) => {
   const colors: Record<number, string> = {
-    1: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300",
-    2: "bg-sky-100 text-sky-700 dark:bg-sky-900/20 dark:text-sky-300",
+    1: "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300",
+    2: "bg-mint-100 text-mint-700 dark:bg-mint-900/20 dark:text-mint-300",
     3: "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300",
     4: "bg-orange-100 text-orange-700 dark:bg-orange-900/20 dark:text-orange-300",
     5: "bg-rose-100 text-rose-700 dark:bg-rose-900/20 dark:text-rose-300",
   };
-  return colors[d] || "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+  return colors[d] || "bg-coal-100 text-coal-700 dark:bg-coal-800 dark:text-coal-300";
 };
 
 export default function QuickLabPage() {
@@ -204,11 +204,11 @@ export default function QuickLabPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-16">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+          <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             Failed to load quick lab
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mb-6">{error || "Not found"}</p>
-          <Link href="/labs" className="text-emerald-600 hover:underline">
+          <p className="text-coal-500 dark:text-coal-400 mb-6">{error || "Not found"}</p>
+          <Link href="/labs" className="text-signal-600 hover:underline">
             Back to Labs
           </Link>
         </div>
@@ -221,7 +221,7 @@ export default function QuickLabPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Back link */}
-      <Link href="/labs" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600 transition-colors mb-6">
+      <Link href="/labs" className="inline-flex items-center gap-1.5 text-sm text-coal-500 hover:text-signal-600 transition-colors mb-6">
         <ArrowLeft className="h-4 w-4" weight="regular" />
         Back to Labs
       </Link>
@@ -238,30 +238,30 @@ export default function QuickLabPage() {
           <Badge variant="outline" className="text-xs">
             {lab.level}
           </Badge>
-          <span className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="flex items-center gap-1 text-xs text-coal-500 dark:text-coal-400">
             <Clock className="h-3 w-3" weight="regular" />
             {lab.estimated_minutes}m
           </span>
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 mb-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-coal-900 dark:text-coal-100 mb-2">
           {lab.title}
         </h1>
-        <p className="text-zinc-500 dark:text-zinc-400 max-w-3xl">
+        <p className="text-coal-500 dark:text-coal-400 max-w-3xl">
           {lab.description}
         </p>
 
         {/* Progress bar */}
         {lab.tasks.length > 0 && (
           <div className="mt-4 flex items-center gap-3">
-            <div className="flex-1 h-2 bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+            <div className="flex-1 h-2 bg-coal-200 dark:bg-coal-700 overflow-hidden">
               <motion.div
-                className="h-full bg-emerald-500 rounded-full"
+                className="h-full bg-signal-500 rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
                 transition={{ type: "spring", stiffness: 100, damping: 20 }}
               />
             </div>
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 min-w-[3rem] text-right">
+            <span className="text-xs font-medium text-coal-500 dark:text-coal-400 min-w-[3rem] text-right">
               {completedTasks.size}/{lab.tasks.length}
             </span>
           </div>
@@ -274,27 +274,27 @@ export default function QuickLabPage() {
         <div className="lg:col-span-1 space-y-6">
           {/* Topology SVG */}
           {lab.topology_svg && (
-            <div className="bento-card p-4">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3 flex items-center gap-2">
-                <Network className="h-4 w-4 text-emerald-600" weight="regular" />
+            <div className="hud-panel p-4">
+              <h3 className="text-sm font-semibold text-coal-900 dark:text-coal-100 mb-3 flex items-center gap-2">
+                <Network className="h-4 w-4 text-signal-600" weight="regular" />
                 Topology
               </h3>
               <div
-                className="rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+                className="rounded-lg overflow-hidden bg-coal-50 dark:bg-coal-900 border border-coal-200 dark:border-coal-800"
                 dangerouslySetInnerHTML={{ __html: lab.topology_svg }}
               />
             </div>
           )}
 
           {/* PNETlab Instructions */}
-          <div className="bento-card p-4">
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-3 flex items-center gap-2">
+          <div className="hud-panel p-4">
+            <h3 className="text-sm font-semibold text-coal-900 dark:text-coal-100 mb-3 flex items-center gap-2">
               <Lightning className="h-4 w-4 text-amber-500" weight="regular" />
               PNETlab Setup
             </h3>
-            <div className="prose prose-sm dark:prose-invert prose-zinc max-w-none">
+            <div className="prose prose-sm dark:prose-invert prose-coal max-w-none">
               <div
-                className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed"
+                className="text-sm text-coal-600 dark:text-coal-400 leading-relaxed"
                 dangerouslySetInnerHTML={{
                   __html: lab.pnetlab_instructions
                     .replace(/\n/g, "<br/>")
@@ -307,15 +307,15 @@ export default function QuickLabPage() {
 
           {/* Prerequisite topics */}
           {lab.prerequisite_topics && lab.prerequisite_topics.length > 0 && (
-            <div className="bento-card p-4">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <div className="hud-panel p-4">
+              <h3 className="text-sm font-semibold text-coal-900 dark:text-coal-100 mb-2">
                 Prerequisites
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {lab.prerequisite_topics.map((topic) => (
                   <span
                     key={topic}
-                    className="px-2 py-0.5 rounded-md text-xs bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                    className="px-2 py-0.5 rounded-md text-xs bg-coal-100 text-coal-600 dark:bg-coal-800 dark:text-coal-400"
                   >
                     {topic}
                   </span>
@@ -328,7 +328,7 @@ export default function QuickLabPage() {
         {/* Right panel: Tabs with content */}
         <div className="lg:col-span-2">
           {/* Tab bar */}
-          <div className="flex items-center gap-1 mb-6 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+          <div className="flex items-center gap-1 mb-6 border-b border-coal-200 dark:border-coal-800 overflow-x-auto">
             {tabs.map((tab) => {
               const count =
                 tab.key === "tasks" ? lab.tasks.length :
@@ -343,14 +343,14 @@ export default function QuickLabPage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
                     activeTab === tab.key
-                      ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
-                      : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300"
+                      ? "border-signal-500 text-signal-600 dark:text-signal-400"
+                      : "border-transparent text-coal-500 dark:text-coal-400 hover:text-coal-700 dark:hover:text-coal-300"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" weight="regular" />
                   {tab.label}
                   {count > 0 && (
-                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] bg-coal-100 dark:bg-coal-800 text-coal-500">
                       {count}
                     </span>
                   )}
@@ -376,8 +376,8 @@ export default function QuickLabPage() {
                     return (
                       <div
                         key={task.order}
-                        className={`bento-card p-4 transition-all ${
-                          isDone ? "border-emerald-200 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-900/10" : ""
+                        className={`hud-panel p-4 transition-all ${
+                          isDone ? "border-signal-200 dark:border-signal-900/30 bg-signal-50/30 dark:bg-signal-900/10" : ""
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -385,36 +385,36 @@ export default function QuickLabPage() {
                             onClick={() => toggleTask(task.order)}
                             className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
                               isDone
-                                ? "bg-emerald-500 border-emerald-500"
-                                : "border-zinc-300 dark:border-zinc-600 hover:border-emerald-400"
+                                ? "bg-signal-500 border-signal-500"
+                                : "border-coal-300 dark:border-coal-600 hover:border-signal-400"
                             }`}
                           >
                             {isDone && <CheckCircle className="h-3.5 w-3.5 text-white" weight="fill" />}
                           </button>
                           <div className="flex-1 min-w-0">
-                            <h4 className={`text-sm font-semibold mb-1 ${isDone ? "line-through text-zinc-400 dark:text-zinc-600" : "text-zinc-900 dark:text-zinc-100"}`}>
+                            <h4 className={`text-sm font-semibold mb-1 ${isDone ? "line-through text-coal-400 dark:text-coal-600" : "text-coal-900 dark:text-coal-100"}`}>
                               {task.order}. {task.title}
                             </h4>
-                            <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-2">
+                            <p className="text-sm text-coal-500 dark:text-coal-400 mb-2">
                               {task.description}
                             </p>
                             {task.verification_commands && task.verification_commands.length > 0 && (
                               <div className="mt-2">
-                                <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-1.5">
+                                <p className="text-xs font-medium text-coal-400 dark:text-coal-500 mb-1.5">
                                   Verification commands:
                                 </p>
                                 <div className="space-y-1.5">
                                   {task.verification_commands.map((cmd, i) => (
                                     <div
                                       key={i}
-                                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-950 border border-zinc-800"
+                                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-coal-900 dark:bg-coal-1000 border border-coal-800"
                                     >
-                                      <code className="text-xs font-mono text-emerald-400 flex-1 truncate">
+                                      <code className="text-xs font-mono text-signal-400 flex-1 truncate">
                                         {cmd}
                                       </code>
                                       <button
                                         onClick={() => copyCommand(cmd)}
-                                        className="flex-shrink-0 text-zinc-500 hover:text-emerald-400 transition-colors"
+                                        className="flex-shrink-0 text-coal-500 hover:text-signal-400 transition-colors"
                                         title="Copy"
                                       >
                                         {copiedCmd === cmd ? (
@@ -429,9 +429,9 @@ export default function QuickLabPage() {
                               </div>
                             )}
                             {task.expected_output_summary && (
-                              <div className="mt-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800">
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                  <span className="font-medium text-zinc-700 dark:text-zinc-300">Expected:</span>{" "}
+                              <div className="mt-2 px-3 py-2 rounded-lg bg-coal-50 dark:bg-coal-900/50 border border-coal-200 dark:border-coal-800">
+                                <p className="text-xs text-coal-500 dark:text-coal-400">
+                                  <span className="font-medium text-coal-700 dark:text-coal-300">Expected:</span>{" "}
                                   {task.expected_output_summary}
                                 </p>
                               </div>
@@ -450,16 +450,16 @@ export default function QuickLabPage() {
                   {lab.hints.map((hint) => {
                     const isOpen = expandedHints.has(hint.order);
                     return (
-                      <div key={hint.order} className="bento-card p-0 overflow-hidden">
+                      <div key={hint.order} className="hud-panel p-0 overflow-hidden">
                         <button
                           onClick={() => toggleHint(hint.order)}
-                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-coal-50 dark:hover:bg-coal-800/50 transition-colors"
                         >
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <span className="text-sm font-medium text-coal-900 dark:text-coal-100">
                             {hint.title}
                           </span>
                           <CaretDown
-                            className={`h-4 w-4 text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`h-4 w-4 text-coal-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
                             weight="regular"
                           />
                         </button>
@@ -472,7 +472,7 @@ export default function QuickLabPage() {
                               transition={{ duration: 0.2 }}
                               className="overflow-hidden"
                             >
-                              <div className="px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                              <div className="px-4 pb-4 text-sm text-coal-600 dark:text-coal-400 leading-relaxed">
                                 {hint.content}
                               </div>
                             </motion.div>
@@ -487,23 +487,23 @@ export default function QuickLabPage() {
               {/* Answers Tab */}
               {activeTab === "answers" && (
                 <div className="space-y-3">
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+                  <p className="text-sm text-coal-500 dark:text-coal-400 mb-4">
                     Reveal answers only after attempting the task yourself.
                   </p>
                   {lab.answers.map((answer) => {
                     const isOpen = expandedAnswers.has(answer.order);
                     const task = lab.tasks.find((t) => t.order === answer.task_order);
                     return (
-                      <div key={answer.order} className="bento-card p-0 overflow-hidden">
+                      <div key={answer.order} className="hud-panel p-0 overflow-hidden">
                         <button
                           onClick={() => toggleAnswer(answer.order)}
-                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-coal-50 dark:hover:bg-coal-800/50 transition-colors"
                         >
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <span className="text-sm font-medium text-coal-900 dark:text-coal-100">
                             Answer for Task {answer.task_order}{task ? `: ${task.title}` : ""}
                           </span>
                           <CaretDown
-                            className={`h-4 w-4 text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`h-4 w-4 text-coal-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
                             weight="regular"
                           />
                         </button>
@@ -517,13 +517,13 @@ export default function QuickLabPage() {
                               className="overflow-hidden"
                             >
                               <div className="px-4 pb-4">
-                                <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-950 border border-zinc-800">
-                                  <code className="text-sm font-mono text-emerald-400 flex-1 whitespace-pre-wrap">
+                                <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-coal-900 dark:bg-coal-1000 border border-coal-800">
+                                  <code className="text-sm font-mono text-signal-400 flex-1 whitespace-pre-wrap">
                                     {answer.content}
                                   </code>
                                   <button
                                     onClick={() => copyCommand(answer.content)}
-                                    className="flex-shrink-0 text-zinc-500 hover:text-emerald-400 transition-colors mt-0.5"
+                                    className="flex-shrink-0 text-coal-500 hover:text-signal-400 transition-colors mt-0.5"
                                   >
                                     {copiedCmd === answer.content ? (
                                       <Check className="h-3.5 w-3.5" weight="bold" />
@@ -548,16 +548,16 @@ export default function QuickLabPage() {
                   {lab.explanations.map((exp) => {
                     const isOpen = expandedExplanations.has(exp.order);
                     return (
-                      <div key={exp.order} className="bento-card p-0 overflow-hidden">
+                      <div key={exp.order} className="hud-panel p-0 overflow-hidden">
                         <button
                           onClick={() => toggleExplanation(exp.order)}
-                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-coal-50 dark:hover:bg-coal-800/50 transition-colors"
                         >
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <span className="text-sm font-medium text-coal-900 dark:text-coal-100">
                             {exp.title}
                           </span>
                           <CaretDown
-                            className={`h-4 w-4 text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`h-4 w-4 text-coal-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
                             weight="regular"
                           />
                         </button>
@@ -570,7 +570,7 @@ export default function QuickLabPage() {
                               transition={{ duration: 0.2 }}
                               className="overflow-hidden"
                             >
-                              <div className="px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                              <div className="px-4 pb-4 text-sm text-coal-600 dark:text-coal-400 leading-relaxed">
                                 {exp.content}
                               </div>
                             </motion.div>
@@ -585,23 +585,23 @@ export default function QuickLabPage() {
               {/* Solutions Tab */}
               {activeTab === "solutions" && (
                 <div className="space-y-3">
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+                  <p className="text-sm text-coal-500 dark:text-coal-400 mb-4">
                     Step-by-step solution commands. Run these on your PNETlab devices.
                   </p>
                   {lab.solution_commands.map((sol) => {
                     const isOpen = expandedSolutions.has(sol.order);
                     const task = lab.tasks.find((t) => t.order === sol.task_order);
                     return (
-                      <div key={sol.order} className="bento-card p-0 overflow-hidden">
+                      <div key={sol.order} className="hud-panel p-0 overflow-hidden">
                         <button
                           onClick={() => toggleSolution(sol.order)}
-                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+                          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-coal-50 dark:hover:bg-coal-800/50 transition-colors"
                         >
-                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          <span className="text-sm font-medium text-coal-900 dark:text-coal-100">
                             Solution for Task {sol.task_order}{task ? `: ${task.title}` : ""}
                           </span>
                           <CaretDown
-                            className={`h-4 w-4 text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`h-4 w-4 text-coal-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
                             weight="regular"
                           />
                         </button>
@@ -618,17 +618,17 @@ export default function QuickLabPage() {
                                 {sol.commands.map((cmd, i) => (
                                   <div
                                     key={i}
-                                    className="flex items-center gap-2 px-3 py-2 rounded-md bg-zinc-900 dark:bg-zinc-950 border border-zinc-800"
+                                    className="flex items-center gap-2 px-3 py-2 rounded-md bg-coal-900 dark:bg-coal-1000 border border-coal-800"
                                   >
-                                    <span className="text-xs text-zinc-600 dark:text-zinc-500 font-mono select-none">
+                                    <span className="text-xs text-coal-600 dark:text-coal-500 font-mono select-none">
                                       {i + 1}
                                     </span>
-                                    <code className="text-sm font-mono text-emerald-400 flex-1 whitespace-pre-wrap">
+                                    <code className="text-sm font-mono text-signal-400 flex-1 whitespace-pre-wrap">
                                       {cmd}
                                     </code>
                                     <button
                                       onClick={() => copyCommand(cmd)}
-                                      className="flex-shrink-0 text-zinc-500 hover:text-emerald-400 transition-colors"
+                                      className="flex-shrink-0 text-coal-500 hover:text-signal-400 transition-colors"
                                     >
                                       {copiedCmd === cmd ? (
                                         <Check className="h-3.5 w-3.5" weight="bold" />
@@ -639,9 +639,9 @@ export default function QuickLabPage() {
                                   </div>
                                 ))}
                                 {sol.expected_output && (
-                                  <div className="mt-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800">
-                                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                      <span className="font-medium text-zinc-700 dark:text-zinc-300">Expected output:</span>{" "}
+                                  <div className="mt-2 px-3 py-2 rounded-lg bg-coal-50 dark:bg-coal-900/50 border border-coal-200 dark:border-coal-800">
+                                    <p className="text-xs text-coal-500 dark:text-coal-400">
+                                      <span className="font-medium text-coal-700 dark:text-coal-300">Expected output:</span>{" "}
                                       {sol.expected_output}
                                     </p>
                                   </div>

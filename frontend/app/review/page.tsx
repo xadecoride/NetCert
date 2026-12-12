@@ -23,7 +23,7 @@ import { springTransition, staggerContainer, fadeInUp } from "@/lib/motion";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 function formatDate(locale: string, iso: string) {
@@ -89,16 +89,16 @@ function ReviewListPageContent() {
       )}
 
       {!loading && (
-        <div className="sheet-frame mb-8 grid grid-cols-2 lg:grid-cols-4">
+        <div className="hud-panel mb-8 grid grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Total attempts", value: stats.total, suffix: "" },
             { label: "Completed", value: stats.completed, suffix: "" },
             { label: "Passed", value: stats.passed, suffix: "" },
             { label: "Average score", value: stats.avg, suffix: "%" },
           ].map((s, i) => (
-            <div key={s.label} className={`px-4 py-3.5 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-600" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-zinc-300 dark:max-lg:border-zinc-600" : ""}`}>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{s.label}</p>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+            <div key={s.label} className={`px-4 py-3.5 ${i > 0 ? "border-l border-coal-300 dark:border-coal-600" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-coal-300 dark:max-lg:border-coal-600" : ""}`}>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-coal-500 dark:text-coal-400">{s.label}</p>
+              <p className="mt-1 text-2xl font-extrabold tracking-tight text-coal-900 dark:text-coal-50">
                 <span className="tabular-nums font-mono">{s.value}{s.suffix}</span>
               </p>
             </div>
@@ -108,17 +108,17 @@ function ReviewListPageContent() {
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       ) : history.length === 0 ? (
         <SectionReveal className="text-center py-24">
-          <div className="sheet-frame mb-4 inline-flex p-4">
-            <Exam className="h-10 w-10 text-zinc-400" weight="light" />
+          <div className="hud-panel mb-4 inline-flex p-4">
+            <Exam className="h-10 w-10 text-coal-400" weight="light" />
           </div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+          <h2 className="text-lg font-semibold text-coal-900 dark:text-coal-100 mb-1">
             No attempts yet
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6 max-w-xs mx-auto">
+          <p className="text-sm text-coal-500 dark:text-coal-400 mb-6 max-w-xs mx-auto">
             Complete your first exam to see a detailed review here.
           </p>
           <Link href="/exams">
@@ -145,28 +145,28 @@ function ReviewListPageContent() {
                 <motion.div key={attempt.id} layout variants={fadeInUp} transition={springTransition}>
                   <Link href={`/review/${attempt.id}`}>
                     <div className="h-full group cursor-pointer">
-                      <BentoCard className="h-full flex flex-col p-0">
+                      <Card className="h-full flex flex-col p-0">
                         <div className="p-6 flex flex-col h-full">
                           <div className="flex items-start justify-between gap-3 mb-4">
-                            <div className="p-2.5 rounded-sm bg-emerald-100 dark:bg-emerald-900/20">
-                              <Exam className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
+                            <div className="p-2.5 rounded-sm bg-signal-100 dark:bg-signal-900/20">
+                              <Exam className="h-5 w-5 text-signal-600 dark:text-signal-400" weight="fill" />
                             </div>
                             <Badge variant={passed ? "success" : completed ? "danger" : "warning"}>
                               {completed ? (passed ? t("review.passed") : t("review.failed")) : attempt.status}
                             </Badge>
                           </div>
 
-                          <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100 mb-1">
+                          <h3 className="font-semibold text-lg text-coal-900 dark:text-coal-100 mb-1">
                             {attempt.exam_name || attempt.exam_id?.slice(0, 8)}
                           </h3>
-                          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+                          <p className="text-sm text-coal-500 dark:text-coal-400 mb-4">
                             {formatDate(locale, attempt.started_at)}
                           </p>
 
-                          <div className="flex items-center gap-4 mt-auto pt-4 border-t border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
+                          <div className="flex items-center gap-4 mt-auto pt-4 border-t border-coal-200 dark:border-coal-800 text-sm text-coal-500 dark:text-coal-400">
                             <span className="flex items-center gap-1.5">
                               {passed ? (
-                                <CheckCircle className="h-4 w-4 text-emerald-500" weight="fill" />
+                                <CheckCircle className="h-4 w-4 text-signal-500" weight="fill" />
                               ) : completed ? (
                                 <XCircle className="h-4 w-4 text-red-500" weight="fill" />
                               ) : (
@@ -184,12 +184,12 @@ function ReviewListPageContent() {
                             </span>
                           </div>
 
-                          <div className="flex items-center text-sm font-medium text-emerald-600 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0 mt-3">
+                          <div className="flex items-center text-sm font-medium text-signal-600 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0 mt-3">
                             {t("review.questionReview")}
                             <CaretRight className="h-4 w-4 ml-1" weight="regular" />
                           </div>
                         </div>
-                      </BentoCard>
+                      </Card>
                     </div>
                   </Link>
                 </motion.div>
@@ -207,7 +207,7 @@ function ReviewListPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[100dvh]">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       }
     >

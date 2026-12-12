@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { OptionsList } from "./OptionsList";
 
 interface Option {
@@ -55,7 +55,7 @@ export function QuestionCard({
     question.difficulty <= 2 ? easyLabel : question.difficulty <= 3 ? mediumLabel : hardLabel;
   const difficultyColor =
     question.difficulty <= 2
-      ? "text-emerald-400 border-emerald-500/30"
+      ? "text-signal-400 border-signal-500/30"
       : question.difficulty <= 3
       ? "text-amber-400 border-amber-500/30"
       : "text-red-400 border-red-500/30";
@@ -67,9 +67,9 @@ export function QuestionCard({
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: "spring", stiffness: 100, damping: 20 }}
     >
-      <BentoCard>
-        <div className="mb-5 flex items-center gap-2 border-b border-zinc-300 pb-3 dark:border-zinc-600">
-          <Badge variant="outline" className="text-zinc-500 border-zinc-300 dark:text-zinc-400 dark:border-zinc-700 text-xs">
+      <Card>
+        <div className="mb-5 flex items-center gap-2 border-b border-coal-300 pb-3 dark:border-coal-600">
+          <Badge variant="outline" className="text-coal-500 border-coal-300 dark:text-coal-400 dark:border-coal-700 text-xs">
             {questionLabel} {index + 1}/{total}
           </Badge>
           {question.difficulty > 0 && (
@@ -79,7 +79,7 @@ export function QuestionCard({
           )}
         </div>
 
-        <h2 className="text-xl lg:text-2xl font-semibold mb-8 leading-relaxed text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap">
+        <h2 className="text-xl lg:text-2xl font-semibold mb-8 leading-relaxed text-coal-900 dark:text-coal-100 whitespace-pre-wrap">
           {question.body}
         </h2>
 
@@ -94,7 +94,7 @@ export function QuestionCard({
           typeCommand={typeCommand}
           fillBlankHint={fillBlankHint}
         />
-      </BentoCard>
+      </Card>
     </motion.div>
   );
 }

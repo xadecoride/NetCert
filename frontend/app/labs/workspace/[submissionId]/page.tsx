@@ -16,8 +16,8 @@ function LabWorkspacePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center min-h-[100dvh] bg-zinc-50 dark:bg-zinc-950">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+        <div className="flex items-center justify-center min-h-[100dvh] bg-coal-50 dark:bg-coal-1000">
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       }
     >

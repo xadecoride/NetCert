@@ -28,9 +28,9 @@ const labs = [
 
 const difficultyColor = (d: number) =>
   d <= 1
-    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+    ? "bg-signal-100 text-signal-700 dark:bg-signal-900/30 dark:text-signal-400"
     : d <= 2
-      ? "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400"
+      ? "bg-mint-100 text-mint-700 dark:bg-mint-900/30 dark:text-mint-400"
       : d <= 3
         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
         : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
@@ -44,7 +44,7 @@ export default function LabTopologyDemo() {
   const displayData: LabTopologyData = showFullLab ? jncieEntTopology : currentLab;
 
   return (
-    <div className="min-h-[100dvh] bg-zinc-50 dark:bg-zinc-950 py-8">
+    <div className="min-h-[100dvh] bg-coal-50 dark:bg-coal-1000 py-8">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ─── Header ─── */}
         <div className="mb-8">
@@ -52,10 +52,10 @@ export default function LabTopologyDemo() {
             <Code className="h-3 w-3 mr-1" weight="fill" />
             Lab Workspace Preview
           </Badge>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-coal-900 dark:text-coal-100">
             Interactive Topology Demo
           </h1>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400 max-w-2xl">
+          <p className="mt-2 text-coal-500 dark:text-coal-400 max-w-2xl">
             React Flow-based interactive network topology with custom SVG nodes,
             status-aware connector edges, WebSocket live-updates, and animated traffic.
           </p>
@@ -73,15 +73,15 @@ export default function LabTopologyDemo() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                 activeLab === lab.id && !showFullLab
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
-                  : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
+                  ? "bg-coal-900 text-white dark:bg-white dark:text-coal-900 shadow-sm"
+                  : "bg-white dark:bg-coal-900 text-coal-600 dark:text-coal-400 hover:bg-coal-100 dark:hover:bg-coal-800 border border-coal-200 dark:border-coal-800"
               }`}
             >
               <span className="mr-1.5 opacity-50">ML0{lab.id.split("-")[1]}</span>
               {lab.data.title}
             </button>
           ))}
-          <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-800 mx-1" />
+          <div className="w-px h-5 bg-coal-200 dark:bg-coal-800 mx-1" />
           <button
             onClick={() => {
               setShowFullLab(true);
@@ -89,8 +89,8 @@ export default function LabTopologyDemo() {
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
               showFullLab
-                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
-                : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
+                ? "bg-coal-900 text-white dark:bg-white dark:text-coal-900 shadow-sm"
+                : "bg-white dark:bg-coal-900 text-coal-600 dark:text-coal-400 hover:bg-coal-100 dark:hover:bg-coal-800 border border-coal-200 dark:border-coal-800"
             }`}
           >
             JNCIE-ENT
@@ -120,7 +120,7 @@ export default function LabTopologyDemo() {
         </div>
 
         {/* ─── Topology ─── */}
-        <div className="rounded-md overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-900">
+        <div className="rounded-md overflow-hidden border border-coal-200 dark:border-coal-800 shadow-lg bg-white dark:bg-coal-900">
           <InteractiveTopology
             topologyData={displayData}
             onNodeClick={(nodeId) => setSelectedDevice(nodeId)}
@@ -131,27 +131,27 @@ export default function LabTopologyDemo() {
 
         {/* ─── Help Text ─── */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+          <div className="p-4 rounded-md bg-white dark:bg-coal-900 border border-coal-200 dark:border-coal-800">
+            <h4 className="text-xs font-semibold text-coal-900 dark:text-coal-100 mb-1">
               🖱 Interaction
             </h4>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[11px] text-coal-500 dark:text-coal-400 leading-relaxed">
               Drag to pan · Scroll to zoom · Click a device to select · Drag nodes to rearrange
             </p>
           </div>
-          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+          <div className="p-4 rounded-md bg-white dark:bg-coal-900 border border-coal-200 dark:border-coal-800">
+            <h4 className="text-xs font-semibold text-coal-900 dark:text-coal-100 mb-1">
               🎨 Custom Nodes
             </h4>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[11px] text-coal-500 dark:text-coal-400 leading-relaxed">
               Router (cRPD), Switch (vQFX), Firewall (vSRX), Host, Cloud — each with status LEDs
             </p>
           </div>
-          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-            <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+          <div className="p-4 rounded-md bg-white dark:bg-coal-900 border border-coal-200 dark:border-coal-800">
+            <h4 className="text-xs font-semibold text-coal-900 dark:text-coal-100 mb-1">
               🔌 Real-Time Updates
             </h4>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[11px] text-coal-500 dark:text-coal-400 leading-relaxed">
               WebSocket pushes node_status / edge_status / node_metrics for live lab state
             </p>
           </div>

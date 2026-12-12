@@ -47,6 +47,7 @@ export default function ExamSessionPage() {
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [_questionTimes, setQuestionTimes] = useState<Record<string, number>>({});
@@ -119,7 +120,7 @@ export default function ExamSessionPage() {
   };
 
   useEffect(() => {
-    if (!timeLeft || completed) return;
+    if (!timeLeft || completed || paused) return;
     if (timeLeft <= 0) return;
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -131,10 +132,10 @@ export default function ExamSessionPage() {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [timeLeft, completed]);
+  }, [timeLeft, completed, paused]);
 
   useEffect(() => {
-    if (timeLeft === 0 && attempt && !completed && !submittingRef.current) {
+    if (timeLeft === 0 && attempt && !completed && !paused && !submittingRef.current) {
       handleCompleteRef.current().catch((err) =>
         console.error("Timer-triggered completion failed:", err)
       );
@@ -192,6 +193,14 @@ export default function ExamSessionPage() {
       const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;
 
+      if (paused) {
+        if (e.key === " " || e.key === "Escape") {
+          e.preventDefault();
+          setPaused(false);
+        }
+        return;
+      }
+
       switch (e.key) {
         case "ArrowRight":
         case "d":
@@ -209,8 +218,11 @@ export default function ExamSessionPage() {
           e.preventDefault();
           if (currentIndex > 0) goToQuestion(currentIndex - 1);
           break;
-        case "Enter":
         case " ":
+          e.preventDefault();
+          setPaused(true);
+          break;
+        case "Enter":
           e.preventDefault();
           if (answers[currentQuestion?.id] && currentIndex < totalQuestions - 1) {
             goToQuestion(currentIndex + 1);
@@ -218,9 +230,10 @@ export default function ExamSessionPage() {
           break;
         default: {
           const num = parseInt(e.key, 10);
-          if (!isNaN(num) && num >= 1 && num <= totalQuestions) {
+          const opt = currentQuestion?.options?.[num - 1];
+          if (!isNaN(num) && num >= 1 && opt && currentQuestion.question_type !== "fill-blank" && currentQuestion.question_type !== "drag-drop") {
             e.preventDefault();
-            goToQuestion(num - 1);
+            handleAnswer(opt.id);
           }
           break;
         }
@@ -228,7 +241,7 @@ export default function ExamSessionPage() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [questions.length, completed, currentIndex, totalQuestions, answers, currentQuestion?.id]);
+  }, [questions.length, completed, paused, currentIndex, totalQuestions, answers, multiAnswers, currentQuestion]);
 
   const handleComplete = useCallback(async () => {
     if (!attempt || submittingRef.current) return;
@@ -264,22 +277,22 @@ export default function ExamSessionPage() {
 
   if (!pageReady) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-zinc-50 dark:bg-zinc-950">
-        <Spinner className="h-8 w-8 text-emerald-500 animate-spin" />
+      <div className="min-h-[100dvh] flex items-center justify-center bg-coal-50 dark:bg-coal-1000">
+        <Spinner className="h-8 w-8 text-signal-500 animate-spin" />
       </div>
     );
   }
 
   if (!attempt) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-4">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-coal-50 dark:bg-coal-1000 text-coal-900 dark:text-coal-100 px-4">
         <div className="max-w-lg text-center">
-          <BookOpen className="h-16 w-16 mx-auto mb-6 text-emerald-500" weight="light" />
-          <h1 className="text-3xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-100">
+          <BookOpen className="h-16 w-16 mx-auto mb-6 text-signal-500" weight="light" />
+          <h1 className="text-3xl font-bold tracking-tight mb-2 text-coal-900 dark:text-coal-100">
             {exam?.name || t("exam.examLabel")}
           </h1>
-          <p className="text-zinc-400 mb-2 font-mono text-sm">{exam?.code}</p>
-          <div className="flex justify-center gap-4 mb-8 text-sm text-zinc-500">
+          <p className="text-coal-400 mb-2 font-mono text-sm">{exam?.code}</p>
+          <div className="flex justify-center gap-4 mb-8 text-sm text-coal-500">
             <span>
               {exam?.total_questions || 10} {t("exam.questions")}
             </span>
@@ -291,7 +304,7 @@ export default function ExamSessionPage() {
               {t("exam.toPass")}
             </span>
           </div>
-          <p className="text-zinc-600 text-sm mb-8 max-w-sm mx-auto">
+          <p className="text-coal-600 text-sm mb-8 max-w-sm mx-auto">
             {t("exam.startDescription")}
           </p>
           {error && (
@@ -347,6 +360,15 @@ export default function ExamSessionPage() {
         confirmText={t("exam.confirmSubmit")}
         submitLabel={t("exam.submit")}
       />
+
+      {paused && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-coal-950/85" role="dialog" aria-label={t("common.paused")}>
+          <div className="text-center">
+            <p className="font-display text-2xl font-bold tracking-wide text-coal-50">{t("common.paused")}</p>
+            <p className="mt-2 text-sm text-coal-400">{t("common.pressSpaceToResume")}</p>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-1 overflow-hidden">
         <div className="flex-1 overflow-y-auto p-6 lg:p-8">
@@ -421,7 +443,7 @@ export default function ExamSessionPage() {
       </div>
 
       {/* Mobile bottom nav */}
-      <div className="lg:hidden flex items-center justify-between p-4 border-t border-zinc-800 bg-zinc-900">
+      <div className="lg:hidden flex items-center justify-between p-4 border-t border-coal-800 bg-coal-900">
         <Button
           variant="ghost"
           size="sm"
@@ -434,12 +456,12 @@ export default function ExamSessionPage() {
           <button
             onClick={toggleFlag}
             className={`p-2 rounded-lg ${
-              flagged.has(currentQuestion?.id || "") ? "text-amber-400" : "text-zinc-500"
+              flagged.has(currentQuestion?.id || "") ? "text-amber-400" : "text-coal-500"
             }`}
           >
             <Flag className="h-4 w-4" weight="regular" />
           </button>
-          <span className="text-sm font-mono text-zinc-400">
+          <span className="text-sm font-mono text-coal-400">
             {currentIndex + 1}/{totalQuestions}
           </span>
         </div>

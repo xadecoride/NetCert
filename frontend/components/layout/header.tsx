@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
+import { useHotkeys } from "@/lib/hotkey-provider";
+import { Kbd } from "@/components/ui/kbd";
 import { useTranslation } from "@/lib/i18n/context";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
@@ -21,12 +23,14 @@ import {
   Sun,
   Moon,
   Translate,
+  MagnifyingGlass,
 } from "@phosphor-icons/react";
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { openPalette } = useHotkeys();
   const handleLogout = () => { logout(); router.push("/auth"); };
   const { t, locale, setLocale } = useTranslation();
   const { setTheme, resolvedTheme } = useTheme();
@@ -54,20 +58,20 @@ export function Header() {
   const toggleLocale = () => setLocale(locale === "en" ? "ru" : "en");
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] w-full border-b-2 border-zinc-900 bg-white dark:border-zinc-100 dark:bg-[#102a47]">
+    <header className="sticky top-0 z-[var(--z-sticky)] w-full border-b border-coal-200 bg-white dark:border-coal-800 dark:bg-coal-950">
       <div className="container-page px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-sm bg-emerald-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-sm bg-signal-500 flex items-center justify-center">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5z" />
                 <path d="M2 17l10 5 10-5" />
                 <path d="M2 12l10 5 10-5" />
               </svg>
             </div>
-            <span className="font-extrabold text-lg tracking-tight font-display text-zinc-900 dark:text-zinc-100">
-              Net<span className="text-cyan-500 dark:text-cyan-400">Cert</span>
+            <span className="font-extrabold text-lg tracking-tight font-display text-coal-900 dark:text-coal-100">
+              Net<span className="text-mint-500 dark:text-mint-400">Cert</span>
             </span>
           </Link>
 
@@ -84,8 +88,8 @@ export function Header() {
                     className={cn(
                       "relative flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200",
                       isActive
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
-                        : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/50"
+                        ? "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
+                        : "text-coal-500 hover:text-coal-900 hover:bg-coal-100 dark:text-coal-400 dark:hover:text-coal-100 dark:hover:bg-coal-800/50"
                     )}
                   >
                     <Icon className="h-4 w-4" weight={isActive ? "fill" : "regular"} />
@@ -93,7 +97,7 @@ export function Header() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute -bottom-px left-3 right-3 h-px bg-cyan-500 dark:bg-cyan-400"
+                        className="absolute -bottom-px left-3 right-3 h-px bg-mint-500 dark:bg-mint-400"
                         transition={{ type: "spring", stiffness: 300, damping: 25 }}
                       />
                     )}
@@ -106,15 +110,23 @@ export function Header() {
           {/* Right side */}
           <div className="flex items-center gap-2">
             <button
+              onClick={openPalette}
+              className="hidden md:flex h-10 items-center gap-2 rounded-md border border-coal-300 px-3 text-xs text-coal-500 transition-colors hover:bg-coal-100 hover:text-coal-900 dark:border-coal-700 dark:text-coal-400 dark:hover:bg-coal-800 dark:hover:text-coal-100"
+              aria-label="Open command palette (Ctrl+K)"
+            >
+              <MagnifyingGlass className="h-4 w-4" aria-hidden="true" />
+              <Kbd>Ctrl K</Kbd>
+            </button>
+            <button
               onClick={toggleTheme}
-              className="hidden md:flex h-10 w-10 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2"
+              className="hidden md:flex h-10 w-10 items-center justify-center rounded-md text-coal-500 hover:bg-coal-100 dark:text-coal-400 dark:hover:bg-coal-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 focus-visible:outline-offset-2"
               aria-label="Toggle theme"
             >
               {currentTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <button
               onClick={toggleLocale}
-              className="hidden md:flex h-10 px-2.5 items-center gap-1.5 rounded-md text-xs font-medium text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2"
+              className="hidden md:flex h-10 px-2.5 items-center gap-1.5 rounded-md text-xs font-medium text-coal-500 hover:bg-coal-100 dark:text-coal-400 dark:hover:bg-coal-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 focus-visible:outline-offset-2"
               aria-label="Toggle language"
             >
               <Translate className="h-4 w-4" />
@@ -123,13 +135,13 @@ export function Header() {
 
             {user ? (
               <div className="hidden md:flex items-center gap-3 ml-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800">
-                  <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-coal-100 dark:bg-coal-800">
+                  <div className="w-6 h-6 rounded-full bg-signal-500 flex items-center justify-center">
                     <span className="text-[10px] font-bold text-white">
                       {user.id.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <span className="font-mono text-sm text-zinc-600 dark:text-zinc-300">
+                  <span className="font-mono text-sm text-coal-600 dark:text-coal-300">
                     {user.id.slice(0, 8)}…
                   </span>
                 </div>
@@ -151,15 +163,15 @@ export function Header() {
             {/* Mobile menu button */}
             {!isMinimal && (
               <button
-                className="md:hidden p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2"
+                className="md:hidden p-2 rounded-md hover:bg-coal-100 dark:hover:bg-coal-800 transition-colors focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-signal-500 focus-visible:outline-offset-2"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? (
-                  <X className="h-5 w-5 text-zinc-600 dark:text-zinc-400" weight="regular" />
+                  <X className="h-5 w-5 text-coal-600 dark:text-coal-400" weight="regular" />
                 ) : (
-                  <List className="h-5 w-5 text-zinc-600 dark:text-zinc-400" weight="regular" />
+                  <List className="h-5 w-5 text-coal-600 dark:text-coal-400" weight="regular" />
                 )}
               </button>
             )}
@@ -175,7 +187,7 @@ export function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-hidden border-t border-zinc-200 dark:border-zinc-800"
+            className="md:hidden overflow-hidden border-t border-coal-200 dark:border-coal-800"
           >
             <nav className="container-page px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1">
               {navLinks.map((link) => {
@@ -189,8 +201,8 @@ export function Header() {
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
-                        : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                        ? "bg-signal-100 text-signal-700 dark:bg-signal-900/20 dark:text-signal-300"
+                        : "text-coal-600 hover:bg-coal-100 dark:text-coal-400 dark:hover:bg-coal-800"
                     )}
                   >
                     <Icon className="h-4 w-4" weight={isActive ? "fill" : "regular"} />
@@ -201,14 +213,14 @@ export function Header() {
               <div className="flex items-center gap-2 mt-2 px-3">
                 <button
                   onClick={toggleTheme}
-                  className="flex flex-1 items-center justify-center gap-2 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-sm"
+                  className="flex flex-1 items-center justify-center gap-2 py-2 rounded-md bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 text-sm"
                 >
                   {currentTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                   {currentTheme === "dark" ? "Light" : "Dark"}
                 </button>
                 <button
                   onClick={toggleLocale}
-                  className="flex flex-1 items-center justify-center gap-2 py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-sm"
+                  className="flex flex-1 items-center justify-center gap-2 py-2 rounded-md bg-coal-100 dark:bg-coal-800 text-coal-600 dark:text-coal-400 text-sm"
                 >
                   <Translate className="h-4 w-4" />
                   {locale === "en" ? "RU" : "EN"}
@@ -224,11 +236,11 @@ export function Header() {
                 </button>
               ) : (
                 <>
-                  <div className="border-t border-zinc-200 dark:border-zinc-800 my-2" />
+                  <div className="border-t border-coal-200 dark:border-coal-800 my-2" />
                   <Link
                     href="/auth"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-400"
+                    className="px-3 py-2.5 text-sm font-medium text-coal-600 dark:text-coal-400"
                   >
                     {t("nav.signIn")}
                   </Link>

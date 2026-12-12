@@ -23,7 +23,7 @@ import { springTransition, fadeInUp } from "@/lib/motion";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 function formatDate(locale: string, iso: string) {
@@ -67,7 +67,7 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
 
 
   return (
-    <BentoCard className={q.is_correct === true ? "border-emerald-200 dark:border-emerald-900/30" : q.is_correct === false ? "border-red-200 dark:border-red-900/30" : ""}>
+    <Card className={q.is_correct === true ? "border-signal-200 dark:border-signal-900/30" : q.is_correct === false ? "border-red-200 dark:border-red-900/30" : ""}>
       <button
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-start justify-between gap-4 text-left"
@@ -99,10 +99,10 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
               </Badge>
             )}
           </div>
-          <p className="text-zinc-900 dark:text-zinc-100 font-medium whitespace-pre-wrap">{q.body}</p>
+          <p className="text-coal-900 dark:text-coal-100 font-medium whitespace-pre-wrap">{q.body}</p>
         </div>
         <CaretDown
-          className={`h-5 w-5 text-zinc-400 transition-transform shrink-0 ${expanded ? "rotate-180" : ""}`}
+          className={`h-5 w-5 text-coal-400 transition-transform shrink-0 ${expanded ? "rotate-180" : ""}`}
           weight="bold"
         />
       </button>
@@ -116,7 +116,7 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
             transition={springTransition}
             className="overflow-hidden"
           >
-            <div className="pt-4 mt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4">
+            <div className="pt-4 mt-4 border-t border-coal-200 dark:border-coal-800 space-y-4">
               {q.question_type !== "fill-blank" && q.options && q.options.length > 0 ? (
                 <div className="space-y-2">
                   {q.options.map((opt) => {
@@ -127,19 +127,19 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
                         key={opt.id}
                         className={`flex items-center gap-3 p-3 rounded-xl border text-sm ${
                           isCorrect
-                            ? "bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-900/30 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-signal-50 dark:bg-signal-900/10 border-signal-200 dark:border-signal-900/30 text-signal-700 dark:text-signal-300"
                             : selected
                             ? "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-900/30 text-red-700 dark:text-red-300"
-                            : "bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
+                            : "bg-coal-50 dark:bg-coal-900 border-coal-200 dark:border-coal-800 text-coal-600 dark:text-coal-400"
                         }`}
                       >
                         <div
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                             isCorrect
-                              ? "border-emerald-500 bg-emerald-500"
+                              ? "border-signal-500 bg-signal-500"
                               : selected
                               ? "border-red-500 bg-red-500"
-                              : "border-zinc-400"
+                              : "border-coal-400"
                           }`}
                         >
                           {isCorrect ? (
@@ -160,9 +160,9 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                    <p className="text-xs text-zinc-500 mb-1">{t("review.yourAnswer")}</p>
-                    <p className="font-mono text-sm text-zinc-900 dark:text-zinc-100">
+                  <div className="p-3 rounded-xl bg-coal-50 dark:bg-coal-900 border border-coal-200 dark:border-coal-800">
+                    <p className="text-xs text-coal-500 mb-1">{t("review.yourAnswer")}</p>
+                    <p className="font-mono text-sm text-coal-900 dark:text-coal-100">
                       {q.user_answer || t("review.noAnswer")}
                     </p>
                   </div>
@@ -170,12 +170,12 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
               )}
 
               {q.explanation && (
-                <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-900/30">
-                  <p className="text-sm font-medium text-sky-800 dark:text-sky-300 mb-1 flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-mint-50 dark:bg-mint-900/10 border border-mint-200 dark:border-mint-900/30">
+                  <p className="text-sm font-medium text-mint-800 dark:text-mint-300 mb-1 flex items-center gap-2">
                     <BookOpen className="h-4 w-4" weight="fill" />
                     {t("review.explanation")}
                   </p>
-                  <p className="text-sm text-sky-700 dark:text-sky-200 whitespace-pre-wrap">{q.explanation}</p>
+                  <p className="text-sm text-mint-700 dark:text-mint-200 whitespace-pre-wrap">{q.explanation}</p>
                 </div>
               )}
 
@@ -187,7 +187,7 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-500"
+                      className="inline-flex items-center gap-1 text-xs text-signal-600 hover:text-signal-500"
                     >
                       {t("review.viewDocs")}
                       <ArrowSquareOut className="h-3 w-3" weight="bold" />
@@ -199,7 +199,7 @@ function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; lo
           </motion.div>
         )}
       </AnimatePresence>
-    </BentoCard>
+    </Card>
   );
 }
 
@@ -224,7 +224,7 @@ function ReviewDetailPageContent() {
   if (loading) {
     return (
       <PageShell className="min-h-[100dvh] flex items-center justify-center">
-        <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+        <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
       </PageShell>
     );
   }
@@ -233,11 +233,11 @@ function ReviewDetailPageContent() {
     return (
       <PageShell className="min-h-[100dvh]">
         <div className="text-center py-24">
-          <Warning className="h-16 w-16 mx-auto mb-4 text-zinc-300 dark:text-zinc-600" weight="light" />
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+          <Warning className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
+          <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             {t("review.notFound")}
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mb-6">{error || t("review.notFoundDesc")}</p>
+          <p className="text-coal-500 dark:text-coal-400 mb-6">{error || t("review.notFoundDesc")}</p>
           <div className="flex items-center justify-center gap-3">
             <Link href="/review">
               <Button variant="outline">{t("review.backToExams")}</Button>
@@ -263,7 +263,7 @@ function ReviewDetailPageContent() {
       <motion.div variants={fadeInUp}>
         <Link
           href="/review"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600 transition-colors mb-6"
+          className="inline-flex items-center gap-1.5 text-sm text-coal-500 hover:text-signal-600 transition-colors mb-6"
         >
           <ArrowLeft className="h-4 w-4" weight="regular" />
           {t("review.backToExams")}
@@ -281,16 +281,16 @@ function ReviewDetailPageContent() {
       />
 
       <SectionReveal>
-        <div className="sheet-frame mb-8 grid grid-cols-2 md:grid-cols-4">
+        <div className="hud-panel mb-8 grid grid-cols-2 md:grid-cols-4">
           {[
             { value: `${Math.round(score)}%`, label: t("exam.toPass")?.replace(" to pass", "") },
             { value: attempt.questions_correct || 0, label: t("review.correct") },
             { value: attempt.questions_answered || 0, label: t("review.answered") },
             { value: formatDuration(attempt.duration_seconds), label: t("review.duration") },
           ].map((f, i) => (
-            <div key={i} className={`px-4 py-3.5 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-600" : ""} ${i >= 2 ? "max-md:border-t max-md:border-zinc-300 dark:max-md:border-zinc-600" : ""}`}>
-              <p className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50"><span className="tabular-nums font-mono">{f.value}</span></p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{f.label}</p>
+            <div key={i} className={`px-4 py-3.5 ${i > 0 ? "border-l border-coal-300 dark:border-coal-600" : ""} ${i >= 2 ? "max-md:border-t max-md:border-coal-300 dark:max-md:border-coal-600" : ""}`}>
+              <p className="text-2xl font-extrabold tracking-tight text-coal-900 dark:text-coal-50"><span className="tabular-nums font-mono">{f.value}</span></p>
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-coal-500 dark:text-coal-400">{f.label}</p>
             </div>
           ))}
         </div>
@@ -298,10 +298,10 @@ function ReviewDetailPageContent() {
 
       <SectionReveal>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-lg font-semibold text-coal-900 dark:text-coal-100">
             {t("review.questionReview")}
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-coal-500 dark:text-coal-400">
             {questions.length} {t("exam.questions")}
           </p>
         </div>
@@ -335,7 +335,7 @@ function ReviewDetailPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[100dvh]">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       }
     >

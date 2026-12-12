@@ -194,17 +194,17 @@ export default function ExplanationPanel({
         const [, lang, code] = match;
         return (
           <div key={i} className="relative group my-2">
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-t-md bg-zinc-800 dark:bg-zinc-700 text-xs text-zinc-400">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-t-md bg-coal-800 dark:bg-coal-700 text-xs text-coal-400">
               <span>{lang || "cli"}</span>
               <button
                 onClick={() => handleCopyCode(code.trim())}
-                className="flex items-center gap-1 text-zinc-500 hover:text-zinc-200 transition-colors"
+                className="flex items-center gap-1 text-coal-500 hover:text-coal-200 transition-colors"
               >
                 <Copy className="h-3 w-3" weight="regular" />
                 <span>{t("explanation.copy")}</span>
               </button>
             </div>
-            <pre className="p-3 rounded-b-md bg-zinc-900 dark:bg-zinc-950 text-sm font-mono text-emerald-300 overflow-x-auto border border-zinc-800 leading-relaxed">
+            <pre className="p-3 rounded-b-md bg-coal-900 dark:bg-coal-1000 text-sm font-mono text-signal-300 overflow-x-auto border border-coal-800 leading-relaxed">
               <code>{code.trim()}</code>
             </pre>
           </div>
@@ -216,7 +216,7 @@ export default function ExplanationPanel({
           return (
             <code
               key={j}
-              className="px-1 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-emerald-600 dark:text-emerald-400 text-sm font-mono"
+              className="px-1 py-0.5 rounded bg-coal-200 dark:bg-coal-700 text-signal-600 dark:text-signal-400 text-sm font-mono"
             >
               {segment.slice(1, -1)}
             </code>
@@ -243,7 +243,7 @@ export default function ExplanationPanel({
                 className={`w-full text-left p-3 rounded-md border text-sm transition-all ${
                   isUserSelected
                     ? "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10"
-                    : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/30 hover:border-zinc-300 dark:hover:border-zinc-600"
+                    : "border-coal-200 dark:border-coal-700 bg-coal-50 dark:bg-coal-800/30 hover:border-coal-300 dark:hover:border-coal-600"
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
@@ -261,20 +261,20 @@ export default function ExplanationPanel({
                     </Badge>
                   )}
                 </div>
-                <p className="text-zinc-700 dark:text-zinc-300">{d.why_wrong}</p>
+                <p className="text-coal-700 dark:text-coal-300">{d.why_wrong}</p>
               </button>
             );
           })}
         </div>
       );
     } catch {
-      return <p className="text-sm text-zinc-500">{content}</p>;
+      return <p className="text-sm text-coal-500">{content}</p>;
     }
   };
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-4 text-sm text-zinc-500">
+      <div className="flex items-center gap-2 py-4 text-sm text-coal-500">
         <Spinner size="sm" />
         {t("explanation.loading")}
       </div>
@@ -307,10 +307,10 @@ export default function ExplanationPanel({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" weight="fill" />
-          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <span className="text-sm font-semibold text-coal-900 dark:text-coal-100">
             {t("explanation.title")}
           </span>
-          <Badge variant="outline" className="text-[10px] text-zinc-400 font-mono">
+          <Badge variant="outline" className="text-[10px] text-coal-400 font-mono">
             v{explanation.version}
           </Badge>
         </div>
@@ -321,8 +321,8 @@ export default function ExplanationPanel({
           >
             {allExpanded ? t("explanation.collapseAll") : t("explanation.expandAll")}
           </button>
-          <Clock className="h-3 w-3 text-zinc-400" weight="regular" />
-          <span className="text-[10px] text-zinc-400 font-mono">
+          <Clock className="h-3 w-3 text-coal-400" weight="regular" />
+          <span className="text-[10px] text-coal-400 font-mono">
             {new Date(explanation.created_at).toLocaleDateString()}
           </span>
         </div>
@@ -337,20 +337,20 @@ export default function ExplanationPanel({
           return (
             <div
               key={section.section_type}
-              className="rounded-md border border-zinc-200 dark:border-zinc-700 overflow-hidden"
+              className="rounded-md border border-coal-200 dark:border-coal-700 overflow-hidden"
             >
               {section.is_collapsible ? (
                 <>
                   <button
                     onClick={() => toggleSection(section.section_type)}
-                    className="w-full flex items-center justify-between px-3 py-2 bg-zinc-50 dark:bg-zinc-800/30 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-colors text-sm"
+                    className="w-full flex items-center justify-between px-3 py-2 bg-coal-50 dark:bg-coal-800/30 hover:bg-coal-100 dark:hover:bg-coal-800/50 transition-colors text-sm"
                   >
                     <div className="flex items-center gap-2">
                       <Icon
                         className={`h-3.5 w-3.5 text-blue-600 dark:text-blue-400 ${section.section_type === "distractor_analysis" && isCorrect === false ? "text-red-500" : ""}`}
                         weight="fill"
                       />
-                      <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                      <span className="font-medium text-coal-700 dark:text-coal-300">
                         {section.title}
                       </span>
                       {section.section_type === "distractor_analysis" && isCorrect === false && (
@@ -360,9 +360,9 @@ export default function ExplanationPanel({
                       )}
                     </div>
                     {isExpanded ? (
-                      <CaretUp className="h-3.5 w-3.5 text-zinc-400" weight="regular" />
+                      <CaretUp className="h-3.5 w-3.5 text-coal-400" weight="regular" />
                     ) : (
-                      <CaretDown className="h-3.5 w-3.5 text-zinc-400" weight="regular" />
+                      <CaretDown className="h-3.5 w-3.5 text-coal-400" weight="regular" />
                     )}
                   </button>
                   <AnimatePresence initial={false}>
@@ -387,7 +387,7 @@ export default function ExplanationPanel({
                   </AnimatePresence>
                 </>
               ) : (
-                <div className="px-3 py-2 text-sm text-zinc-600 dark:text-zinc-400 bg-blue-50/50 dark:bg-blue-900/5">
+                <div className="px-3 py-2 text-sm text-coal-600 dark:text-coal-400 bg-blue-50/50 dark:bg-blue-900/5">
                   {parseCLIBlocks(section.content)}
                 </div>
               )}

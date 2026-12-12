@@ -29,7 +29,7 @@ import { springTransition, fadeInUp } from "@/lib/motion";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BentoCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 interface QuickLabTask {
@@ -83,17 +83,17 @@ function progressKey(labId: string) {
 
 function TopologyPlaceholder() {
   return (
-    <div className="w-full aspect-video rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center relative overflow-hidden">
-      <Network className="h-8 w-8 text-zinc-400 absolute" weight="regular" />
+    <div className="w-full aspect-video rounded-md bg-coal-100 dark:bg-coal-900 border border-coal-200 dark:border-coal-800 flex items-center justify-center relative overflow-hidden">
+      <Network className="h-8 w-8 text-coal-400 absolute" weight="regular" />
       <svg viewBox="0 0 200 140" className="w-full h-full opacity-30" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="40" cy="70" r="18" className="text-zinc-500" />
-        <circle cx="100" cy="35" r="16" className="text-emerald-500" />
-        <circle cx="160" cy="70" r="18" className="text-zinc-500" />
-        <circle cx="100" cy="110" r="16" className="text-zinc-500" />
-        <line x1="58" y1="70" x2="84" y2="45" className="text-zinc-400" />
-        <line x1="116" y1="45" x2="142" y2="70" className="text-zinc-400" />
-        <line x1="40" y1="88" x2="84" y2="100" className="text-zinc-400" />
-        <line x1="116" y1="100" x2="142" y2="88" className="text-zinc-400" />
+        <circle cx="40" cy="70" r="18" className="text-coal-500" />
+        <circle cx="100" cy="35" r="16" className="text-signal-500" />
+        <circle cx="160" cy="70" r="18" className="text-coal-500" />
+        <circle cx="100" cy="110" r="16" className="text-coal-500" />
+        <line x1="58" y1="70" x2="84" y2="45" className="text-coal-400" />
+        <line x1="116" y1="45" x2="142" y2="70" className="text-coal-400" />
+        <line x1="40" y1="88" x2="84" y2="100" className="text-coal-400" />
+        <line x1="116" y1="100" x2="142" y2="88" className="text-coal-400" />
       </svg>
     </div>
   );
@@ -117,11 +117,11 @@ function TaskCard({
   const [showSolution, setShowSolution] = useState(false);
 
   return (
-    <BentoCard className={completed ? "border-emerald-200 dark:border-emerald-900/30" : ""}>
+    <Card className={completed ? "border-signal-200 dark:border-signal-900/30" : ""}>
       <div className="flex items-start gap-4">
         <button
           onClick={onToggle}
-          className="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-semibold text-sm hover:bg-emerald-200 dark:hover:bg-emerald-900/30 transition-colors"
+          className="flex-shrink-0 w-8 h-8 rounded-lg bg-signal-100 dark:bg-signal-900/20 text-signal-600 dark:text-signal-400 flex items-center justify-center font-semibold text-sm hover:bg-signal-200 dark:hover:bg-signal-900/30 transition-colors"
           aria-label={completed ? t("quickLab.markIncomplete") : t("quickLab.markComplete")}
         >
           {completed ? (
@@ -131,19 +131,19 @@ function TaskCard({
           )}
         </button>
         <div className="flex-1 min-w-0">
-          <h3 className={`font-semibold text-zinc-900 dark:text-zinc-100 mb-1 ${completed ? "line-through text-zinc-500 dark:text-zinc-400" : ""}`}>
+          <h3 className={`font-semibold text-coal-900 dark:text-coal-100 mb-1 ${completed ? "line-through text-coal-500 dark:text-coal-400" : ""}`}>
             {task.title}
           </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">{task.description}</p>
+          <p className="text-sm text-coal-500 dark:text-coal-400 mb-4">{task.description}</p>
 
           {task.verification_commands && task.verification_commands.length > 0 && (
             <div className="mb-4">
-              <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
+              <p className="text-xs font-medium text-coal-700 dark:text-coal-300 mb-1.5 flex items-center gap-1.5">
                 <Terminal className="h-3.5 w-3.5" weight="fill" />
                 {t("quickLab.verificationCommands")}
               </p>
-              <div className="bg-zinc-900 rounded-md p-3 overflow-x-auto">
-                <code className="text-zinc-300 font-mono text-xs whitespace-pre">
+              <div className="bg-coal-900 rounded-md p-3 overflow-x-auto">
+                <code className="text-coal-300 font-mono text-xs whitespace-pre">
                   {task.verification_commands.join("\n")}
                 </code>
               </div>
@@ -151,7 +151,7 @@ function TaskCard({
           )}
 
           {task.expected_output_summary && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
+            <p className="text-xs text-coal-500 dark:text-coal-400 mb-4">
               {t("quickLab.expectedOutput")}: {task.expected_output_summary}
             </p>
           )}
@@ -180,9 +180,9 @@ function TaskCard({
                 transition={springTransition}
                 className="overflow-hidden"
               >
-                <div className="mt-4 p-4 rounded-md bg-sky-50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-900/30">
-                  <p className="text-sm font-medium text-sky-800 dark:text-sky-300 mb-1">{hint.title}</p>
-                  <p className="text-sm text-sky-700 dark:text-sky-200 whitespace-pre-wrap">{hint.content}</p>
+                <div className="mt-4 p-4 rounded-md bg-mint-50 dark:bg-mint-900/10 border border-mint-200 dark:border-mint-900/30">
+                  <p className="text-sm font-medium text-mint-800 dark:text-mint-300 mb-1">{hint.title}</p>
+                  <p className="text-sm text-mint-700 dark:text-mint-200 whitespace-pre-wrap">{hint.content}</p>
                 </div>
               </motion.div>
             )}
@@ -197,17 +197,17 @@ function TaskCard({
                 transition={springTransition}
                 className="overflow-hidden"
               >
-                <div className="mt-4 p-4 rounded-md bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30">
-                  <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 mb-2">
+                <div className="mt-4 p-4 rounded-md bg-signal-50 dark:bg-signal-900/10 border border-signal-200 dark:border-signal-900/30">
+                  <p className="text-xs font-medium text-signal-800 dark:text-signal-300 mb-2">
                     {t("quickLab.solutionCommands")}
                   </p>
-                  <div className="bg-zinc-900 rounded-md p-3 overflow-x-auto mb-3">
-                    <code className="text-zinc-300 font-mono text-xs whitespace-pre">
+                  <div className="bg-coal-900 rounded-md p-3 overflow-x-auto mb-3">
+                    <code className="text-coal-300 font-mono text-xs whitespace-pre">
                       {solution.commands.join("\n")}
                     </code>
                   </div>
                   {solution.expected_output && (
-                    <p className="text-xs text-emerald-700 dark:text-emerald-200">
+                    <p className="text-xs text-signal-700 dark:text-signal-200">
                       {t("quickLab.expectedOutput")}: {solution.expected_output}
                     </p>
                   )}
@@ -217,7 +217,7 @@ function TaskCard({
           </AnimatePresence>
         </div>
       </div>
-    </BentoCard>
+    </Card>
   );
 }
 
@@ -287,7 +287,7 @@ function LabDetailPageContent() {
   if (loading) {
     return (
       <PageShell className="min-h-[100dvh] flex items-center justify-center">
-        <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+        <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
       </PageShell>
     );
   }
@@ -296,9 +296,9 @@ function LabDetailPageContent() {
     return (
       <PageShell className="min-h-[100dvh]">
         <div className="text-center py-24">
-          <Warning className="h-16 w-16 mx-auto mb-4 text-zinc-300 dark:text-zinc-600" weight="light" />
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">{t("labs.noLabs")}</h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mb-6">{error || t("labs.noLabsDesc")}</p>
+          <Warning className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
+          <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">{t("labs.noLabs")}</h2>
+          <p className="text-coal-500 dark:text-coal-400 mb-6">{error || t("labs.noLabsDesc")}</p>
           <div className="flex items-center justify-center gap-3">
             <Link href="/labs">
               <Button variant="outline">{t("review.backToExams")}</Button>
@@ -315,7 +315,7 @@ function LabDetailPageContent() {
       <motion.div variants={fadeInUp}>
         <Link
           href="/labs"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600 transition-colors mb-6"
+          className="inline-flex items-center gap-1.5 text-sm text-coal-500 hover:text-signal-600 transition-colors mb-6"
         >
           <ArrowLeft className="h-4 w-4" weight="regular" />
           {t("exam.backToExams")}
@@ -336,13 +336,13 @@ function LabDetailPageContent() {
       <SectionReveal>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="lg:col-span-2 space-y-6">
-            <BentoCard>
+            <Card>
               <div className="flex flex-wrap items-center gap-2 mb-6">
                 <Badge variant="outline">{lab.level}</Badge>
                 <Badge variant={getDifficultyVariant(lab.difficulty)}>
                   {difficultyLabels[lab.difficulty] || "Unknown"}
                 </Badge>
-                <span className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400 ml-auto">
+                <span className="flex items-center gap-1.5 text-sm text-coal-500 dark:text-coal-400 ml-auto">
                   <Clock className="h-3.5 w-3.5" weight="regular" />
                   {lab.estimated_minutes || 0}m
                 </span>
@@ -350,7 +350,7 @@ function LabDetailPageContent() {
 
               {lab.prerequisite_topics && lab.prerequisite_topics.length > 0 && (
                 <div className="mb-6">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-coal-500 dark:text-coal-400 mb-2">
                     {t("quickLab.prerequisites")}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -371,51 +371,51 @@ function LabDetailPageContent() {
               ) : (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-zinc-500 dark:text-zinc-400">{t("quickLab.progress")}</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-coal-500 dark:text-coal-400">{t("quickLab.progress")}</span>
+                    <span className="font-semibold text-signal-600 dark:text-signal-400">
                       <span className="tabular-nums font-mono">{progress}%</span>
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-coal-200 dark:bg-coal-800 rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-emerald-500 rounded-full"
+                      className="h-full bg-signal-500 rounded-full"
                       initial={{ width: 0 }}
                       animate={{ width: `${progress}%` }}
                       transition={springTransition}
                     />
                   </div>
                   {allCompleted && (
-                    <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-center gap-2 text-sm text-signal-600 dark:text-signal-400">
                       <Check className="h-4 w-4" weight="bold" />
                       {t("quickLab.allTasksCompleted")}
                     </div>
                   )}
                 </div>
               )}
-            </BentoCard>
+            </Card>
 
             <div ref={tasksRef} className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <ListChecks className="h-5 w-5 text-emerald-500" weight="fill" />
+              <h2 className="text-lg font-semibold text-coal-900 dark:text-coal-100 flex items-center gap-2">
+                <ListChecks className="h-5 w-5 text-signal-500" weight="fill" />
                 {t("quickLab.tasks")} ({tasks.length})
               </h2>
             </div>
 
             <div className="space-y-4">
               {!started ? (
-                <BentoCard className="text-center py-12">
-                  <Play className="h-10 w-10 mx-auto mb-3 text-zinc-300 dark:text-zinc-600" weight="fill" />
-                  <p className="text-zinc-500 dark:text-zinc-400 mb-4">{t("quickLab.startPrompt")}</p>
+                <Card className="text-center py-12">
+                  <Play className="h-10 w-10 mx-auto mb-3 text-coal-300 dark:text-coal-600" weight="fill" />
+                  <p className="text-coal-500 dark:text-coal-400 mb-4">{t("quickLab.startPrompt")}</p>
                   <Button variant="primary" onClick={handleStart}>
                     <Play className="h-4 w-4 mr-2" weight="fill" />
                     {t("labs.start")}
                   </Button>
-                </BentoCard>
+                </Card>
               ) : tasks.length === 0 ? (
-                <BentoCard className="text-center py-12">
-                  <ListChecks className="h-10 w-10 mx-auto mb-3 text-zinc-300 dark:text-zinc-600" weight="light" />
-                  <p className="text-zinc-500 dark:text-zinc-400">{t("quickLab.noTasks")}</p>
-                </BentoCard>
+                <Card className="text-center py-12">
+                  <ListChecks className="h-10 w-10 mx-auto mb-3 text-coal-300 dark:text-coal-600" weight="light" />
+                  <p className="text-coal-500 dark:text-coal-400">{t("quickLab.noTasks")}</p>
+                </Card>
               ) : (
                 tasks.map((task) => (
                   <TaskCard
@@ -432,50 +432,50 @@ function LabDetailPageContent() {
           </div>
 
           <div className="space-y-6">
-            <BentoCard>
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider mb-4">
+            <Card>
+              <h3 className="text-sm font-semibold text-coal-900 dark:text-coal-100 uppercase tracking-wider mb-4">
                 {t("quickLab.topology")}
               </h3>
               {lab.topology_svg ? (
                 <div
-                  className="w-full aspect-video rounded-md overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+                  className="w-full aspect-video rounded-md overflow-hidden bg-coal-50 dark:bg-coal-900 border border-coal-200 dark:border-coal-800"
                   dangerouslySetInnerHTML={{ __html: lab.topology_svg }}
                 />
               ) : (
                 <TopologyPlaceholder />
               )}
-            </BentoCard>
+            </Card>
 
             {lab.pnetlab_instructions && (
-              <BentoCard>
-                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider mb-2">
+              <Card>
+                <h3 className="text-sm font-semibold text-coal-900 dark:text-coal-100 uppercase tracking-wider mb-2">
                   {t("quickLab.pnetlabInstructions")}
                 </h3>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 whitespace-pre-wrap">
+                <p className="text-sm text-coal-500 dark:text-coal-400 whitespace-pre-wrap">
                   {lab.pnetlab_instructions}
                 </p>
-              </BentoCard>
+              </Card>
             )}
 
-            <BentoCard className="p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+            <Card className="p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-coal-500 dark:text-coal-400 mb-2">
                 {t("quickLab.labInfo")}
               </h3>
-              <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+              <div className="space-y-1 text-xs text-coal-600 dark:text-coal-400">
                 <p>
-                  {t("quickLab.level")}: <span className="text-zinc-900 dark:text-zinc-100">{lab.level}</span>
+                  {t("quickLab.level")}: <span className="text-coal-900 dark:text-coal-100">{lab.level}</span>
                 </p>
                 <p>
-                  {t("quickLab.difficulty")}: <span className="text-zinc-900 dark:text-zinc-100">{difficultyLabels[lab.difficulty]}</span>
+                  {t("quickLab.difficulty")}: <span className="text-coal-900 dark:text-coal-100">{difficultyLabels[lab.difficulty]}</span>
                 </p>
                 <p>
-                  {t("quickLab.technology")}: <span className="text-zinc-900 dark:text-zinc-100">{lab.technology}</span>
+                  {t("quickLab.technology")}: <span className="text-coal-900 dark:text-coal-100">{lab.technology}</span>
                 </p>
                 <p>
-                  {t("quickLab.estimatedTime")}: <span className="text-zinc-900 dark:text-zinc-100">{lab.estimated_minutes} min</span>
+                  {t("quickLab.estimatedTime")}: <span className="text-coal-900 dark:text-coal-100">{lab.estimated_minutes} min</span>
                 </p>
               </div>
-            </BentoCard>
+            </Card>
           </div>
         </div>
       </SectionReveal>
@@ -488,7 +488,7 @@ function LabDetailPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[100dvh]">
-          <Spinner className="h-8 w-8 text-emerald-500 animate-spin" weight="bold" />
+          <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       }
     >
