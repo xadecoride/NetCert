@@ -356,6 +356,18 @@ CCNA_TERMS = [
     ("Timestamp", "The date and time of a log event.", "5.6 Syslog"),
     ("MNEMONIC", "A short code describing a syslog message.", "5.6 Syslog"),
     ("Syslog server", "A centralized collector of syslog messages.", "5.6 Syslog"),
+    # --- Additions 086: confirmed CCNA v2.0 blueprint emphasis (Feb 2027) ---
+    ("OSPFv3 link-local adjacency", "OSPFv3 neighbors form adjacencies using IPv6 link-local source addresses.", "3.3 OSPF"),
+    ("OSPFv3 address family", "OSPFv3 runs IPv4 and IPv6 in separate address families, each with its own SPF calculation.", "3.3 OSPF"),
+    ("OSPFv3 DR/BDR election", "OSPFv3 elects DR/BDR on broadcast segments by interface priority and router ID, as in OSPFv2.", "3.3 OSPF"),
+    ("HSRP v1 virtual MAC", "HSRP version 1 uses virtual MAC addresses in the 0000.0c07.acXX range.", "3.4 FHRP"),
+    ("HSRP v2 virtual MAC", "HSRP version 2 uses virtual MAC addresses in the 0000.0c9f.fXXX range.", "3.4 FHRP"),
+    ("VRRP virtual MAC", "VRRP uses virtual MAC addresses in the 0000.5e00.01XX range for IPv4.", "3.4 FHRP"),
+    ("Generative AI", "AI that creates text, code, summaries or recommendations from prompts and data.", "5.1 Agentic AI"),
+    ("Predictive AI", "AI that forecasts future network conditions, such as interface saturation, from historical data.", "5.1 Agentic AI"),
+    ("AI output validation", "Verifying an AI assistant's recommendation against current device state before applying it.", "5.1 Agentic AI"),
+    ("Power over Ethernet (PoE)", "Power delivered to a device over its Ethernet cable, avoiding a separate power supply.", "2.2 Edge-host connectivity"),
+    ("MX preference value", "A number in an MX record indicating priority; lower values are preferred by sending mail servers.", "4.4 DNS records"),
 ]
 
 
@@ -466,6 +478,17 @@ CCNA_SCENARIOS = [
     ("A network diagram lists a router with IP 10.1.1.1 on interface Gi0/0.", "'show cdp neighbors detail' shows a different IP for the same device.", "Update the documentation to match the actual configuration discovered via CDP/LLDP.", "2.3 CDP/LLDP"),
     ("A user cannot access a server across a Layer 3 switch.", "'show ip interface brief' shows the SVI is down/down.", "The VLAN may not exist, the SVI may be shut down, or no ports are assigned to the VLAN.", "2.4 L2/L3 troubleshooting"),
     ("A switch has Rapid PVST+ enabled and a new port is connected to a host.", "The port is not configured with PortFast.", "The port goes through listening and learning states before forwarding, causing temporary connectivity delay.", "2.5 Rapid PVST+"),
+    # --- Additions 086: CCNA v2.0 troubleshooting emphasis ---
+    ("Two routers attempt an OSPFv3 adjacency on one link.", "One router enabled OSPFv3 only for the IPv6 address family while the other enabled only IPv4, and both sides remain in INIT state.", "Neighbors must run OSPFv3 in a matching address family; enable the same address family on both routers.", "3.3 OSPF"),
+    ("OSPFv3 neighbors are stuck in EXSTART state.", "The interface MTU differs between the two routers while hello and dead timers match.", "Fix the MTU mismatch so database description packets can be exchanged.", "3.3 OSPF"),
+    ("Two routers in one HSRP group both claim to be Active.", "One router runs HSRP version 1 and the other runs version 2 with the same group number.", "The version mismatch prevents the routers from hearing each other; configure the same HSRP version on both routers.", "3.4 FHRP"),
+    ("Traffic to the default gateway fails intermittently after an FHRP change.", "'show vrrp brief' shows two routers as Master for the same virtual router ID.", "Duplicate Master state happens when routers cannot see each other's advertisements; check connectivity and VRID configuration between them.", "3.4 FHRP"),
+    ("Outbound email to a partner domain is rejected by the receiving mail server.", "The MX lookup resolves, but the PTR record for the sending IP does not match the mail hostname.", "Receiving mail servers validate reverse DNS; fix the PTR record so it matches the mail server's name.", "4.4 DNS records"),
+    ("An application works over IPv4 but fails when clients prefer IPv6.", "The AAAA record points to an IPv6 address that has no route to the application subnet.", "Fix IPv6 routing or remove the incorrect AAAA record so name resolution returns a reachable address.", "4.4 DNS records"),
+    ("An agentic AI assistant recommends shutting down a trunk interface to clear spanning-tree alarms.", "'show spanning-tree' output shows the interface is the uplink toward the root bridge.", "Do not apply the recommendation blindly; validate AI output against device state because shutting the uplink would isolate the access layer.", "5.1 Agentic AI"),
+    ("An AI network assistant drafts a change moving a static route to a new next hop.", "The suggested next-hop address is not present in the routing table and conflicts with 'show ip route' output.", "Reject or correct the AI suggestion after validating it against current device output.", "5.1 Agentic AI"),
+    ("A prompt asks an external AI tool to analyze a full production routing table export.", "The export is marked internal and contains production IP addressing details.", "Apply data classification first and share only the sanitized data the prompt actually needs.", "5.2 Prompt engineering"),
+    ("A newly installed wireless access point does not power on.", "'show power inline' reports that the switch PoE budget is exhausted.", "Move the AP to a port with available PoE capacity or reduce powered devices on the switch.", "2.2 Edge-host connectivity"),
 ]
 
 CCNA_SIMLETS = [
@@ -579,6 +602,26 @@ Extended IP access list 100
         [("Only HTTP", False), ("Only HTTPS", False), ("HTTP and HTTPS", True), ("All traffic", False)],
         "Lines 10 and 20 permit HTTP (80) and HTTPS (443).",
         "4.6 ACLs",
+    ),
+    # --- Additions 086: CCNA v2.0 output-reading simlets ---
+    (
+        """Router# show ipv6 ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/BDR        00:00:31    fe80::2         Gi0/0
+3.3.3.3           1   FULL/DR         00:00:29    fe80::3         Gi0/0""",
+        "Which routing protocol produced this neighbor output?",
+        [("OSPFv2 for IPv4", False), ("OSPFv3 for IPv6", True), ("IS-IS for IPv4", False), ("EIGRP for IPv6", False)],
+        "OSPFv3 neighbors are IPv6 link-local addresses (fe80::), and the FULL/DR and FULL/BDR states show DR/BDR election.",
+        "3.3 OSPF",
+    ),
+    (
+        """RouterA# show vrrp brief
+Interface   IP-Address      Virtual_MAC       VRID  Pri  Master
+Gi0/0       10.0.0.2        0000.5e00.010a    10    100  Master""",
+        "Which router forwards traffic for virtual router 10?",
+        [("RouterA, the Master", True), ("The Backup router", False), ("Both routers equally", False), ("No router, the group is down", False)],
+        "RouterA is listed as Master for VRID 10, so it forwards traffic for the virtual router.",
+        "3.4 FHRP",
     ),
 ]
 

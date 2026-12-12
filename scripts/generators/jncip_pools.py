@@ -115,6 +115,12 @@ JNCIP_ENT_TERMS = [
     ("Type 5 route", "EVPN IP prefix route.", "6.0 EVPN"),
     ("All-active multihoming", "EVPN where all PEs forward traffic.", "6.0 EVPN"),
     ("Single-active multihoming", "EVPN where one PE forwards traffic.", "6.0 EVPN"),
+    # --- Additions 087: EVPN-VXLAN depth (blueprint section 6.0 gap-fill) ---
+    ("L2VNI", "An EVPN VLAN that carries Layer 2 bridged traffic over VXLAN.", "6.0 EVPN"),
+    ("L3VNI", "An EVPN VNI used to route IP traffic between subnets over VXLAN with symmetric IRB.", "6.0 EVPN"),
+    ("Symmetric IRB", "EVPN routed inter-subnet forwarding performed at the admitting PE using the L3VNI.", "6.0 EVPN"),
+    ("Ingress replication", "BUM traffic copied by the ingress PE and sent to each remote PE as unicast.", "6.0 EVPN"),
+    ("ARP suppression", "EVPN capability where the PE answers ARP requests for known local hosts.", "6.0 EVPN"),
 
     # Layer 3 VPN
     ("VRF", "Virtual Routing and Forwarding instance.", "7.0 Layer 3 VPN"),
@@ -180,6 +186,13 @@ JNCIP_SP_TERMS = [
     ("Link protection", "Fast reroute protecting a single link.", "4.0 MPLS"),
     ("Node protection", "Fast reroute protecting against node failure.", "4.0 MPLS"),
     ("Traffic engineering", "Optimizing network resource use with RSVP-TE.", "4.0 MPLS"),
+    # --- Additions 087: SRv6 awareness under the MPLS section ---
+    ("Segment Routing", "Source routing where a path is encoded as a list of segment identifiers (SIDs).", "4.0 MPLS"),
+    ("SRH", "Segment Routing Header carried in the IPv6 packet header listing the SIDs to visit.", "4.0 MPLS"),
+    ("SID", "Segment identifier encoding an instruction or a node in Segment Routing.", "4.0 MPLS"),
+    ("SRv6", "Segment Routing over IPv6 using the IPv6 dataplane and SRH instead of MPLS labels.", "4.0 MPLS"),
+    ("Locator", "An IPv6 prefix allocated to a node from which its locator SIDs are derived.", "4.0 MPLS"),
+    ("End behavior", "SRv6 endpoint behavior that walks the SRH and forwards the packet to the next SID.", "4.0 MPLS"),
     # L3VPN
     ("VRF", "Virtual Routing and Forwarding instance.", "5.0 L3VPN"),
     ("Route distinguisher", "A value making VPN prefixes unique.", "5.0 L3VPN"),
@@ -222,6 +235,7 @@ JNCIP_ENT_COMMANDS = [
     ("show configuration class-of-service", "displays CoS configuration", "5.0 CoS"),
     ("show evpn overview", "displays EVPN instance overview", "6.0 EVPN"),
     ("show evpn database", "displays EVPN MAC database", "6.0 EVPN"),
+    ("show evpn instance", "displays EVPN instance and its VNI bindings", "6.0 EVPN"),
     ("show route instance", "displays routing instances", "7.0 Layer 3 VPN"),
     ("show route table", "displays a specific routing table", "7.0 Layer 3 VPN"),
     ("show l2vpn connections", "displays Layer 2 VPN connections", "8.0 Layer 2 VPN"),
@@ -254,6 +268,8 @@ JNCIP_ENT_SCENARIOS = [
     ("A route reflector client advertises a route to its route reflector.", "The route reflector reflects the route to other clients.", "The next-hop remains unchanged unless 'neighbor next-hop-self' is configured.", "2.3 BGP scaling"),
     ("A PIM-SM receiver joins a multicast group.", "No active source exists yet.", "The receiver's DR sends a (*,G) join toward the RP.", "3.0 IP Multicast"),
     ("An EVPN PE receives a Type 2 route for a MAC address.", "The MAC is reachable via a remote PE.", "The local PE installs the MAC in its bridge domain forwarding table.", "6.0 EVPN"),
+    ("An EVPN tenant subnet cannot route between VLANs on different PEs.", "Both PEs have L2VNIs configured but no L3VNI is bound to the EVPN instance.", "Configure an L3VNI with symmetric IRB so routed traffic can cross between subnets.", "6.0 EVPN"),
+    ("Broadcast traffic floods unexpectedly in an EVPN fabric.", "Ingress replication is not used and the multicast replication configuration is inconsistent across PEs.", "Fix the replication mode so BUM traffic reaches only the intended PEs.", "6.0 EVPN"),
     ("A Layer 3 VPN site advertises a route with route target 65000:100.", "The receiving PE has a VRF importing 65000:100.", "The route is installed into the matching VRF routing table.", "7.0 Layer 3 VPN"),
     ("A Layer 2 VPN pseudowire is signaled using LDP.", "The remote PE is unreachable.", "The pseudowire remains down until LDP session to the remote PE is established.", "8.0 Layer 2 VPN"),
     ("A router's Routing Engine fails.", "GRES and NSR are configured.", "Forwarding continues using the backup RE with no protocol disruption.", "9.0 High Availability"),
@@ -261,6 +277,7 @@ JNCIP_ENT_SCENARIOS = [
 
 JNCIP_SP_SCENARIOS = [
     ("An MPLS LSP uses RSVP with fast reroute enabled.", "A protected link fails.", "Traffic is rerouted along the bypass LSP within tens of milliseconds.", "4.0 MPLS"),
+    ("A provider migrates an L3VPN from SR-MPLS to SRv6 at the PE.", "VPN routes must keep working while the dataplane changes from MPLS labels to IPv6 SIDs.", "Advertise the VPN routes with SRv6 service SIDs so the egress PE decapsulates tenant traffic from the SRH.", "4.0 MPLS"),
     ("A BGP route has a shorter AS_PATH but lower LOCAL_PREF.", "All higher attributes are equal except LOCAL_PREF and AS_PATH.", "LOCAL_PREF is evaluated before AS_PATH; the higher LOCAL_PREF route wins.", "3.0 BGP"),
     ("An L3VPN CE advertises a default route to the PE.", "The PE exports the default route with route target 65000:1.", "Other VRFs importing 65000:1 receive the default route.", "5.0 L3VPN"),
     ("A VPLS site uses BGP signaling (Kompella).", "A new site is added.", "BGP advertises the new site ID and pseudowire labels to other PEs.", "6.0 L2VPN"),
