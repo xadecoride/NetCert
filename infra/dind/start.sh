@@ -55,7 +55,7 @@ if docker images --format '{{.Repository}}:{{.Tag}}' | grep -q 'crpd:'; then
 else
     echo "[dind] No cRPD image found. Skipping playground deploy."
     echo "[dind] To enable JunOS CLI playground, pull crpd:24.2R1:"
-    echo "[dind]   docker exec netcert-staging-clab-dind docker pull crpd:24.2R1"
+    echo "[dind]   docker exec netcert-clab-dind docker pull crpd:24.2R1"
     echo "[dind] Then restart clab-dind to auto-deploy."
 fi
 

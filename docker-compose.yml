@@ -113,7 +113,7 @@ services:
       CLAB_BIN_PATH: "containerlab"
       CLAB_BASE_DIR: "/netcert-labs"
       CLAB_DIND_HOST: "clab-dind"
-      DOCKER_HOST: "tcp://clab-dind:2376"
+      DOCKER_HOST: "tcp://clab-dind:2375"  # DinD слушает 2375 при DOCKER_TLS_CERTDIR=""
       DIND_CONTAINER: "${CONTAINER_PREFIX:-netcert}-clab-dind"
       SANDBOX_CONTAINER: "${CONTAINER_PREFIX:-netcert}-sandbox"
       FRR_CONTAINER: "${CONTAINER_PREFIX:-netcert}-frr"
@@ -123,10 +123,14 @@ services:
       # Нужен только лабораториям (docker exec в sandbox/frr/dind);
       # если лаборатории не используются — этот mount можно убрать.
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    # appuser (uid 1000) должен читать docker.sock (root:docker 0660):
+    # GID хостовой группы docker: `getent group docker`
+    group_add:
+      - "${DOCKER_GID:-999}"
     read_only: true
     tmpfs: [/tmp]
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -159,7 +163,7 @@ services:
     read_only: true
     tmpfs: [/tmp]
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -226,7 +230,7 @@ services:
 
   frr:
     profiles: ["labs"]
-    image: frrouting/frr:8.4.2
+    image: frrouting/frr:v8.4.1
     container_name: ${CONTAINER_PREFIX:-netcert}-frr
     init: true
     restart: unless-stopped
