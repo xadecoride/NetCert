@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useTranslation } from "@/lib/i18n/context";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Badge } from "@/components/ui/badge";
 import { CardHeader, CardTitle, CardDescription, CardContent, Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -230,6 +231,35 @@ export default function SettingsPage() {
                 </Button>
               </div>
             )}
+          </CardContent>
+        </Card>
+
+        {/* ─── Горячие клавиши ─── */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Key className="h-5 w-5 text-signal-600 dark:text-signal-400" aria-hidden="true" />
+              <CardTitle>{t("common.hotkeys")}</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-coal-100 dark:divide-coal-800">
+              {[
+                ["Ctrl K", t("common.commandPalette")],
+                ["?", t("common.hotkeys")],
+                ["G D", t("nav.dashboard")],
+                ["G E", t("nav.exams")],
+                ["G L", t("nav.labs")],
+                ["1-4", t("exam.selectAnswer")],
+                ["Enter", t("exam.next")],
+                ["Space", t("common.paused")],
+              ].map(([key, label]) => (
+                <li key={key} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                  <span className="text-coal-700 dark:text-coal-200">{label}</span>
+                  <span className="flex gap-1">{key.split(" ").map((part) => <Kbd key={part}>{part}</Kbd>)}</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
 

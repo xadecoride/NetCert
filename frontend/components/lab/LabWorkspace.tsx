@@ -255,7 +255,20 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
             </Button>
           </div>
         </div>
-      </header>
+      <button
+            type="button"
+            aria-label="Fullscreen terminal"
+            onClick={() => {
+              const el = document.getElementById("lab-terminal-wrap");
+              if (!el) return;
+              if (document.fullscreenElement) { void document.exitFullscreen(); }
+              else { void el.requestFullscreen().catch(() => {}); }
+            }}
+            className="rounded-sm border border-coal-300 px-2 py-1 font-mono text-[11px] text-coal-600 transition-colors hover:bg-coal-100 dark:border-coal-700 dark:text-coal-300 dark:hover:bg-coal-800"
+          >
+            ⛶ FULL
+          </button>
+        </header>
 
       {/* Mobile panel toggles */}
       <div className="flex md:hidden items-center gap-2 px-4 py-2 border-b border-coal-200 dark:border-coal-800 bg-white/50 dark:bg-coal-900/50 shrink-0">
@@ -365,7 +378,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
           </div>
           <div className="flex-1 overflow-hidden bg-coal-1000">
             {activeDevice && wsUrl && (
-              <div className="hud-panel m-3 flex-1 overflow-hidden p-1.5"><LabTerminal key={activeDevice} deviceName={activeDevice} wsUrl={wsUrl} className="h-full rounded-none border-0" /></div>
+              <div id="lab-terminal-wrap" className="hud-panel m-3 flex-1 overflow-hidden bg-coal-950 p-1.5"><LabTerminal key={activeDevice} deviceName={activeDevice} wsUrl={wsUrl} className="h-full rounded-none border-0" /></div>
             )}
           </div>
 

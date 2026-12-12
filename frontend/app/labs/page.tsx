@@ -26,7 +26,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
-import { SectionReveal } from "@/components/motion/SectionReveal";
 
 const trackIcons: Record<string, React.ElementType> = {
   "junos-ent": Network,
@@ -135,7 +134,7 @@ function LabsPageContent() {
         subtitle={t("labs.subtitle")}
       />
 
-      <SectionReveal className="mb-8">
+      <div className="mb-8">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTrack("all")}
@@ -165,12 +164,12 @@ function LabsPageContent() {
             );
           })}
         </div>
-      </SectionReveal>
+      </div>
 
       {error && (
-        <SectionReveal className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
+        <div className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
           {error}
-        </SectionReveal>
+        </div>
       )}
 
       {loading ? (
@@ -241,7 +240,7 @@ function LabsPageContent() {
       )}
 
       {!loading && filtered.length === 0 && (
-        <SectionReveal className="text-center py-20">
+        <div className="text-center py-20">
           <Lightning className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
           <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             {t("labs.noLabs")}
@@ -250,7 +249,7 @@ function LabsPageContent() {
           <Button variant="outline" onClick={() => setActiveTrack("all")}>
             {t("labs.viewAll")}
           </Button>
-        </SectionReveal>
+        </div>
       )}
     </PageShell>
   );

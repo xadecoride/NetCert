@@ -50,7 +50,7 @@ export function OptionsList({
   if (questionType === "multiple-choice") {
     return (
       <div className="space-y-3">
-        {options.map((opt) => {
+        {options.map((opt, idx) => {
           const isSelected = selectedAnswers.includes(opt.id);
           return (
             <button
@@ -70,6 +70,7 @@ export function OptionsList({
                 >
                   {isSelected && <CheckCircle className="h-3 w-3 text-white" weight="bold" />}
                 </div>
+                <span className="font-mono text-xs font-bold text-coal-400 dark:text-coal-500">{String.fromCharCode(65 + idx)}</span>
                 <span>{opt.text}</span>
               </div>
             </button>
@@ -81,7 +82,7 @@ export function OptionsList({
 
   return (
     <div className="space-y-3">
-      {options.map((opt) => {
+      {options.map((opt, idx) => {
         const isSelected = selectedAnswer === opt.id;
         return (
           <button
@@ -101,7 +102,8 @@ export function OptionsList({
               >
                 {isSelected && <CheckCircle className="h-3 w-3 text-white" weight="fill" />}
               </div>
-              <span>{opt.text}</span>
+              <span className="font-mono text-xs font-bold text-coal-400 dark:text-coal-500">{String.fromCharCode(65 + idx)}</span>
+                <span>{opt.text}</span>
             </div>
           </button>
         );

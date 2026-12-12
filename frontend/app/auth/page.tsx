@@ -26,6 +26,11 @@ export default function AuthPage() {
   const handleEnter = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    const value = tokenInput.trim();
+    if (!/^[A-Za-z0-9_-]{43}$/.test(value)) {
+      setError(t("auth.invalidToken"));
+      return;
+    }
     setLoading(true);
     try {
       await loginWithToken(tokenInput.trim());
@@ -122,6 +127,10 @@ export default function AuthPage() {
                 className="font-mono"
                 aria-label={t("auth.enterToken")}
               />
+              <div className="flex items-center justify-between text-[11px] text-coal-500 dark:text-coal-400">
+                <span className="font-mono">base64url · 32 bytes</span>
+                <span className="font-mono tabular-nums" aria-live="polite">{tokenInput.trim().length}/43</span>
+              </div>
               <Button type="submit" size="lg" className="w-full" loading={loading} disabled={!tokenInput.trim()}>
                 <KeyReturn size={18} aria-hidden="true" />
                 {t("auth.connect")}

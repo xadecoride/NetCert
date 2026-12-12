@@ -30,7 +30,6 @@ import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SectionReveal } from "@/components/motion/SectionReveal";
 
 interface QuickLabTask {
   order: number;
@@ -333,7 +332,7 @@ function LabDetailPageContent() {
         subtitle={lab.description}
       />
 
-      <SectionReveal>
+      <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="lg:col-span-2 space-y-6">
             <Card>
@@ -478,7 +477,7 @@ function LabDetailPageContent() {
             </Card>
           </div>
         </div>
-      </SectionReveal>
+      </div>
     </PageShell>
   );
 }

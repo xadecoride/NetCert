@@ -24,7 +24,6 @@ import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SectionReveal } from "@/components/motion/SectionReveal";
 
 function formatDate(locale: string, iso: string) {
   return new Date(iso).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US", {
@@ -83,9 +82,9 @@ function ReviewListPageContent() {
       />
 
       {error && (
-        <SectionReveal className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
+        <div className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
           {error}
-        </SectionReveal>
+        </div>
       )}
 
       {!loading && (
@@ -111,7 +110,7 @@ function ReviewListPageContent() {
           <Spinner className="h-8 w-8 text-signal-500 animate-spin" weight="bold" />
         </div>
       ) : history.length === 0 ? (
-        <SectionReveal className="text-center py-24">
+        <div className="text-center py-24">
           <div className="hud-panel mb-4 inline-flex p-4">
             <Exam className="h-10 w-10 text-coal-400" weight="light" />
           </div>
@@ -127,7 +126,7 @@ function ReviewListPageContent() {
               <ArrowRight className="h-4 w-4 ml-2" weight="regular" />
             </Button>
           </Link>
-        </SectionReveal>
+        </div>
       ) : (
         <motion.div
           variants={staggerContainer}

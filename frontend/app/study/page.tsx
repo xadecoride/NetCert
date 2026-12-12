@@ -33,7 +33,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { SectionReveal } from "@/components/motion/SectionReveal";
 
 const trackIcons: Record<string, React.ElementType> = {
   "junos-ent": Network,
@@ -244,7 +243,7 @@ function StudyPageContent() {
         subtitle={t("studyPage.subtitle")}
       />
 
-      <SectionReveal>
+      <div>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="flex-1">
             {guides.length > 0 && (
@@ -305,7 +304,7 @@ function StudyPageContent() {
             />
           </div>
         </div>
-      </SectionReveal>
+      </div>
 
       <motion.div
         variants={staggerContainer}
@@ -379,13 +378,13 @@ function StudyPageContent() {
       </motion.div>
 
       {filteredGuides.length === 0 && (
-        <SectionReveal className="text-center py-20">
+        <div className="text-center py-20">
           <BookOpen className="h-16 w-16 mx-auto mb-4 text-coal-300 dark:text-coal-600" weight="light" />
           <h2 className="text-xl font-semibold text-coal-900 dark:text-coal-100 mb-2">
             {t("studyPage.noGuidesFound")}
           </h2>
           <p className="text-coal-500 dark:text-coal-400">{t("studyPage.tryChangingFilters")}</p>
-        </SectionReveal>
+        </div>
       )}
     </PageShell>
   );

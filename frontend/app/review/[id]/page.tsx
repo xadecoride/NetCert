@@ -24,7 +24,6 @@ import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SectionReveal } from "@/components/motion/SectionReveal";
 
 function formatDate(locale: string, iso: string) {
   return new Date(iso).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US", {
@@ -280,7 +279,7 @@ function ReviewDetailPageContent() {
         subtitle={formatDate(locale, attempt.started_at)}
       />
 
-      <SectionReveal>
+      <div>
         <div className="hud-panel mb-8 grid grid-cols-2 md:grid-cols-4">
           {[
             { value: `${Math.round(score)}%`, label: t("exam.toPass")?.replace(" to pass", "") },
@@ -294,9 +293,9 @@ function ReviewDetailPageContent() {
             </div>
           ))}
         </div>
-      </SectionReveal>
+      </div>
 
-      <SectionReveal>
+      <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-coal-900 dark:text-coal-100">
             {t("review.questionReview")}
@@ -305,17 +304,17 @@ function ReviewDetailPageContent() {
             {questions.length} {t("exam.questions")}
           </p>
         </div>
-      </SectionReveal>
+      </div>
 
       <div className="space-y-4">
         {questions.map((q, idx) => (
-          <SectionReveal key={q.id} delay={idx * 0.02}>
+          <div key={q.id}>
             <QuestionReviewCard q={q} index={idx} locale={locale} />
-          </SectionReveal>
+          </div>
         ))}
       </div>
 
-      <SectionReveal className="mt-10 flex flex-wrap items-center gap-3">
+      <div className="mt-10 flex flex-wrap items-center gap-3">
         <Link href="/exams">
           <Button variant="primary">
             {t("review.takeAnother")}
@@ -325,7 +324,7 @@ function ReviewDetailPageContent() {
         <Link href="/dashboard">
           <Button variant="outline">{t("review.viewDashboard")}</Button>
         </Link>
-      </SectionReveal>
+      </div>
     </PageShell>
   );
 }
