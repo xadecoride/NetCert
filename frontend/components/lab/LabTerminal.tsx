@@ -189,7 +189,7 @@ export function LabTerminal({ deviceName, wsUrl, className = "" }: LabTerminalPr
   return (
     <div
       ref={terminalRef}
-      className={`w-full h-full overflow-hidden rounded-lg border border-[#30363d] bg-[#0d1117] ${className}`}
+      className={`w-full h-full overflow-hidden rounded-sm border border-[#2e5f8f] bg-[#0d1117] ${className}`}
       style={{ minHeight: "300px" }}
     />
   );

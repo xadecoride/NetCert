@@ -41,7 +41,7 @@ export function TokenReveal({ token, onConfirm, confirming = false }: TokenRevea
 
   return (
     <div className="space-y-4" data-testid="token-reveal">
-      <div className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+      <div className="flex items-start gap-2 rounded-md border-2 border-red-500/60 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500/50 dark:bg-red-950 dark:text-red-200">
         <Warning className="mt-0.5 shrink-0" size={18} aria-hidden="true" />
         <p>{t("auth.tokenWarning")}</p>
       </div>
@@ -55,10 +55,11 @@ export function TokenReveal({ token, onConfirm, confirming = false }: TokenRevea
           readOnly
           value={token}
           onFocus={(e) => e.target.select()}
-          className="w-full rounded-lg border border-zinc-300 bg-white/70 px-4 py-3 font-mono text-base tracking-wide text-zinc-900 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-100"
+          className="w-full rounded-md border-2 border-zinc-900 bg-white px-4 py-3 font-mono text-base tracking-wide text-zinc-900 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-zinc-100 dark:bg-zinc-900 dark:text-zinc-50"
         />
       </div>
 
+      <div className="cut-line pt-4" aria-hidden="true" />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={copy}>
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

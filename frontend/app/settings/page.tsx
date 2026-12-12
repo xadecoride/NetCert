@@ -24,7 +24,7 @@ function Alert({ type, message, onDismiss }: { type: "success" | "error"; messag
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={springQuick}
-      className={`flex items-start gap-2 rounded-lg px-4 py-3 text-sm ${
+      className={`flex items-start gap-2 rounded-md px-4 py-3 text-sm ${
         type === "success"
           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
           : "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300"
@@ -37,7 +37,7 @@ function Alert({ type, message, onDismiss }: { type: "success" | "error"; messag
       )}
       <span className="flex-1">{message}</span>
       {onDismiss && (
-        <button onClick={onDismiss} className="shrink-0 rounded-lg p-1 hover:bg-black/5 dark:hover:bg-white/5 transition-colors" aria-label="Dismiss">
+        <button onClick={onDismiss} className="shrink-0 rounded-md p-1 hover:bg-black/5 dark:hover:bg-white/5 transition-colors" aria-label="Dismiss">
           <X className="h-3.5 w-3.5" />
         </button>
       )}
@@ -67,7 +67,7 @@ function ChoiceButton({ active, onClick, children }: { active: boolean; onClick:
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
+      className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
         active
           ? "bg-emerald-500 text-white"
           : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"

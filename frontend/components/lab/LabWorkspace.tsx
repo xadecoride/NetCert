@@ -81,7 +81,7 @@ function DeviceIcon({ kind }: { kind: string }) {
 
 function TopologyPlaceholder() {
   return (
-    <div className="w-full aspect-[4/3] rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center relative overflow-hidden">
+    <div className="w-full aspect-[4/3] rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center relative overflow-hidden">
       <Network className="h-8 w-8 text-zinc-400 absolute" weight="regular" />
       <svg viewBox="0 0 200 140" className="w-full h-full opacity-30" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="40" cy="70" r="18" className="text-zinc-500" />
@@ -209,7 +209,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
   const workspace = (
     <div className="flex flex-col h-full min-h-[100dvh] bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       {/* Header */}
-      <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl shrink-0 z-10">
+      <header className="flex items-center justify-between gap-3 border-b-2 border-zinc-900 bg-white px-4 py-3 dark:border-zinc-100 dark:bg-[#102a47] shrink-0 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/20">
             <Terminal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" weight="fill" />
@@ -302,7 +302,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
                     setMobilePanel(null);
                   }}
                   className={cn(
-                    "w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all border",
+                    "w-full flex items-center gap-3 p-3 rounded-md text-left transition-all border",
                     activeDevice === device.name
                       ? "bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-900/30"
                       : "bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-emerald-300 dark:hover:border-emerald-800"
@@ -365,7 +365,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
           </div>
           <div className="flex-1 overflow-hidden bg-zinc-950">
             {activeDevice && wsUrl && (
-              <LabTerminal key={activeDevice} deviceName={activeDevice} wsUrl={wsUrl} className="h-full rounded-none border-0" />
+              <div className="sheet-frame m-3 flex-1 overflow-hidden p-1.5"><LabTerminal key={activeDevice} deviceName={activeDevice} wsUrl={wsUrl} className="h-full rounded-none border-0" /></div>
             )}
           </div>
 
@@ -414,7 +414,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
                     key={idx}
                     onClick={() => toggleTask(idx)}
                     className={cn(
-                      "w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all border",
+                      "w-full flex items-start gap-3 p-3 rounded-md text-left transition-all border",
                       checked
                         ? "bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-900/30"
                         : "bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
@@ -435,7 +435,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30 mb-4"
+                className="p-4 rounded-md bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30 mb-4"
               >
                 <div className="text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                   Latest grade

@@ -194,7 +194,7 @@ export default function ExplanationPanel({
         const [, lang, code] = match;
         return (
           <div key={i} className="relative group my-2">
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-t-lg bg-zinc-800 dark:bg-zinc-700 text-xs text-zinc-400">
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-t-md bg-zinc-800 dark:bg-zinc-700 text-xs text-zinc-400">
               <span>{lang || "cli"}</span>
               <button
                 onClick={() => handleCopyCode(code.trim())}
@@ -204,7 +204,7 @@ export default function ExplanationPanel({
                 <span>{t("explanation.copy")}</span>
               </button>
             </div>
-            <pre className="p-3 rounded-b-lg bg-zinc-900 dark:bg-zinc-950 text-sm font-mono text-emerald-300 overflow-x-auto border border-zinc-800 leading-relaxed">
+            <pre className="p-3 rounded-b-md bg-zinc-900 dark:bg-zinc-950 text-sm font-mono text-emerald-300 overflow-x-auto border border-zinc-800 leading-relaxed">
               <code>{code.trim()}</code>
             </pre>
           </div>
@@ -240,7 +240,7 @@ export default function ExplanationPanel({
               <button
                 key={i}
                 onClick={() => handleDistractorView(d.option_id)}
-                className={`w-full text-left p-3 rounded-lg border text-sm transition-all ${
+                className={`w-full text-left p-3 rounded-md border text-sm transition-all ${
                   isUserSelected
                     ? "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10"
                     : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/30 hover:border-zinc-300 dark:hover:border-zinc-600"
@@ -337,7 +337,7 @@ export default function ExplanationPanel({
           return (
             <div
               key={section.section_type}
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden"
+              className="rounded-md border border-zinc-200 dark:border-zinc-700 overflow-hidden"
             >
               {section.is_collapsible ? (
                 <>

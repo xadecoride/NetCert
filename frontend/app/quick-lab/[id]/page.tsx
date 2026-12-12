@@ -243,7 +243,7 @@ export default function QuickLabPage() {
             {lab.estimated_minutes}m
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100 mb-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 mb-2">
           {lab.title}
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 max-w-3xl">
@@ -253,7 +253,7 @@ export default function QuickLabPage() {
         {/* Progress bar */}
         {lab.tasks.length > 0 && (
           <div className="mt-4 flex items-center gap-3">
-            <div className="flex-1 h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+            <div className="flex-1 h-2 bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
               <motion.div
                 className="h-full bg-emerald-500 rounded-full"
                 initial={{ width: 0 }}

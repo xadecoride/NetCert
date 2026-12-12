@@ -24,9 +24,7 @@ import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BentoCard } from "@/components/ui/card";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { SectionReveal } from "@/components/motion/SectionReveal";
-import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 
 function formatDate(locale: string, iso: string) {
   return new Date(iso).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US", {
@@ -85,34 +83,27 @@ function ReviewListPageContent() {
       />
 
       {error && (
-        <SectionReveal className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
+        <SectionReveal className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
           {error}
         </SectionReveal>
       )}
 
       {!loading && (
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
-        >
+        <div className="sheet-frame mb-8 grid grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Total attempts", value: stats.total, suffix: "" },
             { label: "Completed", value: stats.completed, suffix: "" },
             { label: "Passed", value: stats.passed, suffix: "" },
             { label: "Average score", value: stats.avg, suffix: "%" },
-          ].map((s) => (
-            <motion.div key={s.label} variants={fadeInUp}>
-              <BentoCard className="text-center">
-                <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                  <AnimatedCounter value={s.value} suffix={s.suffix} />
-                </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{s.label}</p>
-              </BentoCard>
-            </motion.div>
+          ].map((s, i) => (
+            <div key={s.label} className={`px-4 py-3.5 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-600" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-zinc-300 dark:max-lg:border-zinc-600" : ""}`}>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{s.label}</p>
+              <p className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <span className="tabular-nums font-mono">{s.value}{s.suffix}</span>
+              </p>
+            </div>
           ))}
-        </motion.div>
+        </div>
       )}
 
       {loading ? (
@@ -121,7 +112,7 @@ function ReviewListPageContent() {
         </div>
       ) : history.length === 0 ? (
         <SectionReveal className="text-center py-24">
-          <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 inline-flex mb-4">
+          <div className="sheet-frame mb-4 inline-flex p-4">
             <Exam className="h-10 w-10 text-zinc-400" weight="light" />
           </div>
           <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
@@ -153,11 +144,11 @@ function ReviewListPageContent() {
               return (
                 <motion.div key={attempt.id} layout variants={fadeInUp} transition={springTransition}>
                   <Link href={`/review/${attempt.id}`}>
-                    <SpotlightCard className="h-full group cursor-pointer">
-                      <BentoCard className="h-full flex flex-col p-0 bg-transparent border-0 shadow-none">
+                    <div className="h-full group cursor-pointer">
+                      <BentoCard className="h-full flex flex-col p-0">
                         <div className="p-6 flex flex-col h-full">
                           <div className="flex items-start justify-between gap-3 mb-4">
-                            <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/20">
+                            <div className="p-2.5 rounded-sm bg-emerald-100 dark:bg-emerald-900/20">
                               <Exam className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
                             </div>
                             <Badge variant={passed ? "success" : completed ? "danger" : "warning"}>
@@ -199,7 +190,7 @@ function ReviewListPageContent() {
                           </div>
                         </div>
                       </BentoCard>
-                    </SpotlightCard>
+                    </div>
                   </Link>
                 </motion.div>
               );

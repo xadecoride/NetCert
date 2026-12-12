@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { Clock, CheckCircle, BookOpen, PaperPlaneTilt } from "@phosphor-icons/react";
-import { SignalTrace } from "@/components/motion/SignalTrace";
 
 interface ExamHeaderProps {
   code: string;
@@ -44,7 +43,7 @@ export function ExamHeader({
   const progress = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
 
   return (
-    <div className="flex flex-col gap-3 px-4 sm:px-6 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/50 backdrop-blur-xl">
+    <div className="flex flex-col gap-3 border-b-2 border-zinc-900 bg-white px-4 py-3 dark:border-zinc-100 dark:bg-[#102a47] sm:px-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BookOpen className="h-5 w-5 text-emerald-500" weight="regular" />
@@ -91,10 +90,10 @@ export function ExamHeader({
           </Button>
         </div>
       </div>
-      <SignalTrace progress={progress / 100} className="h-7 w-full" />
-      <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+      <div className="dimension-line h-[7px] w-full text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
         <motion.div
-          className="h-full bg-emerald-500 rounded-full"
+          className="h-full bg-emerald-500"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.4, ease: "easeOut" }}

@@ -67,8 +67,8 @@ export function QuestionCard({
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: "spring", stiffness: 100, damping: 20 }}
     >
-      <BentoCard className="bg-white/80 border-zinc-200 dark:bg-zinc-900/70 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-4">
+      <BentoCard>
+        <div className="mb-5 flex items-center gap-2 border-b border-zinc-300 pb-3 dark:border-zinc-600">
           <Badge variant="outline" className="text-zinc-500 border-zinc-300 dark:text-zinc-400 dark:border-zinc-700 text-xs">
             {questionLabel} {index + 1}/{total}
           </Badge>
@@ -79,7 +79,7 @@ export function QuestionCard({
           )}
         </div>
 
-        <h2 className="text-xl lg:text-2xl font-medium mb-8 leading-relaxed text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap">
+        <h2 className="text-xl lg:text-2xl font-semibold mb-8 leading-relaxed text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap">
           {question.body}
         </h2>
 

@@ -25,7 +25,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BentoCard } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
-import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 
 function formatDate(locale: string, iso: string) {
   return new Date(iso).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US", {
@@ -282,31 +281,18 @@ function ReviewDetailPageContent() {
       />
 
       <SectionReveal>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <BentoCard className="text-center">
-            <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-              <AnimatedCounter value={score} suffix="%" />
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("exam.toPass")?.replace(" to pass", "")}</p>
-          </BentoCard>
-          <BentoCard className="text-center">
-            <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-              <AnimatedCounter value={attempt.questions_correct || 0} />
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("review.correct")}</p>
-          </BentoCard>
-          <BentoCard className="text-center">
-            <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-              <AnimatedCounter value={attempt.questions_answered || 0} />
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("review.answered")}</p>
-          </BentoCard>
-          <BentoCard className="text-center">
-            <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-              {formatDuration(attempt.duration_seconds)}
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("review.duration")}</p>
-          </BentoCard>
+        <div className="sheet-frame mb-8 grid grid-cols-2 md:grid-cols-4">
+          {[
+            { value: `${Math.round(score)}%`, label: t("exam.toPass")?.replace(" to pass", "") },
+            { value: attempt.questions_correct || 0, label: t("review.correct") },
+            { value: attempt.questions_answered || 0, label: t("review.answered") },
+            { value: formatDuration(attempt.duration_seconds), label: t("review.duration") },
+          ].map((f, i) => (
+            <div key={i} className={`px-4 py-3.5 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-600" : ""} ${i >= 2 ? "max-md:border-t max-md:border-zinc-300 dark:max-md:border-zinc-600" : ""}`}>
+              <p className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50"><span className="tabular-nums font-mono">{f.value}</span></p>
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{f.label}</p>
+            </div>
+          ))}
         </div>
       </SectionReveal>
 

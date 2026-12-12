@@ -140,7 +140,7 @@ export default function AnimatedTerminal({ commands, onClose }: AnimatedTerminal
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden rounded-xl border border-zinc-700/50 mb-4"
+      className="overflow-hidden rounded-md border border-zinc-700/50 mb-4"
     >
       {/* Terminal window chrome */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-zinc-700/50">

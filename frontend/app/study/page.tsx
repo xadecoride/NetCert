@@ -34,7 +34,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { SectionReveal } from "@/components/motion/SectionReveal";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 
 const trackIcons: Record<string, React.ElementType> = {
   "junos-ent": Network,
@@ -89,7 +88,7 @@ function SectionBlock({ section }: { section: GuideSection }) {
     return (
       <div className="relative group">
         <pre
-          className={`${sectionBg[section.type]} text-zinc-200 font-mono text-sm p-4 rounded-xl overflow-x-auto leading-relaxed`}
+          className={`${sectionBg[section.type]} text-zinc-200 font-mono text-sm p-4 rounded-md overflow-x-auto leading-relaxed`}
         >
           <code>{section.content}</code>
         </pre>
@@ -108,7 +107,7 @@ function SectionBlock({ section }: { section: GuideSection }) {
         <ArrowsDownUp className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" weight="fill" />
       );
     return (
-      <div className={`${sectionBg[section.type]} rounded-xl p-4 flex gap-3`}>
+      <div className={`${sectionBg[section.type]} rounded-md p-4 flex gap-3`}>
         {icon}
         <p className="text-sm text-zinc-300 whitespace-pre-wrap leading-relaxed">{section.content}</p>
       </div>
@@ -326,14 +325,14 @@ function StudyPageContent() {
                 variants={fadeInUp}
                 className="contents"
               >
-                <SpotlightCard className="h-full">
-                  <BentoCard className="h-full flex flex-col p-0 bg-transparent border-0 shadow-none">
+                <div className="h-full">
+                  <BentoCard className="h-full flex flex-col p-0">
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : guide.id)}
                       className="text-left w-full p-6 flex flex-col h-full"
                     >
                       <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/20">
+                        <div className="p-2.5 rounded-md bg-emerald-100 dark:bg-emerald-900/20">
                           <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -372,7 +371,7 @@ function StudyPageContent() {
                       </AnimatePresence>
                     </button>
                   </BentoCard>
-                </SpotlightCard>
+                </div>
               </motion.div>
             );
           })}

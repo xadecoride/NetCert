@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Warning } from "@phosphor-icons/react";
 
 interface ExamResultsProps {
   score: number;
@@ -41,23 +40,16 @@ export function ExamResults({
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 150, damping: 15 }}
         >
-          <div
-            className={`p-4 rounded-full inline-flex mb-6 ${
-              passed ? "bg-emerald-500/20" : "bg-red-500/20"
-            }`}
-          >
-            {passed ? (
-              <CheckCircle className="h-16 w-16 text-emerald-500" weight="fill" />
-            ) : (
-              <Warning className="h-16 w-16 text-red-500" weight="fill" />
-            )}
+          <div className="mb-6 flex justify-center">
+            <span className={`stamp text-lg font-bold ${passed ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+              {passed ? youPassed : youFailed}
+            </span>
           </div>
         </motion.div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-100">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2 text-zinc-900 dark:text-zinc-100">
           {passed ? congratulations : keepPracticing}
         </h1>
-        <p className="text-zinc-500 dark:text-zinc-400 mb-6">{passed ? youPassed : youFailed}</p>
-        <div className="text-6xl font-bold tracking-tighter mb-2 text-zinc-900 dark:text-zinc-100">
+                <div className="font-mono text-6xl font-bold tracking-tighter mb-2 text-zinc-900 dark:text-zinc-100">
           {Math.round(score)}%
         </div>
         <p className="text-zinc-500 dark:text-zinc-500 mb-8">

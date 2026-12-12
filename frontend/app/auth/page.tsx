@@ -9,7 +9,6 @@ import { useTranslation } from "@/lib/i18n/context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TokenReveal } from "@/components/auth/TokenReveal";
-import { SignalTrace } from "@/components/motion/SignalTrace";
 
 type Mode = "enter" | "create";
 
@@ -71,30 +70,25 @@ export default function AuthPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="grid w-full gap-8 lg:grid-cols-[1.1fr_1fr]"
+        className="sheet-frame grid w-full overflow-hidden lg:grid-cols-[1.1fr_1fr]"
       >
-        {/* Левая часть — «фасад прибора»: заголовок и сигнатура-трейс */}
-        <div className="hidden flex-col justify-center lg:flex">
-          <div className="mb-6 flex items-center gap-2" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-          </div>
-          <h1 className="font-display text-5xl leading-tight text-zinc-900 dark:text-zinc-50">
+        {/* Левая часть — лист пояснения */}
+        <div className="hidden flex-col justify-center px-8 py-10 lg:flex">
+          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight text-zinc-900 dark:text-zinc-50">
             {t("auth.tokenTitle")}
           </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
             {t("auth.tokenSubtitle")}
           </p>
-          <SignalTrace className="mt-8 w-full max-w-md" />
-          <p className="mt-6 max-w-md text-sm leading-relaxed text-zinc-500 dark:text-zinc-500">
+          <div className="dimension-line mt-8 h-[7px] w-full max-w-md text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+          <p className="mt-6 max-w-md border-l-2 border-red-500 py-1 pl-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
             {t("auth.tokenWarning")}
           </p>
         </div>
 
         {/* Правая часть — пульт ввода */}
-        <div className="glass-panel rounded-2xl p-6 sm:p-8" role="region" aria-label={t("auth.tokenTitle")}>
-          <h1 className="font-display text-3xl text-zinc-900 dark:text-zinc-50 lg:hidden">
+        <div className="border-t-2 border-zinc-900 p-6 dark:border-zinc-100 sm:p-8 lg:border-l-2 lg:border-t-0" role="region" aria-label={t("auth.tokenTitle")}>
+          <h1 className="font-display text-3xl font-extrabold text-zinc-900 dark:text-zinc-50 lg:hidden">
             {t("auth.tokenTitle")}
           </h1>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 lg:mt-0">{t("auth.tokenSubtitle")}</p>

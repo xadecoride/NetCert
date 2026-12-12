@@ -31,7 +31,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BentoCard } from "@/components/ui/card";
 import { SectionReveal } from "@/components/motion/SectionReveal";
-import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 
 interface QuickLabTask {
   order: number;
@@ -84,7 +83,7 @@ function progressKey(labId: string) {
 
 function TopologyPlaceholder() {
   return (
-    <div className="w-full aspect-video rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center relative overflow-hidden">
+    <div className="w-full aspect-video rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center relative overflow-hidden">
       <Network className="h-8 w-8 text-zinc-400 absolute" weight="regular" />
       <svg viewBox="0 0 200 140" className="w-full h-full opacity-30" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="40" cy="70" r="18" className="text-zinc-500" />
@@ -143,7 +142,7 @@ function TaskCard({
                 <Terminal className="h-3.5 w-3.5" weight="fill" />
                 {t("quickLab.verificationCommands")}
               </p>
-              <div className="bg-zinc-900 rounded-xl p-3 overflow-x-auto">
+              <div className="bg-zinc-900 rounded-md p-3 overflow-x-auto">
                 <code className="text-zinc-300 font-mono text-xs whitespace-pre">
                   {task.verification_commands.join("\n")}
                 </code>
@@ -181,7 +180,7 @@ function TaskCard({
                 transition={springTransition}
                 className="overflow-hidden"
               >
-                <div className="mt-4 p-4 rounded-xl bg-sky-50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-900/30">
+                <div className="mt-4 p-4 rounded-md bg-sky-50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-900/30">
                   <p className="text-sm font-medium text-sky-800 dark:text-sky-300 mb-1">{hint.title}</p>
                   <p className="text-sm text-sky-700 dark:text-sky-200 whitespace-pre-wrap">{hint.content}</p>
                 </div>
@@ -198,11 +197,11 @@ function TaskCard({
                 transition={springTransition}
                 className="overflow-hidden"
               >
-                <div className="mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30">
+                <div className="mt-4 p-4 rounded-md bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30">
                   <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 mb-2">
                     {t("quickLab.solutionCommands")}
                   </p>
-                  <div className="bg-zinc-900 rounded-xl p-3 overflow-x-auto mb-3">
+                  <div className="bg-zinc-900 rounded-md p-3 overflow-x-auto mb-3">
                     <code className="text-zinc-300 font-mono text-xs whitespace-pre">
                       {solution.commands.join("\n")}
                     </code>
@@ -374,7 +373,7 @@ function LabDetailPageContent() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-zinc-500 dark:text-zinc-400">{t("quickLab.progress")}</span>
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                      <AnimatedCounter value={progress} suffix="%" />
+                      <span className="tabular-nums font-mono">{progress}%</span>
                     </span>
                   </div>
                   <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
@@ -439,7 +438,7 @@ function LabDetailPageContent() {
               </h3>
               {lab.topology_svg ? (
                 <div
-                  className="w-full aspect-video rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+                  className="w-full aspect-video rounded-md overflow-hidden bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                   dangerouslySetInnerHTML={{ __html: lab.topology_svg }}
                 />
               ) : (

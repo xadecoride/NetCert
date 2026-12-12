@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
 import {
   BookOpen,
@@ -51,14 +50,14 @@ function ExamsSkeleton() {
         <Skeleton className="h-5 w-1/3 max-w-sm" />
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-8">
-        <Skeleton className="h-9 w-20 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-20 rounded-md" />
+        <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-24 rounded-md" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-56 w-full rounded-2xl" />
+          <Skeleton key={i} className="h-56 w-full rounded-md" />
         ))}
       </div>
     </PageShell>
@@ -192,7 +191,7 @@ function ExamsPage() {
             <button
               key={f}
               onClick={() => setActiveFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
                 activeFilter === f
                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
                   : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
@@ -231,7 +230,7 @@ function ExamsPage() {
           transition={{ type: "spring", stiffness: 100, damping: 20 }}
           className="flex flex-col items-center justify-center py-24 text-center"
         >
-          <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 mb-4">
+          <div className="sheet-frame mb-4 p-4">
             <BookOpen className="h-10 w-10 text-zinc-400" weight="light" />
           </div>
           <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
@@ -260,7 +259,7 @@ function ExamsPage() {
                 <motion.div key={slug} variants={fadeInUp}>
                   <div className="flex items-center gap-3 mb-5">
                     <div
-                      className={`p-2.5 rounded-xl ${
+                      className={`p-2.5 rounded-md ${
                         isJuniper
                           ? "bg-emerald-100 dark:bg-emerald-900/20"
                           : "bg-sky-100 dark:bg-sky-900/20"
@@ -290,79 +289,44 @@ function ExamsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  <div className="space-y-2.5">
                     {trackExams.map((exam) => {
                       const status = examStatus[exam.id];
-                      const progress = status?.completed
-                        ? 100
-                        : status?.active
-                        ? 50
-                        : 0;
+                      const progress = status?.completed ? 100 : status?.active ? 50 : 0;
                       return (
-                        <Link key={exam.id} href={`/exams/${exam.id}`}>
-                          <SpotlightCard className="group cursor-pointer h-full p-5">
-                            <div className="flex items-start justify-between mb-4">
-                              <Badge variant="outline" className="font-mono text-xs">
-                                {exam.code}
-                              </Badge>
-                              <Badge
-                                variant={
-                                  status?.completed
-                                    ? "success"
-                                    : status?.active
-                                    ? "warning"
-                                    : "secondary"
-                                }
-                                className="text-xs"
-                              >
-                                {status?.completed
-                                  ? "Completed"
-                                  : status?.active
-                                  ? "In Progress"
-                                  : exam.level}
-                              </Badge>
+                        <Link key={exam.id} href={`/exams/${exam.id}`} className="block">
+                          <div className="sheet-frame group flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3.5 transition-colors hover:border-emerald-500 dark:hover:border-emerald-400">
+                            <Badge variant="outline" className="font-mono text-xs">{exam.code}</Badge>
+                            <div className="min-w-0 flex-1">
+                              <h3 className="font-bold text-zinc-900 group-hover:text-emerald-700 dark:text-zinc-50 dark:group-hover:text-emerald-400">
+                                {exam.name}
+                              </h3>
+                              <p className="mt-0.5 line-clamp-1 text-sm text-zinc-600 dark:text-zinc-300">
+                                {exam.description || "Practice exam for certification preparation."}
+                              </p>
                             </div>
-                            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 transition-colors mb-2">
-                              {exam.name}
-                            </h3>
-                            <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 mb-4">
-                              {exam.description || "Practice exam for certification preparation."}
-                            </p>
-                            <div className="flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400 mb-4">
-                              <span className="flex items-center gap-1.5">
-                                <BookOpen className="h-3.5 w-3.5" weight="regular" />
-                                {exam.total_questions} {t("exams.questions")}
-                              </span>
-                              <span className="flex items-center gap-1.5">
-                                <Clock className="h-3.5 w-3.5" weight="regular" />
-                                {exam.duration_minutes} {t("exams.min")}
-                              </span>
-                              <span className="flex items-center gap-1.5">
-                                <ChartBar className="h-3.5 w-3.5" weight="regular" />
-                                {exam.passing_score}%
-                              </span>
+                            <div className="flex items-center gap-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                              <span className="inline-flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5" weight="regular" />{exam.total_questions} {t("exams.questions")}</span>
+                              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" weight="regular" />{exam.duration_minutes} {t("exams.min")}</span>
+                              <span className="inline-flex items-center gap-1.5"><ChartBar className="h-3.5 w-3.5" weight="regular" />{exam.passing_score}%</span>
                             </div>
-                            <div className="space-y-1.5 mb-4">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="text-zinc-500 dark:text-zinc-400">Progress</span>
-                                <span className="font-mono text-zinc-700 dark:text-zinc-300">
-                                  {progress}%
-                                </span>
+                            <div className="flex items-center gap-3">
+                              <div className="hidden w-28 sm:block">
+                                <div className="dimension-line h-[7px] text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+                                <div className="mt-1 h-1.5 w-full overflow-hidden bg-zinc-200 dark:bg-zinc-700">
+                                  <div className="h-full bg-emerald-500" style={{ width: `${progress}%` }} />
+                                </div>
                               </div>
-                              <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-                                <motion.div
-                                  className="h-full rounded-full bg-emerald-500"
-                                  initial={{ width: 0 }}
-                                  animate={{ width: `${progress}%` }}
-                                  transition={{ duration: 0.8, ease: "easeOut" }}
-                                />
-                              </div>
+                              <span className="font-mono text-xs text-zinc-600 dark:text-zinc-300">{progress}%</span>
+                              <Badge variant={status?.completed ? "success" : status?.active ? "warning" : "secondary"} className="text-xs">
+                                {status?.completed ? "Completed" : status?.active ? "In Progress" : exam.level}
+                              </Badge>
+                              <span className="hidden items-center text-sm font-semibold text-emerald-700 dark:text-emerald-400 md:inline-flex">
+                                {t("exams.startExam")}
+                                <CaretRight className="ml-1 h-4 w-4" weight="regular" />
+                              </span>
                             </div>
-                            <div className="flex items-center text-sm font-medium text-emerald-600 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-                              {t("exams.startExam")}
-                              <CaretRight className="h-4 w-4 ml-1" weight="regular" />
-                            </div>
-                          </SpotlightCard>
+                          </div>
                         </Link>
                       );
                     })}

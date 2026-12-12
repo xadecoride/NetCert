@@ -120,7 +120,7 @@ export default function LabTopologyDemo() {
         </div>
 
         {/* ─── Topology ─── */}
-        <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-900">
+        <div className="rounded-md overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-900">
           <InteractiveTopology
             topologyData={displayData}
             onNodeClick={(nodeId) => setSelectedDevice(nodeId)}
@@ -131,7 +131,7 @@ export default function LabTopologyDemo() {
 
         {/* ─── Help Text ─── */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
               🖱 Interaction
             </h4>
@@ -139,7 +139,7 @@ export default function LabTopologyDemo() {
               Drag to pan · Scroll to zoom · Click a device to select · Drag nodes to rearrange
             </p>
           </div>
-          <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
               🎨 Custom Nodes
             </h4>
@@ -147,7 +147,7 @@ export default function LabTopologyDemo() {
               Router (cRPD), Switch (vQFX), Firewall (vSRX), Host, Cloud — each with status LEDs
             </p>
           </div>
-          <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="p-4 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <h4 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
               🔌 Real-Time Updates
             </h4>

@@ -21,11 +21,9 @@ import { Badge } from "@/components/ui/badge";
 import { BentoCard } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageShell, PageHeader } from "@/components/layout/page-shell";
-import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 import {
   ChartBar,
   BookOpen,
-  TrendUp,
   CheckCircle,
   Trophy,
   Lightning,
@@ -35,9 +33,7 @@ import {
   Warning,
   ArrowClockwise,
   Exam,
-  Flask,
 } from "@phosphor-icons/react";
-import { staggerContainer, fadeInUp } from "@/lib/motion";
 
 const guideTracks: Record<string, string> = {
   "junos-cli": "junos-ent",
@@ -165,7 +161,7 @@ export default function DashboardPage() {
         title={
           <>
             {t("dashboard.welcomeBack")},{" "}
-            <span className="text-emerald-500">
+            <span>
               {user?.id ? `${user.id.slice(0, 8)}…` : t("dashboard.engineer")}
             </span>
           </>
@@ -181,67 +177,22 @@ export default function DashboardPage() {
         </div>
       </PageHeader>
 
-      {/* Stats row */}
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
-      >
+      {/* Stats — основная надпись (title block), не карточки */}
+      <div className="sheet-frame mb-8 grid grid-cols-2 lg:grid-cols-4">
         {[
-          {
-            icon: Lightning,
-            label: t("dashboard.streakLabel"),
-            value: 0,
-            suffix: "d",
-            color: "text-amber-500",
-            bg: "bg-amber-100 dark:bg-amber-900/20",
-          },
-          {
-            icon: BookOpen,
-            label: t("dashboard.examsTaken"),
-            value: totalAttempts,
-            suffix: "",
-            color: "text-emerald-500",
-            bg: "bg-emerald-100 dark:bg-emerald-900/20",
-          },
-          {
-            icon: TrendUp,
-            label: t("dashboard.avgScore"),
-            value: avgScore,
-            suffix: "%",
-            color: "text-zinc-900 dark:text-zinc-100",
-            bg: "bg-zinc-100 dark:bg-zinc-800",
-          },
-          {
-            icon: Flask,
-            label: "Completed Labs",
-            value: completedLabs,
-            suffix: "",
-            color: "text-sky-500",
-            bg: "bg-sky-100 dark:bg-sky-900/20",
-          },
-        ].map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <motion.div key={stat.label} variants={fadeInUp}>
-              <BentoCard className="h-full">
-                <div className="flex items-center gap-3">
-                  <div className={`p-2.5 rounded-xl ${stat.bg}`}>
-                    <Icon className={`h-5 w-5 ${stat.color}`} weight="fill" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">{stat.label}</p>
-                    <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                      <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-                    </p>
-                  </div>
-                </div>
-              </BentoCard>
-            </motion.div>
-          );
-        })}
-      </motion.div>
+          { label: t("dashboard.streakLabel"), value: 0, suffix: "d" },
+          { label: t("dashboard.examsTaken"), value: totalAttempts, suffix: "" },
+          { label: t("dashboard.avgScore"), value: avgScore, suffix: "%" },
+          { label: "Completed Labs", value: completedLabs, suffix: "" },
+        ].map((stat, i) => (
+          <div key={stat.label} className={`px-4 py-3.5 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-600" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-zinc-300 dark:max-lg:border-zinc-600" : ""}`}>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{stat.label}</p>
+            <p className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+              <span className="tabular-nums font-mono">{stat.value}{stat.suffix}</span>
+            </p>
+          </div>
+        ))}
+      </div>
 
       {/* Main content — asymmetric grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

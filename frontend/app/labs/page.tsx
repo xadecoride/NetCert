@@ -26,7 +26,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { BentoCard } from "@/components/ui/card";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { SectionReveal } from "@/components/motion/SectionReveal";
 
 const trackIcons: Record<string, React.ElementType> = {
@@ -64,7 +63,7 @@ function LoadingSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <BentoCard key={i} className="h-60 flex flex-col">
           <div className="flex items-start justify-between mb-4">
-            <Skeleton className="h-10 w-10 rounded-xl" />
+            <Skeleton className="h-10 w-10 rounded-md" />
             <Skeleton className="h-5 w-20 rounded-full" />
           </div>
           <Skeleton className="h-5 w-3/4 mb-2" />
@@ -169,7 +168,7 @@ function LabsPageContent() {
       </SectionReveal>
 
       {error && (
-        <SectionReveal className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
+        <SectionReveal className="mb-6 p-4 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-300 text-sm">
           {error}
         </SectionReveal>
       )}
@@ -189,11 +188,11 @@ function LabsPageContent() {
               const Icon = track ? trackIcons[track.slug] || Lightning : Lightning;
               return (
                 <motion.div key={lab.id} layout variants={fadeInUp} transition={springTransition}>
-                  <SpotlightCard className="h-full">
-                    <BentoCard className="h-full flex flex-col p-0 bg-transparent border-0 shadow-none">
+                  <div className="h-full">
+                    <BentoCard className="h-full flex flex-col p-0">
                       <div className="p-6 flex flex-col h-full">
                         <div className="flex items-start justify-between gap-3 mb-4">
-                          <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/20">
+                          <div className="p-2.5 rounded-md bg-emerald-100 dark:bg-emerald-900/20">
                             <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" weight="fill" />
                           </div>
                           <div className="flex gap-1.5 flex-wrap justify-end">
@@ -233,7 +232,7 @@ function LabsPageContent() {
                         </div>
                       </div>
                     </BentoCard>
-                  </SpotlightCard>
+                  </div>
                 </motion.div>
               );
             })}

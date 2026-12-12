@@ -25,13 +25,10 @@ export const heroVariants: Variants = {
   },
 };
 
+/* v2: entrance fades removed — motion only responds to user actions. */
 export const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: springTransition,
-  },
+  hidden: {},
+  visible: {},
 };
 
 export const fadeIn: Variants = {
@@ -49,32 +46,19 @@ export const scaleIn: Variants = {
 };
 
 export const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.1,
-    },
-  },
+  hidden: {},
+  visible: {},
 };
 
 export const staggerFast: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.04,
-      delayChildren: 0.02,
-    },
-  },
+  hidden: {},
+  visible: {},
 };
 
 export const cardHover = {
-  rest: { y: 0, boxShadow: "0 20px 40px -15px rgba(0,0,0,0.05)" },
+  rest: { y: 0 },
   hover: {
-    y: -4,
-    boxShadow: "0 30px 60px -20px rgba(0,0,0,0.12)",
+    y: 0,
     transition: springSnappy,
   },
 };
