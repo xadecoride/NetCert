@@ -16,7 +16,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-COMPOSE_FILE="${SCRIPT_DIR}/infra/docker-compose.staging.yml"
+COMPOSE_FILE="${SCRIPT_DIR}/docker-compose.yml"
+STAGING_FILE="${SCRIPT_DIR}/infra/docker-compose.staging.yml"
 PROJECT_NAME="netcert-staging"
 
 # Containerlab version to install inside DinD
@@ -67,13 +68,13 @@ deploy() {
     if [ "${BUILD_FLAG}" == "--build" ]; then
         log_info "Building and deploying (--build)..."
         docker compose \
-            -f "${COMPOSE_FILE}" \
+            -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
             -p "${PROJECT_NAME}" \
             up -d --build
     else
         log_info "Deploying without rebuild..."
         docker compose \
-            -f "${COMPOSE_FILE}" \
+            -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
             -p "${PROJECT_NAME}" \
             up -d
     fi
@@ -84,7 +85,7 @@ deploy() {
 
     # Check health
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         ps
 
@@ -94,7 +95,7 @@ deploy() {
     log_info "  Frontend:     http://localhost:3000"
     log_info "  API:          http://localhost:8080"
     log_info "  WebSocket:    ws://localhost:8080/ws/lab/{submissionId}/{deviceName}"
-    log_info "  Containerlab: docker exec -it netcert-staging-clab-dind containerlab version"
+    log_info "  Containerlab: docker exec -it netcert-clab-dind containerlab version"
     log_info ""
     log_info "Useful commands:"
     log_info "  Check logs:   docker compose -f ${COMPOSE_FILE} logs -f"
@@ -107,7 +108,7 @@ seed_data() {
 
     # Run the 042_micro_labs.sql migration
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T postgres psql -U netcert -d netcert \
         -f /dev/stdin < "${SCRIPT_DIR}/backend/migrations/042_micro_labs.sql" 2>/dev/null || \
@@ -115,7 +116,7 @@ seed_data() {
 
     # Run the 050_lab_sessions.sql migration
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T postgres psql -U netcert -d netcert \
         -f /dev/stdin < "${SCRIPT_DIR}/backend/migrations/050_lab_sessions.sql" 2>/dev/null || \
@@ -129,7 +130,7 @@ verify_clab() {
 
     # Check if DinD is running
     if ! docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T clab-dind docker info &>/dev/null; then
         log_error "Containerlab DinD is not running. Deploy first."
@@ -139,14 +140,14 @@ verify_clab() {
     # Check containerlab version inside DinD
     log_info "Containerlab version:"
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T clab-dind containerlab version 2>/dev/null || \
     log_warn "containerlab not found inside DinD. Installing..."
 
     # Install containerlab if not found (Alpine DinD — use APK directly)
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T clab-dind sh -c "
             if ! command -v containerlab &>/dev/null; then
@@ -163,7 +164,7 @@ verify_clab() {
     # Attempt to pull cRPD image (non-blocking — will be pulled on first lab start)
     log_info "Checking Juniper cRPD image..."
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         exec -T clab-dind sh -c "
             docker images crpd:24.2R1 | grep -q crpd || {
@@ -179,7 +180,7 @@ verify_clab() {
 down() {
     log_info "Stopping lab infrastructure..."
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         down --remove-orphans
     log_ok "All services stopped."
@@ -187,7 +188,7 @@ down() {
 
 logs() {
     docker compose \
-        -f "${COMPOSE_FILE}" \
+        -f "${COMPOSE_FILE}" -f "${STAGING_FILE}" --profile labs \
         -p "${PROJECT_NAME}" \
         logs -f "${@}"
 }

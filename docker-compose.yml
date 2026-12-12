@@ -1,100 +1,136 @@
 # ============================================================
-# NetCert — централизованное развертывание (development)
+# NetCert — self-hosted развёртывание (одна команда)
 # ============================================================
-# Запуск одной командой после клонирования:
+# После `git clone` сервис поднимается одной командой:
 #
 #   docker compose up --build -d
 #
-# Сервисы: PostgreSQL 16, Redis 7, Go API backend, Next.js frontend.
-# Миграции применяются автоматически сервисом `migrations`
-# (backend дополнительно переприменяет их идемпотентно при старте).
+# Опционально: `cp .env.example .env` и правка портов/паролей.
+# Миграции применяет одноразовый сервис `migrations`; backend
+# стартует только после успешных миграций.
 #
-# Все значения можно переопределить через файл `.env` в корне репозитория
-# (см. `.env.example`). По умолчанию используются dev-значения.
+# Лаборатории (privileged DinD, FRR, песочница) — только по профилю:
+#
+#   docker compose --profile labs up -d
+#
+# Авторизация — непрозрачный токен (см. README «Self-hosted deploy»):
+# серверного секрета для подписи нет, JWT_SECRET больше не нужен.
+# Наружу публикуются только frontend (3000) и backend API (8080);
+# PostgreSQL/Redis живут только во внутренней сети `app`.
 # ============================================================
 
 name: netcert
 
 services:
-  # ─── База данных ───────────────────────────────────────────
+  # ─── База данных (внутренняя сеть, порт наружу не публикуется) ──
   postgres:
-    image: postgres:16-alpine
-    container_name: netcert-postgres
+    # major-пин + digest: воспроизводимая сборка
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    init: true
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-netcert}
       POSTGRES_USER: ${POSTGRES_USER:-netcert}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-netcert}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-netcert}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-netcert} -d ${POSTGRES_DB:-netcert}"]
       interval: 5s
       timeout: 5s
       retries: 5
-    restart: unless-stopped
+      start_period: 5s
+    networks: [app]
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
 
-  # ─── Кэш / очереди ────────────────────────────────────────
+  # ─── Redis (rate-limit счётчики токенов) ─────────────────────
   redis:
-    image: redis:7-alpine
-    container_name: netcert-redis
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    init: true
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis-data:/data
+    read_only: true
+    tmpfs: [/tmp]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
-    restart: unless-stopped
+      start_period: 5s
+    networks: [app]
+    deploy:
+      resources:
+        limits: { memory: 256M, cpus: "0.5" }
 
-  # ─── Миграции БД (одноразово) ─────────────────────────────
+  # ─── Миграции БД (одноразовый сервис) ────────────────────────
   migrations:
     build:
       context: ./backend
       dockerfile: ../infra/Dockerfile.backend
-    container_name: netcert-migrations
+    init: true
+    restart: "no"
     environment:
       DATABASE_DSN: postgres://${POSTGRES_USER:-netcert}:${POSTGRES_PASSWORD:-netcert}@postgres:5432/${POSTGRES_DB:-netcert}?sslmode=disable
+    read_only: true
+    tmpfs: [/tmp]
     command: >
       sh -c "
-        echo 'Waiting for postgres...' &&
         until pg_isready -h postgres -U ${POSTGRES_USER:-netcert} -d ${POSTGRES_DB:-netcert}; do
           sleep 2;
         done &&
-        echo 'Applying migrations...' &&
         goose -dir /app/migrations postgres \"$$DATABASE_DSN\" up
       "
     depends_on:
       postgres:
         condition: service_healthy
-    restart: "no"
+    networks: [app]
+    deploy:
+      resources:
+        limits: { memory: 256M, cpus: "0.5" }
 
-  # ─── Go API backend ───────────────────────────────────────
+  # ─── Go API backend ──────────────────────────────────────────
   backend:
     build:
       context: ./backend
       dockerfile: ../infra/Dockerfile.backend
-    container_name: netcert-backend
+    init: true
+    restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     environment:
-      APP_ENV: development
+      APP_ENV: ${APP_ENV:-production}
       SERVER_HOST: "0.0.0.0"
       SERVER_PORT: "8080"
       DATABASE_DSN: postgres://${POSTGRES_USER:-netcert}:${POSTGRES_PASSWORD:-netcert}@postgres:5432/${POSTGRES_DB:-netcert}?sslmode=disable
       REDIS_ADDR: redis:6379
-      # Внимание: это локальный dev-секрет. Для своего окружения
-      # задайте JWT_SECRET в `.env`.
-      JWT_SECRET: ${JWT_SECRET:-netcert-dev-secret-change-in-production}
+      # Токенная авторизация: серверного секрета нет (токен сам — секрет,
+      # в БД хранится только его SHA-256 верификатор).
+      # ── Лаборатории (действуют только с профилем labs) ──
+      CLAB_BIN_PATH: "containerlab"
+      CLAB_BASE_DIR: "/netcert-labs"
+      CLAB_DIND_HOST: "clab-dind"
+      DOCKER_HOST: "tcp://clab-dind:2376"
+      DIND_CONTAINER: "${CONTAINER_PREFIX:-netcert}-clab-dind"
+      SANDBOX_CONTAINER: "${CONTAINER_PREFIX:-netcert}-sandbox"
+      FRR_CONTAINER: "${CONTAINER_PREFIX:-netcert}-frr"
+    volumes:
+      - clab-labs:/netcert-labs
+      - ./backend/labs:/app/labs:ro
+      # Нужен только лабораториям (docker exec в sandbox/frr/dind);
+      # если лаборатории не используются — этот mount можно убрать.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: [/tmp]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 5s
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy
@@ -102,26 +138,134 @@ services:
         condition: service_healthy
       migrations:
         condition: service_completed_successfully
-    restart: unless-stopped
+    networks: [app, labs]
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
 
-  # ─── Next.js frontend ─────────────────────────────────────
+  # ─── Next.js frontend ────────────────────────────────────────
   frontend:
     build:
       context: ./frontend
       dockerfile: ../infra/Dockerfile.frontend
       args:
-        # URL API для серверного прокси (rewrites) внутри сети Compose
         NEXT_PUBLIC_API_URL: http://backend:8080/api/v1
-    container_name: netcert-frontend
+    init: true
+    restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     environment:
       NEXT_PUBLIC_API_URL: http://backend:8080/api/v1
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     depends_on:
-      - backend
-    restart: unless-stopped
+      backend:
+        condition: service_healthy
+    networks: [app]
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
 
-# ─── Тома ──────────────────────────────────────────────────
+  # ─── Лаборатории (только профиль labs) ───────────────────────
+  # Базовая self-hosted развёртка privileged-контейнеров не требует.
+  clab-dind:
+    profiles: ["labs"]
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.dind
+    image: netcert-dind:latest
+    container_name: ${CONTAINER_PREFIX:-netcert}-clab-dind
+    init: true
+    restart: unless-stopped
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - clab-labs:/netcert-labs
+      - clab-images:/var/lib/docker
+      - clab-ssh:/root/.ssh
+      - ./backend/labs:/labs:ro
+      - ./infra/dind/start.sh:/start.sh:ro
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh"]
+    command: ["/start.sh"]
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [labs]
+    deploy:
+      resources:
+        limits: { memory: 4096M, cpus: "2.0" }
+
+  sandbox:
+    profiles: ["labs"]
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.sandbox
+    image: netcert-sandbox:latest
+    container_name: ${CONTAINER_PREFIX:-netcert}-sandbox
+    init: true
+    restart: unless-stopped
+    environment:
+      TERM: xterm-256color
+    stdin_open: true
+    tty: true
+    networks: [labs]
+    deploy:
+      resources:
+        limits: { memory: 256M, cpus: "0.5" }
+
+  frr:
+    profiles: ["labs"]
+    image: frrouting/frr:8.4.2
+    container_name: ${CONTAINER_PREFIX:-netcert}-frr
+    init: true
+    restart: unless-stopped
+    privileged: true
+    environment:
+      SHELL: /bin/bash
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./infra/frr/config/frr.conf:/etc/frr/frr.conf:ro
+      - ./infra/frr/config/daemons:/etc/frr/daemons:ro
+      - ./infra/frr/config/vtysh.conf:/etc/frr/vtysh.conf:ro
+    command: >
+      sh -c "ip link add dummy0 type dummy 2>/dev/null || true;
+             ip link add dummy1 type dummy 2>/dev/null || true;
+             ip link add dummy2 type dummy 2>/dev/null || true;
+             ip link set dummy0 up 2>/dev/null || true;
+             ip link set dummy1 up 2>/dev/null || true;
+             ip link set dummy2 up 2>/dev/null || true;
+             exec /usr/lib/frr/docker-start"
+    networks: [labs]
+    deploy:
+      resources:
+        limits: { memory: 256M, cpus: "0.5" }
+
+# ─── Сети ────────────────────────────────────────────────────
+# app: postgres/redis недоступны из privileged DinD/FRR (сеть labs).
+networks:
+  app:
+    name: netcert-app
+    driver: bridge
+  labs:
+    name: netcert-labs
+    driver: bridge
+
+# ─── Тома ────────────────────────────────────────────────────
 volumes:
   pgdata:
   redis-data:
+  clab-labs:
+  clab-images:
+  clab-ssh:

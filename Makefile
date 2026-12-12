@@ -2,7 +2,7 @@
 
 # Development
 dev-infra:
-	docker compose up -d postgres redis
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis
 
 dev-backend:
 	cd backend && go run ./cmd/server/
@@ -18,6 +18,9 @@ dev-all: dev-infra
 # Full stack via Docker Compose
 up:
 	docker compose up --build -d
+
+up-labs:
+	docker compose --profile labs up --build -d
 
 down:
 	docker compose down
