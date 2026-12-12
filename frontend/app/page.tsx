@@ -4,14 +4,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BentoCard } from "@/components/ui/card";
-import { SectionReveal } from "@/components/motion/SectionReveal";
-import { KineticMarquee } from "@/components/motion/KineticMarquee";
-import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 import { TopologyAnimation } from "@/components/landing/TopologyAnimation";
-import { SignalTrace } from "@/components/motion/SignalTrace";
 import { useTranslation } from "@/lib/i18n/context";
-import { springTransition } from "@/lib/motion";
 import {
   Network,
   ShieldCheck,
@@ -20,561 +14,282 @@ import {
   ChartBar,
   BookOpen,
   Trophy,
-  ArrowRight,
-  CaretRight,
   CheckCircle,
-  Sparkle,
 } from "@phosphor-icons/react";
 
-// Available tracks correspond to the four exams that actually have content
-// in the bank (per AGENTS.md / CLAUDE.md §10): CCNA 200-301, JNCIA-Junos,
-// JNCIP-ENT, JNCIP-SP. The other Juniper tracks are roadmap placeholders.
+/* Контент сохранён от прежней версии лендинга (треки, фичи, сертификации),
+   подача — новый «лист чертежа»: hero-схема, маршрут, спецификация-таблица,
+   основная надпись вместо hero-«большой цифры». */
 const tracks = [
-  {
-    name: "Enterprise Routing & Switching",
-    vendor: "juniper" as const,
-    slug: "junos-ent",
-    levels: ["JNCIA", "JNCIP", "JNCIE"],
-    description: "Core enterprise networking with Junos OS",
-    gradient: "from-emerald-500 to-emerald-600",
-    icon: Network,
-    available: true,
-  },
-  {
-    name: "Service Provider",
-    vendor: "juniper" as const,
-    slug: "junos-sp",
-    levels: ["JNCIA", "JNCIP", "JNCIE"],
-    description: "MPLS, BGP, and service provider technologies",
-    gradient: "from-sky-500 to-cyan-600",
-    icon: Network,
-    available: true,
-  },
-  {
-    name: "Security",
-    vendor: "juniper" as const,
-    slug: "junos-sec",
-    levels: ["JNCIA", "JNCIP", "JNCIE"],
-    description: "SRX firewalls, IPsec VPNs, and security policies",
-    gradient: "from-red-500 to-rose-600",
-    icon: ShieldCheck,
-    available: false,
-  },
-  {
-    name: "Data Center",
-    vendor: "juniper" as const,
-    slug: "junos-dc",
-    levels: ["JNCIA", "JNCIP", "JNCIE"],
-    description: "EVPN-VXLAN, QFX, and data center fabrics",
-    gradient: "from-violet-500 to-purple-600",
-    icon: ComputerTower,
-    available: false,
-  },
-  {
-    name: "DevOps & Automation",
-    vendor: "juniper" as const,
-    slug: "junos-aut",
-    levels: ["JNCIA", "JNCIP", "JNCIE"],
-    description: "PyEZ, Ansible, NETCONF, and automation",
-    gradient: "from-amber-500 to-orange-600",
-    icon: Cloud,
-    available: false,
-  },
-  {
-    name: "Cisco CCNA",
-    vendor: "cisco" as const,
-    slug: "cisco-ccna",
-    levels: ["CCNA", "CCNP", "CCIE"],
-    description: "Cisco certified network associate and beyond",
-    gradient: "from-sky-500 to-blue-600",
-    icon: Trophy,
-    available: true,
-  },
+  { name: "Enterprise Routing & Switching", vendor: "juniper" as const, slug: "junos-ent", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "Core enterprise networking with Junos OS", icon: Network, available: true },
+  { name: "Service Provider", vendor: "juniper" as const, slug: "junos-sp", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "MPLS, BGP, and service provider technologies", icon: Network, available: true },
+  { name: "Security", vendor: "juniper" as const, slug: "junos-sec", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "SRX firewalls, IPsec VPNs, and security policies", icon: ShieldCheck, available: false },
+  { name: "Data Center", vendor: "juniper" as const, slug: "junos-dc", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "EVPN-VXLAN, QFX, and data center fabrics", icon: ComputerTower, available: false },
+  { name: "DevOps & Automation", vendor: "juniper" as const, slug: "junos-aut", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "PyEZ, Ansible, NETCONF, and automation", icon: Cloud, available: false },
+  { name: "Cisco CCNA", vendor: "cisco" as const, slug: "cisco-ccna", levels: ["CCNA", "CCNP", "CCIE"], description: "Cisco certified network associate and beyond", icon: Trophy, available: true },
 ];
 
 const features = [
-  {
-    icon: BookOpen,
-    titleKey: "adaptiveTesting",
-    descKey: "adaptiveTestingDesc",
-    value: 9150,
-    suffix: "+",
-    statKey: "statsQuestions",
-    color: "emerald",
-  },
-  {
-    icon: ChartBar,
-    titleKey: "detailedAnalytics",
-    descKey: "detailedAnalyticsDesc",
-    value: 15,
-    suffix: "+",
-    statKey: "statsMetrics",
-    color: "sky",
-  },
-  {
-    icon: Trophy,
-    titleKey: "labs",
-    descKey: "labsDesc",
-    value: 10,
-    suffix: "+",
-    statKey: "statsLabs",
-    color: "amber",
-  },
-];
-
-// Numeric stats use AnimatedCounter; the free/self-hosted cell is a static badge.
-const stats = [
-  { value: 9150, suffix: "+", labelKey: "statsQuestions", icon: BookOpen },
-  { value: 10, suffix: "+", labelKey: "statsLabs", icon: ComputerTower },
-  { value: 6, suffix: "", labelKey: "statsTracks", icon: Network },
-  { static: true, labelKey: "statsSelfHosted", icon: CheckCircle },
+  { icon: BookOpen, titleKey: "adaptiveTesting", descKey: "adaptiveTestingDesc", value: "9150+", statKey: "statsQuestions" },
+  { icon: ChartBar, titleKey: "detailedAnalytics", descKey: "detailedAnalyticsDesc", value: "15+", statKey: "statsMetrics" },
+  { icon: Trophy, titleKey: "labs", descKey: "labsDesc", value: "10+", statKey: "statsLabs" },
 ];
 
 const certifications = [
-  "JNCIA-Junos",
-  "JNCIS-ENT",
-  "JNCIP-ENT",
-  "JNCIE-ENT",
-  "CCNA 2.0",
-  "CCNP",
-  "CCIE",
-  "JNCIA-Cloud",
-  "JNCIS-SP",
-  "JNCIP-SP",
-  "JNCIE-SP",
-  "CCNP Enterprise",
-  "CCIE Enterprise",
-  "JNCIS-SEC",
-  "JNCIP-SEC",
-  "JNCIS-DC",
-  "JNCIS-AUT",
+  "JNCIA-Junos", "JNCIS-ENT", "JNCIP-ENT", "JNCIE-ENT", "CCNA 2.0", "CCNP", "CCIE",
+  "JNCIA-Cloud", "JNCIS-SP", "JNCIP-SP", "JNCIE-SP", "CCNP Enterprise", "CCIE Enterprise",
+  "JNCIS-SEC", "JNCIP-SEC", "JNCIS-DC", "JNCIS-AUT",
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: springTransition,
-  },
-};
+function TitleBlock() {
+  const { t } = useTranslation();
+  const fields = [
+    { value: "9150+", label: t("landing.statsQuestions") },
+    { value: "10+", label: t("landing.statsLabs") },
+    { value: "6", label: t("landing.statsTracks") },
+    { value: "AGPL-3.0", label: t("landing.statsSelfHosted") },
+  ];
+  return (
+    <div className="grid grid-cols-2 border-t-2 border-zinc-900 dark:border-zinc-100 lg:grid-cols-4" aria-label={t("landing.statsTitle")}>
+      {fields.map((f, i) => (
+        <div key={f.label} className={`px-4 py-3 ${i > 0 ? "border-l border-zinc-300 dark:border-zinc-700" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-zinc-300 dark:max-lg:border-zinc-700" : ""}`}>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{f.label}</div>
+          <div className="mt-0.5 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">{f.value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-[100dvh]">
-      {/* ─── Hero ─── */}
-      <section className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
-        {/* Фон «стойки»: плоская панель + чертёжная сетка, без mesh-градиентов */}
-        <div className="absolute inset-0 bg-zinc-50 dark:bg-zinc-950" />
-        <div
-          className="absolute inset-0 opacity-[0.35] dark:opacity-[0.25]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(125,147,171,0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,147,171,0.13) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
-        
-        {/* Subtle vignette */}
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/10 to-transparent dark:from-zinc-900/20 pointer-events-none" />
-        
-        {/* Noise overlay */}
-                <div 
-                  className="absolute inset-0 opacity-[0.015] pointer-events-none" 
-                  style={{ 
-                    backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")' 
-                  }} 
-                />
-        
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-center min-h-[calc(100dvh-4rem)] py-20 lg:py-0 gap-12 lg:gap-8">
-            {/* Left: Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full lg:w-[55%] lg:pr-12 pt-12 lg:pt-0"
-            >
-              <Badge variant="default" pulse className="mb-6">
-                <Network className="h-3 w-3" weight="fill" />
-                {t("landing.badge")}
-              </Badge>
-              <h1 className="font-[var(--font-family-display)] text-display-xl font-bold tracking-tighter leading-[0.95] text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-[100dvh] bg-zinc-50 dark:bg-zinc-950">
+      {/* ─── Лист 01: hero-схема ─── */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          className="sheet-frame overflow-hidden"
+        >
+          {/* Верхняя основная надпись */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-zinc-900 px-4 py-3 dark:border-zinc-100 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-500 text-white">
+                <Network className="h-4 w-4" weight="fill" aria-hidden="true" />
+              </span>
+              <span className="font-display text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">NetCert</span>
+              <Badge variant="secondary" className="hidden sm:inline-flex">{t("landing.badge")}</Badge>
+            </div>
+            <div className="flex items-center gap-4 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+              <span>SHEET 01 / 01</span>
+              <span aria-hidden="true" className="hidden sm:inline">REV 2.0</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                {t("landing.freeForever")}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-12">
+            {/* Левая часть листа */}
+            <div className="px-4 py-10 sm:px-8 lg:col-span-5 lg:py-14">
+              <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl xl:text-6xl">
                 {t("landing.title")}
-                <span className="block mt-1">
-                  {t("landing.titleAccent")}
-                </span>
+                <span className="block">{t("landing.titleAccent")}</span>
               </h1>
-              <p className="mt-6 text-lg text-zinc-500 dark:text-zinc-400 max-w-xl leading-relaxed">
+              <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
                 {t("landing.subtitle")}
               </p>
-              <SignalTrace className="mt-8 hidden w-full max-w-xl sm:block" />
-              <div className="flex flex-col sm:flex-row gap-3 mt-10">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href="/auth">
-                  <Button variant="primary" size="xl" className="w-full sm:w-auto text-base group">
+                  <Button variant="primary" size="lg" className="w-full sm:w-auto">
                     {t("landing.getStarted")}
-                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" weight="bold" />
                   </Button>
                 </Link>
                 <Link href="/auth">
-                  <Button variant="outline" size="xl" className="w-full sm:w-auto text-base">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto">
                     {t("landing.signIn")}
                   </Button>
                 </Link>
               </div>
-              <div className="flex flex-wrap items-center gap-6 mt-10 text-xs text-zinc-400 dark:text-zinc-500">
-                <span className="flex items-center gap-1.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  {t("landing.freeForever")}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-emerald-500" weight="fill" />
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-500 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
                   {t("landing.noRegistration")}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Sparkle className="h-4 w-4 text-cyan-500" weight="fill" />
-                  AGPL-3.0
+                <span className="font-mono text-xs">AGPL-3.0</span>
+              </div>
+
+              {/* Выноски к схеме: 1/2/3 → маршрут ниже */}
+              <ol className="mt-10 space-y-2 text-sm">
+                {features.map((f, i) => (
+                  <li key={f.titleKey} className="flex items-baseline gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 translate-y-0.5 items-center justify-center rounded-full border border-zinc-400 font-mono text-[11px] text-zinc-600 dark:border-zinc-500 dark:text-zinc-300" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="text-zinc-700 dark:text-zinc-200">{t(`landing.${f.titleKey}` as never)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Правая часть: чертёж топологии */}
+            <div className="relative border-t border-zinc-300 dark:border-zinc-700 lg:col-span-7 lg:border-l lg:border-t-0" style={{ backgroundColor: "var(--svg-bg)" }}>
+              <span className="absolute left-2 top-1 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
+              <span className="absolute right-2 top-1 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
+              <span className="absolute bottom-1 left-2 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
+              <span className="absolute bottom-1 right-2 font-mono text-zinc-400 dark:text-zinc-500" aria-hidden="true">+</span>
+              <TopologyAnimation className="p-4 sm:p-8" />
+              <div className="dimension-line mx-8 mb-4 h-[7px] text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+            </div>
+          </div>
+
+          <TitleBlock />
+        </motion.div>
+      </section>
+
+      {/* ─── Маршрут подготовки ─── */}
+      <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+            {t("landing.featuresTitle")}
+          </h2>
+          <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">{t("landing.featuresSubtitle")}</p>
+        </div>
+
+        <div className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+          <div className="absolute left-0 right-0 top-4 hidden border-t-2 border-dashed border-zinc-300 dark:border-zinc-600 md:block" aria-hidden="true" />
+          {features.map((feature, i) => {
+            const Icon = feature.icon;
+            return (
+              <div key={feature.titleKey} className="relative">
+                <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-zinc-900 bg-white font-mono text-sm font-bold text-zinc-900 dark:border-zinc-100 dark:bg-[#102a47] dark:text-zinc-50" aria-hidden="true">
+                  {i + 1}
                 </span>
+                <Icon className="mt-5 h-6 w-6 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
+                <h3 className="mt-2 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                  {t(`landing.${feature.titleKey}` as never)}
+                </h3>
+                <p className="mt-2 leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  {t(`landing.${feature.descKey}` as never)}
+                </p>
+                <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+                  {feature.value} {t(`landing.${feature.statKey}` as never).toLowerCase()}
+                </p>
               </div>
-            </motion.div>
-
-            {/* Right: Topology */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full lg:w-[45%] flex items-center justify-center"
-            >
-              <div className="relative w-full max-w-lg aspect-square">
-                <div className="absolute inset-0 rounded-xl bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800" />
-                <TopologyAnimation className="relative p-6 lg:p-8" />
-                {/* floating stat chips overlay */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8, duration: 0.6 }}
-                  className="absolute -bottom-4 -left-4 hidden sm:flex items-center gap-2 rounded-2xl border border-zinc-200 bg-white/80 px-3 py-2 text-xs font-medium text-zinc-700 shadow-[var(--shadow-sm)] backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200"
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  Live topology
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* ─── Certification Marquee ─── */}
-      <KineticMarquee
-        items={certifications}
-        speed={35}
-        className="bg-zinc-50 dark:bg-zinc-950"
-      />
-
-      {/* ─── Features: Bento Grid ─── */}
-      <section className="py-24 lg:py-32 bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal className="mb-16">
-            <Badge variant="secondary" className="mb-4">{t("landing.features")}</Badge>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
-              {t("landing.featuresTitle")}
-            </h2>
-            <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400 max-w-xl">
-              {t("landing.featuresSubtitle")}
-            </p>
-          </SectionReveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
-              const colorMap: Record<string, { bg: string; text: string; dot: string; glow: string }> = {
-                emerald: { bg: "bg-emerald-100 dark:bg-emerald-900/30", text: "text-emerald-600 dark:text-emerald-400", dot: "bg-emerald-500", glow: "shadow-[0_0_40px_-12px_rgba(16,185,129,0.45)]" },
-                sky: { bg: "bg-sky-100 dark:bg-sky-900/30", text: "text-sky-600 dark:text-sky-400", dot: "bg-sky-500", glow: "shadow-[0_0_40px_-12px_rgba(14,165,233,0.45)]" },
-                amber: { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400", dot: "bg-amber-500", glow: "shadow-[0_0_40px_-12px_rgba(245,158,11,0.45)]" },
-              };
-              const c = colorMap[feature.color];
-              return (
-                <motion.div
-                  key={feature.titleKey}
-                  className="group relative"
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ ...springTransition, delay: index * 0.1 }}
-                >
-                  {/* Accent border that animates on hover */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                  
-                  <BentoCard className="relative h-full flex flex-col z-10 group-hover:-translate-y-1 transition-transform duration-300">
-                    <div className={`p-4 rounded-2xl ${c.bg} ${c.glow} w-fit mb-5 transition-transform duration-300 group-hover:scale-110`}>
-                      <Icon className={`h-8 w-8 ${c.text}`} weight="duotone" />
-                    </div>
-                    <h3 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                      {t(`landing.${feature.titleKey}` as any)}
-                    </h3>
-                    <p className="mt-2 text-zinc-500 dark:text-zinc-400 leading-relaxed flex-1">
-                      {t(`landing.${feature.descKey}` as any)}
-                    </p>
-                    <div className="mt-6 flex items-center gap-3">
-                      <motion.div
-                        className={`h-2 w-2 rounded-full ${c.dot}`}
-                        animate={{ scale: [1, 1.4, 1], opacity: [0.6, 1, 0.6] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                      />
-                      <span className={`text-sm font-medium ${c.text}`}>
-                        <AnimatedCounter value={feature.value} suffix={feature.suffix} /> {t(`landing.${feature.statKey}` as any).toLowerCase()}
-                      </span>
-                    </div>
-                  </BentoCard>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Stats ─── */}
-      <section className="py-24 lg:py-32 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal className="mb-16 max-w-xl">
-            <Badge variant="secondary" className="mb-4">{t("landing.statsTitle")}</Badge>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
-              {t("landing.statsTitle")}
-            </h2>
-            <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400">
-              {t("landing.statsSubtitle")}
-            </p>
-          </SectionReveal>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {/* Hero stat — Questions (spans 2 cols) */}
-            <motion.div
-              key="statsQuestions"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ ...springTransition, delay: 0 }}
-              className="lg:col-span-2 bento-card relative overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-cyan-500/10" />
-              <div className="relative p-6 lg:p-8">
-                <BookOpen className="h-6 w-6 text-emerald-500 mb-4" weight="duotone" />
-                <div className="text-6xl lg:text-7xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
-                  <AnimatedCounter value={9150} suffix="+" />
-                </div>
-                <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                  {t("landing.statsQuestions")}
-                </div>
-              </div>
-            </motion.div>
-            
-            {/* Remaining stats */}
-            {stats.slice(1).map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <motion.div
-                  key={stat.labelKey}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ ...springTransition, delay: (index + 1) * 0.1 }}
-                  className="bento-card"
-                >
-                  <Icon className="h-6 w-6 text-emerald-500 mb-4" weight="duotone" />
-                  <div className="text-4xl lg:text-5xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
-                    {(stat as any).static ? (
-                      <span className="inline-flex items-center gap-2 text-3xl lg:text-4xl">
-                        Free
-                        <span className="text-base font-medium text-zinc-400 dark:text-zinc-500">/ {t(`landing.${stat.labelKey}` as any)}</span>
-                      </span>
-                    ) : (
-                      <AnimatedCounter value={(stat as any).value} suffix={(stat as any).suffix} />
-                    )}
-                  </div>
-                  {!(stat as any).static && (
-                    <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                      {t(`landing.${stat.labelKey}` as any)}
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Tracks: Masonry Grid ─── */}
-      <section className="py-24 lg:py-32 bg-zinc-50 dark:bg-zinc-950">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionReveal className="mb-16">
-            <Badge variant="secondary" className="mb-4">{t("landing.tracks")}</Badge>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-100">
+      {/* ─── Спецификация треков ─── */}
+      <section className="border-y-2 border-zinc-900 bg-white dark:border-zinc-100 dark:bg-[#16324f]">
+        <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
               {t("landing.tracksTitle")}
             </h2>
-            <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400 max-w-xl">
-              {t("landing.tracksSubtitle")}
-            </p>
-          </SectionReveal>
+            <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-300">{t("landing.tracksSubtitle")}</p>
+          </div>
 
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {tracks.map((track) => {
-              const Icon = track.icon;
-              return (
-                <motion.div
-                  key={track.slug}
-                  variants={itemVariants}
-                  className={track.available ? "lg:row-span-2" : ""}
-                >
-                  {track.available ? (
-                    <Link href={`/exams?track=${track.slug}`}>
-                      <BentoCard className="group cursor-pointer h-full flex flex-col hover:-translate-y-1 transition-transform duration-300">
-                        <TrackCardInner track={track} Icon={Icon} t={t} />
-                      </BentoCard>
-                    </Link>
-                  ) : (
-                    <BentoCard className="group h-full flex flex-col opacity-60">
-                      <TrackCardInner track={track} Icon={Icon} t={t} />
-                    </BentoCard>
-                  )}
-                </motion.div>
-              );
-            })}
-          </motion.div>
+          <div className="mt-10 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left">
+              <caption className="sr-only">{t("landing.tracksTitle")}</caption>
+              <thead>
+                <tr className="border-b-2 border-zinc-900 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:border-zinc-100 dark:text-zinc-400">
+                  <th scope="col" className="py-3 pr-4 font-medium">{t("landing.specItem")}</th>
+                  <th scope="col" className="py-3 pr-4 font-medium">{t("landing.specName")}</th>
+                  <th scope="col" className="hidden py-3 pr-4 font-medium lg:table-cell">{t("landing.specDescription")}</th>
+                  <th scope="col" className="py-3 pr-4 font-medium">{t("landing.specStatus")}</th>
+                  <th scope="col" className="py-3 font-medium"><span className="sr-only">{t("landing.viewExams")}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {tracks.map((track, i) => {
+                  const Icon = track.icon;
+                  return (
+                    <tr key={track.slug} className={`border-b border-zinc-200 align-top dark:border-zinc-700 ${track.available ? "" : "opacity-60"}`}>
+                      <td className="py-4 pr-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">{String(i + 1).padStart(2, "0")}</td>
+                      <td className="py-4 pr-4">
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" weight="fill" aria-hidden="true" />
+                          <span>
+                            <span className="block font-bold text-zinc-900 dark:text-zinc-50">{track.name}</span>
+                            <span className="mt-0.5 flex flex-wrap gap-1">
+                              {track.levels.map((level) => (
+                                <Badge key={level} variant="outline" className="text-[11px]">{level}</Badge>
+                              ))}
+                            </span>
+                          </span>
+                        </span>
+                      </td>
+                      <td className="hidden py-4 pr-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 lg:table-cell">{track.description}</td>
+                      <td className="py-4 pr-4">
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
+                          <span className={`h-2 w-2 rounded-full ${track.available ? "bg-emerald-500" : "border border-zinc-400 bg-transparent dark:border-zinc-500"}`} aria-hidden="true" />
+                          <span className="text-zinc-700 dark:text-zinc-200">
+                            {track.vendor === "cisco" ? "Cisco" : "Juniper"} · {track.available ? t("landing.trackAvailable") : t("landing.trackRoadmap")}
+                          </span>
+                        </span>
+                      </td>
+                      <td className="py-4 text-right">
+                        {track.available ? (
+                          <Link href={`/exams?track=${track.slug}`} className="text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400">
+                            {t("landing.viewExams")}
+                          </Link>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Указатель сертификаций */}
+          <div className="mt-10 border-t border-zinc-300 pt-5 dark:border-zinc-700">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("landing.specIndex")}</p>
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {certifications.map((cert) => (
+                <li key={cert} className="border border-zinc-300 px-2 py-1 font-mono text-xs text-zinc-600 dark:border-zinc-600 dark:text-zinc-300">
+                  {cert}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      {/* ─── CTA ─── */}
-      <section className="py-24 lg:py-32 border-t border-zinc-200 dark:border-zinc-800 relative">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -right-20 w-[400px] h-[400px] rounded-full bg-emerald-500/15 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 w-[300px] h-[300px] rounded-full bg-cyan-500/15 blur-3xl" />
-        </div>
-        
-        <motion.div
-          className="relative z-10 max-w-3xl mx-auto px-6 text-center"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <Badge variant="secondary" className="mb-5 mx-auto bg-white/10 text-white border border-white/20">
-            <Sparkle className="h-3 w-3" weight="fill" /> AGPL-3.0 · Open Source
-          </Badge>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter text-white">
+      {/* ─── CTA: нижняя надпись листа ─── */}
+      <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="sheet-frame px-6 py-12 text-center sm:px-12">
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl">
             {t("landing.ctaTitle")}
           </h2>
-          <p className="mt-5 text-lg text-white/70 max-w-xl mx-auto">
-            {t("landing.ctaSubtitle")}
-          </p>
-          <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+          <p className="mx-auto mt-4 max-w-xl text-lg text-zinc-600 dark:text-zinc-300">{t("landing.ctaSubtitle")}</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/auth">
-              <Button variant="secondary" size="xl" className="w-full sm:w-auto bg-white text-emerald-800 hover:bg-zinc-100 shadow-[0_0_40px_rgba(255,255,255,0.15)]">
+              <Button variant="primary" size="lg" className="w-full sm:w-auto">
                 {t("landing.getStarted")}
               </Button>
             </Link>
             <Link href="/exams">
-              <Button variant="outline" size="xl" className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto">
                 {t("landing.browseExams")}
               </Button>
             </Link>
           </div>
-        </motion.div>
+        </div>
       </section>
 
-      {/* ─── Footer ─── */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+      <footer className="border-t-2 border-zinc-900 dark:border-zinc-100">
+        <div className="mx-auto max-w-[1400px] px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400 sm:px-6 lg:px-8">
           <p>{t("landing.footer")}</p>
         </div>
       </footer>
     </div>
-  );
-}
-
-// ─── helpers ────────────────────────────────────────────────
-type Track = (typeof tracks)[number];
-
-function TrackCardInner({
-  track,
-  Icon,
-  t,
-}: {
-  track: Track;
-  Icon: Track["icon"];
-  // The real i18n `t` is a union-of-keys function (strongly typed); we pass it
-  // through `as any` at the call site just like the rest of this page already
-  // does for computed keys (`t(`landing.${...}` as any)`). Plumbing the full
-  // union here would duplicate the i18n type, which is not worth it for one helper.
-  t: (key: any) => string;
-}) {
-  return (
-    <>
-      <div className="flex items-start justify-between mb-4">
-        <div className={`p-3 rounded-xl bg-gradient-to-br ${track.gradient} text-white shadow-lg`}>
-          <Icon className="h-5 w-5" weight="fill" />
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Badge variant={track.vendor === "juniper" ? "juniper" : "cisco"}>
-            {track.vendor === "juniper" ? "Juniper" : "Cisco"}
-          </Badge>
-          {track.available ? (
-            <Badge variant="success" className="gap-1">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-              </span>
-              {t("landing.trackAvailable")}
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="text-zinc-400 dark:text-zinc-500">
-              {t("landing.trackRoadmap")}
-            </Badge>
-          )}
-        </div>
-      </div>
-      <h3
-        className={`font-semibold text-lg text-zinc-900 dark:text-zinc-100 ${
-          track.available ? "group-hover:text-emerald-600 transition-colors" : ""
-        }`}
-      >
-        {track.name}
-      </h3>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 flex-1">
-        {track.description}
-      </p>
-      <div className="flex flex-wrap gap-1.5 mt-4">
-        {track.levels.map((level) => (
-          <Badge key={level} variant="outline" className="text-xs">
-            {level}
-          </Badge>
-        ))}
-      </div>
-      {track.available && (
-        <div className="flex items-center mt-4 text-sm font-medium text-emerald-600 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-          {t("landing.viewExams")} <CaretRight className="ml-1 h-4 w-4" />
-        </div>
-      )}
-    </>
   );
 }
