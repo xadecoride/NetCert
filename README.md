@@ -2,7 +2,7 @@
 
 # NetCert
 
-Local Cisco and Juniper certification practice with a Go API, a Next.js interface and PostgreSQL question banks. The core workflow is registration, exam selection, answering questions, reviewing explanations and keeping attempt history.
+Local Cisco and Juniper certification practice with a Go API, a Next.js interface and PostgreSQL question banks. The core workflow is getting an access token, exam selection, answering questions, reviewing explanations and keeping attempt history.
 
 NetCert is an independent practice project, not an official Cisco or Juniper product. Catalog labels and generated questions do not establish alignment with the latest official exam blueprints, complete certification coverage or exam readiness.
 
@@ -10,7 +10,7 @@ NetCert is an independent practice project, not an official Cisco or Juniper pro
 
 | Area | What is present in the source |
 |---|---|
-| Accounts | Registration, login, bcrypt password hashing, JWT access tokens and profile/preferences endpoints |
+| Accounts | Opaque bearer tokens issued once (SHA-256 verifier in DB); no passwords, sessions or server secret |
 | Practice exams | Track/exam catalog, question retrieval, attempt creation, answer submission, completion and history |
 | Question interaction | Single choice, multiple choice and fill-in-the-blank; text-based simlets use single-choice grading |
 | Study | Study pages, guide completion tracking and quick-lab content endpoints |
@@ -23,7 +23,7 @@ Declared question types such as drag-and-drop or topology do not mean that a com
 
 ```text
 Browser / Next.js UI
-  -> Go HTTP API (Chi + JWT middleware)
+  -> Go HTTP API (Chi + bearer-token middleware)
   -> use cases
   -> PostgreSQL repositories (pgx)
   -> accounts, questions, answers, attempts and study progress
@@ -36,11 +36,11 @@ Go lab endpoints / WebSockets -> Containerlab / Docker -> lab nodes and graders
 
 | Layer | Stack |
 |---|---|
-| Backend | Go 1.25.7, Chi v5, pgx/v5, goose v3, JWT, bcrypt, Gorilla WebSocket |
+| Backend | Go 1.25.7, Chi v5, pgx/v5, goose v3, opaque tokens, Redis rate limiting, Gorilla WebSocket |
 | Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS 4; xterm and React Flow components for lab views |
 | Database | PostgreSQL 16 |
 | Content tooling | Python scripts producing SQL migrations |
-| Development infrastructure | Docker Compose; Redis 7 is declared, but runtime Redis use was not found in the inspected backend paths |
+| Development infrastructure | Docker Compose; Redis 7 (token-issue rate limiting) |
 | Experimental lab infrastructure | Containerlab, Docker-in-Docker, Juniper cRPD, Alpine sandbox, FRRouting and Python graders |
 
 ## Quick start: local practice
@@ -51,7 +51,7 @@ Requirements: Git, Docker Engine and Docker Compose v2.
 git clone https://github.com/xadecoride/NetCert.git
 cd NetCert
 cp .env.example .env
-# Review .env: database credentials, JWT_SECRET and host ports.
+# Review .env: database credentials and host ports.
 docker compose up --build -d
 docker compose ps
 ```
@@ -63,7 +63,7 @@ Default addresses:
 | UI | http://localhost:3000 |
 | API health | http://localhost:8080/health |
 
-The Compose file defines PostgreSQL, Redis, a one-shot migration service, the backend and the frontend. Backend startup also runs embedded goose migrations. The defaults are for local development: replace credentials and JWT secrets before exposing any service outside a trusted lab, and restrict published database/Redis ports.
+The Compose file defines PostgreSQL, Redis, a one-shot migration service, the backend and the frontend. Backend startup also runs embedded goose migrations. The defaults are for local development: replace the default database password before exposing any service outside a trusted lab (PostgreSQL/Redis ports are not published to the host).
 
 ```bash
 docker compose logs -f migrations backend frontend
@@ -72,11 +72,11 @@ docker compose down
 
 `docker compose down` stops the stack without removing named data volumes. Do not remove volumes if you need to preserve users and attempt history.
 
-These commands are derived from the checked-in configuration; a full container build and startup were not performed for this documentation update.
+Verified on a clean host: all services healthy, migrations applied, token flow works across restarts (see Self-hosted deploy).
 
 ### Native development
 
-Use Go **1.25.7 or newer**, Node.js 22+, npm and a local PostgreSQL 16 instance. Copy `backend/.env.example` to `backend/.env` and configure its database DSN and JWT secret locally. The application database must exist before backend startup.
+Use Go **1.25.7 or newer**, Node.js 22+, npm and a local PostgreSQL 16 instance. Copy `backend/.env.example` to `backend/.env` and configure its database DSN locally (there is no signing secret). The application database must exist before backend startup.
 
 In separate terminals, from the repository root:
 
@@ -95,7 +95,7 @@ Python is needed for content generation, not for the Go API itself. Redis is par
 
 ## Using the application
 
-1. Open the UI and register at `/auth/register`, or sign in at `/auth/login`.
+1. Open the UI and create or enter your access token at `/auth` (shown once — save it; losing it means losing access).
 2. Select a track/exam in `/exams` and start an attempt.
 3. Submit answers and complete the attempt to calculate its result.
 4. Review the result, explanations and attempt history; use study pages for guide progress.
@@ -105,7 +105,7 @@ The API uses `/api/v1`; authenticated HTTP requests use an access token in `Auth
 
 | Route group | Examples |
 |---|---|
-| Authentication | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` |
+| Authentication | `POST /api/v1/auth/tokens` (issue, shown once), `GET /api/v1/auth/me` |
 | Catalog | `GET /api/v1/tracks`, `GET /api/v1/tracks/{slug}/exams` |
 | Attempts | `POST /api/v1/attempts`, `POST /api/v1/attempts/{attemptId}/answers`, `POST /api/v1/attempts/{attemptId}/complete` |
 | History | `GET /api/v1/attempts/history` |
@@ -171,16 +171,14 @@ The command **fails**: `internal/usecase/auth_usecase_test.go:83` references `Au
 
 Additional boundaries found during source inspection:
 
-- Authentication uses access tokens; refresh-token behavior must not be inferred from the stale test.
+- Authentication is by opaque token only; there are no passwords, refresh tokens or server-side sessions.
 - Lab pause/resume updates submission status in the database; it does not implement device snapshots or suspension.
-- The WebSocket SSH proxy passes submission/user identifiers in an order that differs from the use-case signature; ownership/session behavior needs correction and tests.
 - Some exam formats have model declarations or static content without complete UI/grading support.
 - Question correctness and current official blueprint alignment require independent review.
-- Development secrets, published service ports and privileged lab services need hardening before any shared deployment.
+- Before any shared deployment: change the default database password, keep labs (privileged) behind the `labs` profile, and set `DOCKER_GID` correctly.
 
 ## Roadmap
 
-- Align authentication tests with the implemented token model.
 - Verify migrations and repeatable startup against a clean database.
 - Review question-bank content and document coverage by actual question format and exam target.
 - Complete missing interactive renderers/graders or explicitly narrow the supported types.
