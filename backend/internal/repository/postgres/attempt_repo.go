@@ -41,7 +41,7 @@ func (r *AttemptRepository) FindByID(ctx context.Context, id uuid.UUID) (*domain
 	return a, nil
 }
 
-func (r *AttemptRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.Attempt, error) {
+func (r *AttemptRepository) ListByUser(ctx context.Context, userID string) ([]domain.Attempt, error) {
 	rows, err := r.pool.Query(ctx, `SELECT id, user_id, exam_id, status, mode, started_at, completed_at, duration_seconds, score, questions_total, questions_answered, questions_correct, questions_flagged, created_at
 		FROM attempts WHERE user_id = $1 ORDER BY created_at DESC`, userID)
 	if err != nil {
@@ -156,7 +156,7 @@ func (r *AttemptRepository) IsQuestionInAttempt(ctx context.Context, attemptID, 
 }
 
 // HasUserAnsweredQuestion checks if a user has answered a specific question in any attempt
-func (r *AttemptRepository) HasUserAnsweredQuestion(ctx context.Context, questionID, userID uuid.UUID) (bool, error) {
+func (r *AttemptRepository) HasUserAnsweredQuestion(ctx context.Context, questionID uuid.UUID, userID string) (bool, error) {
 	var exists bool
 	err := r.pool.QueryRow(ctx, `SELECT EXISTS(
 		SELECT 1 FROM attempt_answers aa

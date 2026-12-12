@@ -2,146 +2,107 @@ package usecase
 
 import (
 	"context"
-	"encoding/json"
+	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/netcert/backend/internal/domain"
-	"github.com/netcert/backend/internal/pkg/hash"
-	jwtpkg "github.com/netcert/backend/internal/pkg/jwt"
+	"github.com/netcert/backend/internal/pkg/token"
 )
 
-var (
-	ErrUserNotFound      = errors.New("user not found")
-	ErrInvalidCredentials = errors.New("invalid credentials")
-	ErrEmailAlreadyExists = errors.New("email already exists")
-)
+// ErrUnauthorized — токен отсутствует/невалиден/отозван. Причина не раскрывается.
+var ErrUnauthorized = errors.New("UNAUTHORIZED")
 
+// ErrRateLimited — превышен лимит выпуска токенов.
+var ErrRateLimited = errors.New("RATE_LIMITED")
+
+// TokenRepository — контракт хранилища верификаторов (domain-сторона).
+type TokenRepository interface {
+	Create(ctx context.Context, rec *domain.AuthToken) error
+	FindByVerifier(ctx context.Context, verifierHex string) (*domain.AuthToken, error)
+	TouchLastUsed(ctx context.Context, userID string) error
+}
+
+// TokenIssuerLimiter ограничивает выпуск токенов (реализация — Redis-счётчик).
+type TokenIssuerLimiter interface {
+	AllowTokenIssue(ctx context.Context) (bool, error)
+}
+
+// AuthUseCase выпускает и проверяет непрозрачные токены доступа.
+// Никаких email/паролей/сессий: единственный идентификатор — сам токен.
 type AuthUseCase struct {
-	userRepo   domain.UserRepository
-	jwtManager *jwtpkg.JWTManager
+	tokens  TokenRepository
+	limiter TokenIssuerLimiter
 }
 
-func NewAuthUseCase(userRepo domain.UserRepository, jwtManager *jwtpkg.JWTManager) *AuthUseCase {
-	return &AuthUseCase{userRepo: userRepo, jwtManager: jwtManager}
+func NewAuthUseCase(tokens TokenRepository, limiter TokenIssuerLimiter) *AuthUseCase {
+	return &AuthUseCase{tokens: tokens, limiter: limiter}
 }
 
-func (uc *AuthUseCase) Register(ctx context.Context, req domain.RegisterRequest) (*domain.AuthResponse, error) {
-	existing, _ := uc.userRepo.FindByEmail(ctx, req.Email)
-	if existing != nil {
-		return nil, ErrEmailAlreadyExists
+// CreateToken генерирует новый токен и сохраняет только его верификатор.
+// Plaintext возвращается вызывающему ровно один раз и нигде не пишется.
+func (uc *AuthUseCase) CreateToken(ctx context.Context) (*domain.TokenResponse, error) {
+	if uc.limiter != nil {
+		allowed, err := uc.limiter.AllowTokenIssue(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if !allowed {
+			return nil, ErrRateLimited
+		}
 	}
 
-	hashedPassword, err := hash.HashPassword(req.Password)
+	plain, key, err := token.Issue()
 	if err != nil {
 		return nil, err
 	}
+	defer clear(key)
 
-	now := time.Now()
-	user := &domain.User{
-		ID:              uuid.New(),
-		Email:           req.Email,
-		PasswordHash:    hashedPassword,
-		DisplayName:     req.DisplayName,
-		Role:            domain.RoleStudent,
-		IsEmailVerified: false,
-		StreakDays:      0,
-		TotalXP:         0,
-		CreatedAt:       now,
-		UpdatedAt:       now,
+	rec := &domain.AuthToken{
+		UserID:        token.UserID(key),
+		TokenVerifier: token.VerifierHex(key),
 	}
-
-	if err := uc.userRepo.Create(ctx, user); err != nil {
+	if err := uc.tokens.Create(ctx, rec); err != nil {
 		return nil, err
 	}
-
-	accessToken, err := uc.jwtManager.GenerateAccessToken(user.ID, user.Email, string(user.Role))
-	if err != nil {
-		return nil, err
-	}
-
-	return &domain.AuthResponse{
-		User:        *user,
-		AccessToken: accessToken,
-		ExpiresIn:   int(uc.jwtManager.AccessTokenTTL().Seconds()),
-	}, nil
+	return &domain.TokenResponse{Token: plain, UserID: rec.UserID}, nil
 }
 
-func (uc *AuthUseCase) Login(ctx context.Context, req domain.LoginRequest) (*domain.AuthResponse, error) {
-	user, err := uc.userRepo.FindByEmail(ctx, req.Email)
+// Verify проверяет сырой токен из заголовка Authorization: Bearer <token>
+// и возвращает производный user_id. Сравнение — в постоянном времени,
+// причины отказа наружу не раскрываются (всегда ErrUnauthorized).
+func (uc *AuthUseCase) Verify(ctx context.Context, raw string) (string, error) {
+	key, err := token.Parse(raw)
 	if err != nil {
-		return nil, ErrInvalidCredentials
+		return "", ErrUnauthorized
 	}
+	defer clear(key)
 
-	if !hash.CheckPassword(req.Password, user.PasswordHash) {
-		return nil, ErrInvalidCredentials
-	}
+	userID := token.UserID(key)
+	verifier := token.Verifier(key)
 
-	accessToken, err := uc.jwtManager.GenerateAccessToken(user.ID, user.Email, string(user.Role))
+	rec, err := uc.tokens.FindByVerifier(ctx, hex.EncodeToString(verifier[:]))
 	if err != nil {
-		return nil, err
+		return "", ErrUnauthorized
+	}
+	if rec == nil {
+		return "", ErrUnauthorized
+	}
+	stored, err := hex.DecodeString(rec.TokenVerifier)
+	if err != nil || subtle.ConstantTimeCompare(stored, verifier[:]) != 1 {
+		return "", ErrUnauthorized
+	}
+	if subtle.ConstantTimeCompare([]byte(rec.UserID), []byte(userID)) != 1 {
+		return "", ErrUnauthorized
 	}
 
-	return &domain.AuthResponse{
-		User:        *user,
-		AccessToken: accessToken,
-		ExpiresIn:   int(uc.jwtManager.AccessTokenTTL().Seconds()),
-	}, nil
-}
+	// last_used_at обновляем в фоне отпущенным контекстом: не режем задержку запроса.
+	go func(id string) {
+		bg, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = uc.tokens.TouchLastUsed(bg, id)
+	}(userID)
 
-func (uc *AuthUseCase) GetProfile(ctx context.Context, userID uuid.UUID) (*domain.User, error) {
-	user, err := uc.userRepo.FindByID(ctx, userID)
-	if err != nil {
-		return nil, ErrUserNotFound
-	}
-	return user, nil
-}
-
-type UpdateProfileRequest struct {
-	DisplayName string  `json:"display_name,omitempty"`
-	AvatarURL   *string `json:"avatar_url,omitempty"`
-}
-
-func (uc *AuthUseCase) UpdateProfile(ctx context.Context, userID uuid.UUID, req UpdateProfileRequest) (*domain.User, error) {
-	user, err := uc.userRepo.FindByID(ctx, userID)
-	if err != nil {
-		return nil, ErrUserNotFound
-	}
-
-	if req.DisplayName != "" {
-		user.DisplayName = req.DisplayName
-	}
-	if req.AvatarURL != nil {
-		user.AvatarURL = req.AvatarURL
-	}
-
-	if err := uc.userRepo.Update(ctx, user); err != nil {
-		return nil, err
-	}
-	return user, nil
-}
-
-func (uc *AuthUseCase) UpdatePreferences(ctx context.Context, userID uuid.UUID, prefs json.RawMessage) (*domain.User, error) {
-	if err := uc.userRepo.UpdatePreferences(ctx, userID, prefs); err != nil {
-		return nil, err
-	}
-	return uc.userRepo.FindByID(ctx, userID)
-}
-
-func (uc *AuthUseCase) UpdateEmail(ctx context.Context, userID uuid.UUID, email string) error {
-	user, err := uc.userRepo.FindByID(ctx, userID)
-	if err != nil {
-		return ErrUserNotFound
-	}
-
-	// Check if email already taken
-	existing, _ := uc.userRepo.FindByEmail(ctx, email)
-	if existing != nil && existing.ID != userID {
-		return ErrEmailAlreadyExists
-	}
-
-	user.Email = email
-	user.IsEmailVerified = false
-	return uc.userRepo.Update(ctx, user)
+	return userID, nil
 }

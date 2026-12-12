@@ -73,7 +73,9 @@ func (r *ExamRepository) FindExamByID(ctx context.Context, id uuid.UUID) (*domai
 	return e, nil
 }
 
-func (r *ExamRepository) scanQuestion(scanner interface{ Scan(dest ...interface{}) error }, q *domain.Question) error {
+func (r *ExamRepository) scanQuestion(scanner interface {
+	Scan(dest ...interface{}) error
+}, q *domain.Question) error {
 	var refURLs []string
 	var optionsJSON []byte
 	err := scanner.Scan(&q.ID, &q.ExamID, &q.TrackID, &q.QuestionType, &q.Difficulty, &q.BloomLevel, &q.Body, &optionsJSON, &q.Explanation, &refURLs, &q.BlueprintSection, &q.BlueprintWeight, &q.IsActive, &q.CreatedAt, &q.UpdatedAt)

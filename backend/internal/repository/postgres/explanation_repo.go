@@ -81,7 +81,7 @@ func (r *ExplanationRepository) ListVersions(ctx context.Context, questionID uui
 }
 
 // SaveTelemetryEvents batch-inserts telemetry events
-func (r *ExplanationRepository) SaveTelemetryEvents(ctx context.Context, userID uuid.UUID, events []domain.TelemetryEventPayload) error {
+func (r *ExplanationRepository) SaveTelemetryEvents(ctx context.Context, userID string, events []domain.TelemetryEventPayload) error {
 	query := `INSERT INTO explanation_telemetry
 		(user_id, explanation_id, question_id, session_id, event_type, section_type, distractor_option_id, time_spent_seconds, metadata, created_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`

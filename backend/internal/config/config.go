@@ -1,7 +1,6 @@
 package config
 
 import (
-	"errors"
 	"os"
 	"strconv"
 	"time"
@@ -11,7 +10,6 @@ type Config struct {
 	Server   ServerConfig
 	Database DatabaseConfig
 	Redis    RedisConfig
-	JWT      JWTConfig
 }
 
 type ServerConfig struct {
@@ -33,32 +31,9 @@ type RedisConfig struct {
 	DB       int
 }
 
-type JWTConfig struct {
-	Secret          string
-	AccessTokenTTL  time.Duration
-	RefreshTokenTTL time.Duration
-}
-
+// Load читает конфигурацию из окружения. Авторизация — непрозрачный токен:
+// серверного секрета для подписи нет, JWT_SECRET больше не требуется.
 func Load() (*Config, error) {
-	jwtSecret := os.Getenv("JWT_SECRET")
-	if jwtSecret == "" {
-		return nil, errors.New("JWT_SECRET environment variable is required and cannot be empty")
-	}
-
-	// Fail fast if running in production/staging with a known insecure secret
-	appEnv := os.Getenv("APP_ENV")
-	if appEnv != "development" && appEnv != "test" {
-		insecureSecrets := map[string]bool{
-			"netcert-dev-secret-change-in-production": true,
-			"changeme":                                true,
-			"secret":                                  true,
-			"test":                                    true,
-		}
-		if insecureSecrets[jwtSecret] {
-			return nil, errors.New("JWT_SECRET is set to a known insecure value; refusing to start in non-development environment")
-		}
-	}
-
 	return &Config{
 		Server: ServerConfig{
 			Host:         getEnv("SERVER_HOST", "0.0.0.0"),
@@ -75,11 +50,6 @@ func Load() (*Config, error) {
 			Addr:     getEnv("REDIS_ADDR", "localhost:6379"),
 			Password: getEnv("REDIS_PASSWORD", ""),
 			DB:       getEnvInt("REDIS_DB", 0),
-		},
-		JWT: JWTConfig{
-			Secret:          jwtSecret,
-			AccessTokenTTL:  15 * time.Minute,
-			RefreshTokenTTL: 7 * 24 * time.Hour,
 		},
 	}, nil
 }

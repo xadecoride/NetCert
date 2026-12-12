@@ -19,7 +19,7 @@ func TestStudyProgressUseCase_GetProgress(t *testing.T) {
 	require.NoError(t, err)
 	defer pool.Close()
 
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	now := time.Now()
 	rows := pgxmock.NewRows([]string{"id", "user_id", "guide_id", "completed_at", "created_at"}).
 		AddRow(uuid.New(), userID, "junos-cli", now, now).
@@ -45,12 +45,12 @@ func TestStudyProgressUseCase_GetProgress_Empty(t *testing.T) {
 
 	rows := pgxmock.NewRows([]string{"id", "user_id", "guide_id", "completed_at", "created_at"})
 	pool.ExpectQuery(`SELECT .+ FROM study_progress WHERE user_id`).
-		WithArgs(uuid.Nil).WillReturnRows(rows)
+		WithArgs("").WillReturnRows(rows)
 
 	repo := postgres.NewStudyProgressRepository(pool)
 	uc := NewStudyProgressUseCase(repo)
 
-	progress, err := uc.GetProgress(context.Background(), uuid.Nil)
+	progress, err := uc.GetProgress(context.Background(), "")
 	require.NoError(t, err)
 	assert.Empty(t, progress)
 	assert.NoError(t, pool.ExpectationsWereMet())
@@ -61,7 +61,7 @@ func TestStudyProgressUseCase_ToggleGuide_Complete(t *testing.T) {
 	require.NoError(t, err)
 	defer pool.Close()
 
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 	pool.ExpectExec(`INSERT INTO study_progress`).
 		WithArgs(userID, "bgp").
@@ -71,7 +71,7 @@ func TestStudyProgressUseCase_ToggleGuide_Complete(t *testing.T) {
 	uc := NewStudyProgressUseCase(repo)
 
 	err = uc.ToggleGuide(context.Background(), userID, domain.StudyProgressToggleRequest{
-		GuideID:  "bgp",
+		GuideID:   "bgp",
 		Completed: true,
 	})
 	assert.NoError(t, err)
@@ -83,7 +83,7 @@ func TestStudyProgressUseCase_ToggleGuide_Uncomplete(t *testing.T) {
 	require.NoError(t, err)
 	defer pool.Close()
 
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 	pool.ExpectExec(`DELETE FROM study_progress`).
 		WithArgs(userID, "bgp").
@@ -93,7 +93,7 @@ func TestStudyProgressUseCase_ToggleGuide_Uncomplete(t *testing.T) {
 	uc := NewStudyProgressUseCase(repo)
 
 	err = uc.ToggleGuide(context.Background(), userID, domain.StudyProgressToggleRequest{
-		GuideID:  "bgp",
+		GuideID:   "bgp",
 		Completed: false,
 	})
 	assert.NoError(t, err)

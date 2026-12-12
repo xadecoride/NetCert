@@ -5,9 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/netcert/backend/internal/domain"
 	"github.com/netcert/backend/internal/middleware"
-	"github.com/netcert/backend/internal/pkg/validator"
 	"github.com/netcert/backend/internal/usecase"
 )
 
@@ -19,130 +17,26 @@ func NewAuthHandler(authUseCase *usecase.AuthUseCase) *AuthHandler {
 	return &AuthHandler{authUseCase: authUseCase}
 }
 
-func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-	var req domain.RegisterRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
-		return
-	}
-
-	if err := validator.Struct(req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-		return
-	}
-
-	resp, err := h.authUseCase.Register(r.Context(), req)
+// CreateToken — POST /api/v1/auth/tokens: выпускает новый токен без
+// предварительной авторизации. Токен возвращается ровно один раз и
+// нигде на сервере не сохраняется (в БД — только SHA-256 верификатор).
+func (h *AuthHandler) CreateToken(w http.ResponseWriter, r *http.Request) {
+	resp, err := h.authUseCase.CreateToken(r.Context())
 	if err != nil {
-		if errors.Is(err, usecase.ErrEmailAlreadyExists) {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "email_already_exists", "message": "User with this email already registered"})
+		if errors.Is(err, usecase.ErrRateLimited) {
+			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "RATE_LIMITED"})
 			return
 		}
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 		return
 	}
-
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, resp)
 }
 
-func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	var req domain.LoginRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
-		return
-	}
-
-	if err := validator.Struct(req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-		return
-	}
-
-	resp, err := h.authUseCase.Login(r.Context(), req)
-	if err != nil {
-		if errors.Is(err, usecase.ErrInvalidCredentials) {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid_credentials", "message": "Invalid email or password"})
-			return
-		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, resp)
-}
-
-func (h *AuthHandler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	userID := middleware.GetUserID(r.Context())
-
-	user, err := h.authUseCase.GetProfile(r.Context(), userID)
-	if err != nil {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "user not found"})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, user)
-}
-
-func (h *AuthHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
-	userID := middleware.GetUserID(r.Context())
-
-	var req usecase.UpdateProfileRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
-		return
-	}
-
-	user, err := h.authUseCase.UpdateProfile(r.Context(), userID, req)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update profile"})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, user)
-}
-
-func (h *AuthHandler) UpdatePreferences(w http.ResponseWriter, r *http.Request) {
-	userID := middleware.GetUserID(r.Context())
-
-	var prefs json.RawMessage
-	if err := json.NewDecoder(r.Body).Decode(&prefs); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
-		return
-	}
-
-	user, err := h.authUseCase.UpdatePreferences(r.Context(), userID, prefs)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update preferences"})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, user)
-}
-
-func (h *AuthHandler) UpdateEmail(w http.ResponseWriter, r *http.Request) {
-	userID := middleware.GetUserID(r.Context())
-
-	var req struct {
-		Email string `json:"email" validate:"required,email"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
-		return
-	}
-
-	if err := validator.Struct(req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-		return
-	}
-
-	if err := h.authUseCase.UpdateEmail(r.Context(), userID, req.Email); err != nil {
-		if errors.Is(err, usecase.ErrEmailAlreadyExists) {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "email_already_exists"})
-			return
-		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update email"})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+// Me — GET /api/v1/auth/me: текущий идентификатор по предъявленному токену.
+func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"user_id": middleware.GetUserID(r.Context())})
 }
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {

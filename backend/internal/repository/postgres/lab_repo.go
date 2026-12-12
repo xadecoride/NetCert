@@ -246,7 +246,7 @@ func (r *LabRepository) GetLabScores(ctx context.Context, submissionID uuid.UUID
 }
 
 // GetActiveSubmissionsByUser returns active submissions for a user.
-func (r *LabRepository) GetActiveSubmissionsByUser(ctx context.Context, userID uuid.UUID) ([]domain.LabSubmission, error) {
+func (r *LabRepository) GetActiveSubmissionsByUser(ctx context.Context, userID string) ([]domain.LabSubmission, error) {
 	query := `
 		SELECT id, lab_id, user_id, status, pod_id, devices,
 		       started_at, completed_at, time_remaining_seconds,

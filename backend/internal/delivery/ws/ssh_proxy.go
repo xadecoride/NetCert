@@ -73,13 +73,13 @@ type SSHProxy struct {
 
 // LabUseCaseInterface defines the subset of LabUseCase needed by SSHProxy.
 type LabUseCaseInterface interface {
-	GetSubmission(ctx context.Context, submissionID uuid.UUID, userID uuid.UUID) (*domain.LabSubmission, error)
+	GetSubmission(ctx context.Context, userID string, submissionID uuid.UUID) (*domain.LabSubmission, error)
 }
 
 // NewSSHProxy creates a new SSH proxy.
 func NewSSHProxy(labUC LabUseCaseInterface, dindContainer string) *SSHProxy {
 	if dindContainer == "" {
-		dindContainer = "netcert-staging-clab-dind"
+		dindContainer = "netcert-clab-dind"
 	}
 	return &SSHProxy{
 		labUC:         labUC,
@@ -119,7 +119,7 @@ func (p *SSHProxy) handleTerminal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := middleware.GetUserID(r.Context())
-	sub, err := p.labUC.GetSubmission(r.Context(), subID, userID)
+	sub, err := p.labUC.GetSubmission(r.Context(), userID, subID)
 	if err != nil || sub == nil {
 		slog.Error("Submission not found", slog.String("submission_id", submissionID))
 		writeWS(conn, "ERROR: Lab session not found")
@@ -160,7 +160,7 @@ func (p *SSHProxy) handleTerminal(w http.ResponseWriter, r *http.Request) {
 func (p *SSHProxy) tryDockerExec(ws *websocket.Conn, containerName string) bool {
 	// Devices run inside the DinD container, so we need to double-exec:
 	// host docker → exec into DinD → docker exec into the lab device.
-	cmd := exec.Command("docker", "exec", "-i", p.dindContainer, "docker", "exec", "-i", containerName, "cli")
+	cmd := exec.Command("docker", "-H", "unix:///var/run/docker.sock", "exec", "-i", p.dindContainer, "docker", "exec", "-i", containerName, "cli")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return false
@@ -226,8 +226,8 @@ func (p *SSHProxy) trySSH(ws *websocket.Conn, device *domain.LabDevice) bool {
 
 	addr := fmt.Sprintf("%s:22", device.MgmtIP)
 	config := &ssh.ClientConfig{
-		User:            p.sshUser,
-		Auth:            []ssh.AuthMethod{ssh.Password(p.sshPass)},
+		User: p.sshUser,
+		Auth: []ssh.AuthMethod{ssh.Password(p.sshPass)},
 		// SECURITY: InsecureIgnoreHostKey accepts ANY host key. This is
 		// acceptable for ephemeral lab containers inside an isolated DinD
 		// network, but it exposes connections to MITM if the lab network
@@ -251,9 +251,9 @@ func (p *SSHProxy) trySSH(ws *websocket.Conn, device *domain.LabDevice) bool {
 
 	// Request PTY for JunOS CLI
 	if err := session.RequestPty("xterm-256color", 80, 24, ssh.TerminalModes{
-		ssh.ECHO:          1,
-		ssh.OPOST:         1,
-		ssh.ONLCR:         1,
+		ssh.ECHO:  1,
+		ssh.OPOST: 1,
+		ssh.ONLCR: 1,
 	}); err != nil {
 		return false
 	}
@@ -320,7 +320,7 @@ func (p *SSHProxy) handleTopologyUpdates(w http.ResponseWriter, r *http.Request)
 	}
 
 	userID := middleware.GetUserID(r.Context())
-	sub, err := p.labUC.GetSubmission(r.Context(), subID, userID)
+	sub, err := p.labUC.GetSubmission(r.Context(), userID, subID)
 	if err != nil || sub == nil {
 		writeWS(conn, `{"error":"submission not found"}`)
 		return

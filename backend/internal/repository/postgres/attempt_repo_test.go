@@ -25,7 +25,7 @@ func TestAttemptRepository_Create(t *testing.T) {
 	now := time.Now()
 	attempt := &domain.Attempt{
 		ID:                uuid.New(),
-		UserID:            uuid.New(),
+		UserID:            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 		ExamID:            uuid.New(),
 		Status:            domain.AttemptStatusInProgress,
 		Mode:              "exam",
@@ -63,7 +63,7 @@ func TestAttemptRepository_FindByID(t *testing.T) {
 		"id", "user_id", "exam_id", "status", "mode", "started_at", "completed_at",
 		"duration_seconds", "score", "questions_total", "questions_answered",
 		"questions_correct", "questions_flagged", "created_at",
-	}).AddRow(id, uuid.New(), uuid.New(), "completed", "exam", now, &now,
+	}).AddRow(id, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", uuid.New(), "completed", "exam", now, &now,
 		3600, &score, 60, 60, 51, []uuid.UUID{}, now)
 
 	pool.ExpectQuery(`SELECT .+ FROM attempts WHERE id`).WithArgs(id).WillReturnRows(rows)

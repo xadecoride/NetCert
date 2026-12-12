@@ -26,7 +26,7 @@ type LabRepository interface {
 	UpdateSubmissionStatus(ctx context.Context, id uuid.UUID, status domain.LabStatus, devices []domain.LabDevice, score int) error
 	SaveLabScore(ctx context.Context, score *domain.LabScore) error
 	GetLabScores(ctx context.Context, submissionID uuid.UUID) ([]domain.LabScore, error)
-	GetActiveSubmissionsByUser(ctx context.Context, userID uuid.UUID) ([]domain.LabSubmission, error)
+	GetActiveSubmissionsByUser(ctx context.Context, userID string) ([]domain.LabSubmission, error)
 	CompleteSubmission(ctx context.Context, id uuid.UUID, status domain.LabStatus, finalScore int) error
 }
 
@@ -58,7 +58,7 @@ func NewLabUseCase(labRepo LabRepository, clabBinPath, clabDir, wsHost, wsPort, 
 		labsBaseDir = "/app/labs"
 	}
 	if dindContainer == "" {
-		dindContainer = "netcert-staging-clab-dind"
+		dindContainer = "netcert-clab-dind"
 	}
 	if hostDockerSocket == "" {
 		hostDockerSocket = "/var/run/docker.sock"
@@ -86,7 +86,7 @@ func (uc *LabUseCase) GetLab(ctx context.Context, id uuid.UUID) (*domain.Lab, er
 }
 
 // StartLab deploys a Containerlab topology and creates a lab submission.
-func (uc *LabUseCase) StartLab(ctx context.Context, userID uuid.UUID, req *domain.LabStartRequest) (*domain.LabSubmission, error) {
+func (uc *LabUseCase) StartLab(ctx context.Context, userID string, req *domain.LabStartRequest) (*domain.LabSubmission, error) {
 	lab, err := uc.labRepo.GetByID(ctx, req.LabID)
 	if err != nil {
 		return nil, fmt.Errorf("get lab: %w", err)
@@ -271,7 +271,7 @@ func (uc *LabUseCase) fallbackDevices(podID string) []domain.LabDevice {
 }
 
 // StopLab stops a running lab session and cleans up Containerlab.
-func (uc *LabUseCase) StopLab(ctx context.Context, userID uuid.UUID, submissionID uuid.UUID) error {
+func (uc *LabUseCase) StopLab(ctx context.Context, userID string, submissionID uuid.UUID) error {
 	sub, err := uc.labRepo.GetSubmission(ctx, submissionID)
 	if err != nil {
 		return fmt.Errorf("get submission: %w", err)
@@ -310,7 +310,7 @@ func (uc *LabUseCase) StopLab(ctx context.Context, userID uuid.UUID, submissionI
 }
 
 // PauseLab pauses a lab session (creates snapshot).
-func (uc *LabUseCase) PauseLab(ctx context.Context, userID uuid.UUID, submissionID uuid.UUID) error {
+func (uc *LabUseCase) PauseLab(ctx context.Context, userID string, submissionID uuid.UUID) error {
 	sub, err := uc.labRepo.GetSubmission(ctx, submissionID)
 	if err != nil {
 		return fmt.Errorf("get submission: %w", err)
@@ -326,7 +326,7 @@ func (uc *LabUseCase) PauseLab(ctx context.Context, userID uuid.UUID, submission
 }
 
 // ResumeLab resumes a paused lab session.
-func (uc *LabUseCase) ResumeLab(ctx context.Context, userID uuid.UUID, submissionID uuid.UUID) error {
+func (uc *LabUseCase) ResumeLab(ctx context.Context, userID string, submissionID uuid.UUID) error {
 	sub, err := uc.labRepo.GetSubmission(ctx, submissionID)
 	if err != nil {
 		return fmt.Errorf("get submission: %w", err)
@@ -341,7 +341,7 @@ func (uc *LabUseCase) ResumeLab(ctx context.Context, userID uuid.UUID, submissio
 
 // SubmitModule grades a specific module of the lab by running the lab's
 // grade.py script via docker exec inside the Containerlab DinD container.
-func (uc *LabUseCase) SubmitModule(ctx context.Context, userID uuid.UUID, req *domain.LabSubmitModuleRequest) (*domain.LabScore, error) {
+func (uc *LabUseCase) SubmitModule(ctx context.Context, userID string, req *domain.LabSubmitModuleRequest) (*domain.LabScore, error) {
 	sub, err := uc.labRepo.GetSubmission(ctx, req.SubmissionID)
 	if err != nil {
 		return nil, fmt.Errorf("get submission: %w", err)
@@ -521,7 +521,7 @@ func (uc *LabUseCase) saveZeroScore(ctx context.Context, sub *domain.LabSubmissi
 // GetSubmission returns a lab submission by ID.
 // Ownership is enforced: userID must match submission.UserID, otherwise
 // domain.ErrForbidden is returned (IDOR protection — see AUDIT_TECHNICAL.md §1.1).
-func (uc *LabUseCase) GetSubmission(ctx context.Context, userID, id uuid.UUID) (*domain.LabSubmission, error) {
+func (uc *LabUseCase) GetSubmission(ctx context.Context, userID string, id uuid.UUID) (*domain.LabSubmission, error) {
 	sub, err := uc.labRepo.GetSubmission(ctx, id)
 	if err != nil {
 		return nil, err
@@ -538,7 +538,7 @@ func (uc *LabUseCase) GetSubmission(ctx context.Context, userID, id uuid.UUID) (
 // GetScores returns all scores for a submission.
 // Ownership is enforced: userID must match the submission owner, otherwise
 // domain.ErrForbidden is returned (IDOR protection — see AUDIT_TECHNICAL.md §1.1).
-func (uc *LabUseCase) GetScores(ctx context.Context, userID, submissionID uuid.UUID) ([]domain.LabScore, error) {
+func (uc *LabUseCase) GetScores(ctx context.Context, userID string, submissionID uuid.UUID) ([]domain.LabScore, error) {
 	sub, err := uc.labRepo.GetSubmission(ctx, submissionID)
 	if err != nil {
 		return nil, err
@@ -553,7 +553,7 @@ func (uc *LabUseCase) GetScores(ctx context.Context, userID, submissionID uuid.U
 }
 
 // GetActiveSubmissions returns active submissions for a user.
-func (uc *LabUseCase) GetActiveSubmissions(ctx context.Context, userID uuid.UUID) ([]domain.LabSubmission, error) {
+func (uc *LabUseCase) GetActiveSubmissions(ctx context.Context, userID string) ([]domain.LabSubmission, error) {
 	return uc.labRepo.GetActiveSubmissionsByUser(ctx, userID)
 }
 

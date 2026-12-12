@@ -3,7 +3,6 @@ package postgres
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/netcert/backend/internal/domain"
 )
 
@@ -15,7 +14,7 @@ func NewStudyProgressRepository(pool DBPool) *StudyProgressRepository {
 	return &StudyProgressRepository{pool: pool}
 }
 
-func (r *StudyProgressRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.StudyProgress, error) {
+func (r *StudyProgressRepository) ListByUser(ctx context.Context, userID string) ([]domain.StudyProgress, error) {
 	rows, err := r.pool.Query(ctx, `SELECT id, user_id, guide_id, completed_at, created_at FROM study_progress WHERE user_id = $1 ORDER BY completed_at DESC`, userID)
 	if err != nil {
 		return nil, err
@@ -33,7 +32,7 @@ func (r *StudyProgressRepository) ListByUser(ctx context.Context, userID uuid.UU
 	return progress, nil
 }
 
-func (r *StudyProgressRepository) Upsert(ctx context.Context, userID uuid.UUID, guideID string, completed bool) error {
+func (r *StudyProgressRepository) Upsert(ctx context.Context, userID string, guideID string, completed bool) error {
 	if completed {
 		_, err := r.pool.Exec(ctx, `
 			INSERT INTO study_progress (id, user_id, guide_id, completed_at, created_at)

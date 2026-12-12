@@ -11,12 +11,12 @@ import (
 	"syscall"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jackc/pgx/v5/pgxpool"
+	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 	"github.com/netcert/backend/internal/config"
 	delivery "github.com/netcert/backend/internal/delivery/http"
-	jwtpkg "github.com/netcert/backend/internal/pkg/jwt"
+	"github.com/netcert/backend/internal/pkg/ratelimit"
 	"github.com/netcert/backend/internal/repository/postgres"
 	"github.com/netcert/backend/internal/usecase"
 	"github.com/netcert/backend/migrations"
@@ -61,7 +61,7 @@ func main() {
 	}
 
 	// Initialize repositories
-	userRepo := postgres.NewUserRepository(pool)
+	tokenRepo := postgres.NewTokenRepository(pool)
 	examRepo := postgres.NewExamRepository(pool)
 	attemptRepo := postgres.NewAttemptRepository(pool)
 	explanationRepo := postgres.NewExplanationRepository(pool)
@@ -69,11 +69,11 @@ func main() {
 	quickLabRepo := postgres.NewQuickLabRepository(pool)
 	studyProgressRepo := postgres.NewStudyProgressRepository(pool)
 
-	// Initialize JWT manager
-	jwtManager := jwtpkg.NewJWTManager(cfg.JWT.Secret, cfg.JWT.AccessTokenTTL, cfg.JWT.RefreshTokenTTL)
+	// Токенная авторизация: Redis rate-limit на выпуск токенов (10/мин, fail-open)
+	limiter := ratelimit.NewRedisLimiter(cfg.Redis.Addr, cfg.Redis.Password, cfg.Redis.DB, 10, time.Minute)
 
 	// Initialize use cases
-	authUC := usecase.NewAuthUseCase(userRepo, jwtManager)
+	authUC := usecase.NewAuthUseCase(tokenRepo, limiter)
 	examUC := usecase.NewExamUseCase(examRepo, attemptRepo)
 	explanationUC := usecase.NewExplanationUseCase(explanationRepo, attemptRepo)
 	labUC := usecase.NewLabUseCase(
@@ -83,7 +83,7 @@ func main() {
 		getEnv("CLAB_WS_HOST", "0.0.0.0"),
 		getEnv("CLAB_WS_PORT", "8090"),
 		getEnv("LABS_BASE_DIR", "/app/labs"),
-		getEnv("DIND_CONTAINER", "netcert-staging-clab-dind"),
+		getEnv("DIND_CONTAINER", "netcert-clab-dind"),
 		getEnv("HOST_DOCKER_SOCKET", "/var/run/docker.sock"),
 	)
 	quickLabUC := usecase.NewQuickLabUseCase(quickLabRepo)
@@ -93,7 +93,7 @@ func main() {
 
 	// Create router with all dependencies
 	// WebSocket SSH proxy routes are mounted at /ws/ inside NewRouter
-	router := delivery.NewRouter(authUC, examUC, explanationUC, labUC, quickLabUC, studyProgressUC, jwtManager)
+	router := delivery.NewRouter(authUC, examUC, explanationUC, labUC, quickLabUC, studyProgressUC, authUC)
 
 	// Create server
 	srv := &http.Server{

@@ -53,13 +53,13 @@ func (uc *ExamUseCase) GetExamQuestions(ctx context.Context, examID uuid.UUID, l
 		for j := range questions[i].Options {
 			questions[i].Options[j].IsCorrect = false
 		}
-	
+
 	}
 
 	return questions, nil
 }
 
-func (uc *ExamUseCase) StartAttempt(ctx context.Context, userID uuid.UUID, req domain.StartAttemptRequest) (*domain.Attempt, error) {
+func (uc *ExamUseCase) StartAttempt(ctx context.Context, userID string, req domain.StartAttemptRequest) (*domain.Attempt, error) {
 	exam, err := uc.examRepo.FindExamByID(ctx, req.ExamID)
 	if err != nil {
 		return nil, ErrExamNotFound
@@ -234,7 +234,7 @@ func (uc *ExamUseCase) GetAttemptQuestions(ctx context.Context, attemptID uuid.U
 	return questions, nil
 }
 
-func (uc *ExamUseCase) SubmitAnswer(ctx context.Context, attemptID uuid.UUID, userID uuid.UUID, req domain.SubmitAnswerRequest) (*domain.AttemptAnswer, error) {
+func (uc *ExamUseCase) SubmitAnswer(ctx context.Context, attemptID uuid.UUID, userID string, req domain.SubmitAnswerRequest) (*domain.AttemptAnswer, error) {
 	attempt, err := uc.attemptRepo.FindByID(ctx, attemptID)
 	if err != nil {
 		return nil, ErrAttemptNotFound
@@ -300,7 +300,7 @@ func (uc *ExamUseCase) SubmitAnswer(ctx context.Context, attemptID uuid.UUID, us
 	return answer, nil
 }
 
-func (uc *ExamUseCase) CompleteAttempt(ctx context.Context, attemptID uuid.UUID, userID uuid.UUID) (*domain.Attempt, error) {
+func (uc *ExamUseCase) CompleteAttempt(ctx context.Context, attemptID uuid.UUID, userID string) (*domain.Attempt, error) {
 	attempt, err := uc.attemptRepo.FindByID(ctx, attemptID)
 	if err != nil {
 		return nil, ErrAttemptNotFound
@@ -398,7 +398,7 @@ func (uc *ExamUseCase) GetAttemptWithDetails(ctx context.Context, attemptID uuid
 	}, nil
 }
 
-func (uc *ExamUseCase) GetAttemptHistory(ctx context.Context, userID uuid.UUID) ([]domain.Attempt, error) {
+func (uc *ExamUseCase) GetAttemptHistory(ctx context.Context, userID string) ([]domain.Attempt, error) {
 	return uc.attemptRepo.ListByUser(ctx, userID)
 }
 
@@ -447,4 +447,3 @@ func checkAnswer(question *domain.Question, answer string) bool {
 		return false
 	}
 }
-

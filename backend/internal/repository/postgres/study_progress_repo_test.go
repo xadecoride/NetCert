@@ -19,7 +19,7 @@ func TestStudyProgressRepository_ListByUser(t *testing.T) {
 
 	repo := NewStudyProgressRepository(pool)
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 	now := time.Now()
 	rows := pgxmock.NewRows([]string{"id", "user_id", "guide_id", "completed_at", "created_at"}).
@@ -44,7 +44,7 @@ func TestStudyProgressRepository_ListByUser_Empty(t *testing.T) {
 	repo := NewStudyProgressRepository(pool)
 	ctx := context.Background()
 
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	rows := pgxmock.NewRows([]string{"id", "user_id", "guide_id", "completed_at", "created_at"})
 	pool.ExpectQuery(`SELECT .+ FROM study_progress WHERE user_id`).
 		WithArgs(userID).WillReturnRows(rows)
@@ -62,7 +62,7 @@ func TestStudyProgressRepository_Upsert_Completed(t *testing.T) {
 
 	repo := NewStudyProgressRepository(pool)
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 	pool.ExpectExec(`INSERT INTO study_progress`).
 		WithArgs(userID, "bgp").
@@ -80,7 +80,7 @@ func TestStudyProgressRepository_Upsert_NotCompleted(t *testing.T) {
 
 	repo := NewStudyProgressRepository(pool)
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 	pool.ExpectExec(`DELETE FROM study_progress`).
 		WithArgs(userID, "isis").
@@ -100,10 +100,10 @@ func TestStudyProgressRepository_ListByUser_Error(t *testing.T) {
 	ctx := context.Background()
 
 	pool.ExpectQuery(`SELECT .+ FROM study_progress WHERE user_id`).
-		WithArgs(uuid.Nil).
+		WithArgs("").
 		WillReturnError(errors.New("connection refused"))
 
-	progress, err := repo.ListByUser(ctx, uuid.Nil)
+	progress, err := repo.ListByUser(ctx, "")
 	assert.Error(t, err)
 	assert.Nil(t, progress)
 	assert.NoError(t, pool.ExpectationsWereMet())

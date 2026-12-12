@@ -4,117 +4,95 @@ import (
 	"context"
 	"net/http"
 	"strings"
-
-	"github.com/google/uuid"
-	jwtpkg "github.com/netcert/backend/internal/pkg/jwt"
 )
+
+// TokenVerifier проверяет сырой токен и возвращает производный user_id.
+type TokenVerifier interface {
+	Verify(ctx context.Context, raw string) (string, error)
+}
 
 type contextKey string
 
-const (
-	UserIDKey contextKey = "user_id"
-	EmailKey  contextKey = "email"
-	RoleKey   contextKey = "role"
-)
+const UserIDKey contextKey = "user_id"
 
 type AuthMiddleware struct {
-	jwtManager *jwtpkg.JWTManager
+	verifier TokenVerifier
 }
 
-func NewAuthMiddleware(jwtManager *jwtpkg.JWTManager) *AuthMiddleware {
-	return &AuthMiddleware{jwtManager: jwtManager}
+func NewAuthMiddleware(verifier TokenVerifier) *AuthMiddleware {
+	return &AuthMiddleware{verifier: verifier}
 }
 
+func unauthorized(w http.ResponseWriter) {
+	// Причины отказа наружу не раскрываются: ни отсутствия заголовка,
+	// ни формата, ни существования токена.
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusUnauthorized)
+	_, _ = w.Write([]byte(`{"error":"UNAUTHORIZED"}`))
+}
+
+// Authenticate требует ровно один заголовок `Authorization: Bearer <token>`.
 func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		token := extractBearerToken(r)
-		if token == "" {
-			http.Error(w, `{"error":"missing authorization header"}`, http.StatusUnauthorized)
+		raw, ok := bearerToken(r)
+		if !ok {
+			unauthorized(w)
 			return
 		}
-
-		claims, err := m.jwtManager.ValidateToken(token)
+		userID, err := m.verifier.Verify(r.Context(), raw)
 		if err != nil {
-			http.Error(w, `{"error":"invalid or expired token"}`, http.StatusUnauthorized)
+			unauthorized(w)
 			return
 		}
-
-		ctx := context.WithValue(r.Context(), UserIDKey, claims.UserID)
-		ctx = context.WithValue(ctx, EmailKey, claims.Email)
-		ctx = context.WithValue(ctx, RoleKey, claims.Role)
-
+		ctx := context.WithValue(r.Context(), UserIDKey, userID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
-// AuthenticateWS authenticates WebSocket handshake requests.
-// Browsers cannot set the Authorization header on native WebSocket
-// connections (new WebSocket(...)), so the access token is read from the
-// `token` query parameter as a fallback. The Authorization header is still
-// honored first so non-browser clients behave as usual.
-//
-// Security note: query-string tokens can leak into server access logs and
-// browser history. Mitigations: (1) short-lived access tokens (15 min TTL),
-// (2) ensure access logs scrub the `token` param, (3) the token grants no
-// more rights than the Bearer equivalent. See AUDIT_TECHNICAL.md §1.2.
+// AuthenticateWS — для WebSocket-апгрейда. Браузерный WebSocket не умеет
+// ставить Authorization, поэтому здесь (и только здесь) дополнительно
+// принимается `?token=` в URL; HTTP API токен из query не принимает.
+// Токен никогда не логируется: роутерный логгер пишет только URL.Path.
 func (m *AuthMiddleware) AuthenticateWS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		token := extractBearerToken(r)
-		if token == "" {
-			token = r.URL.Query().Get("token")
+		raw, ok := bearerToken(r)
+		if !ok {
+			raw = r.URL.Query().Get("token")
+			if raw == "" {
+				unauthorized(w)
+				return
+			}
 		}
-		if token == "" {
-			http.Error(w, `{"error":"missing authorization token"}`, http.StatusUnauthorized)
-			return
-		}
-
-		claims, err := m.jwtManager.ValidateToken(token)
+		userID, err := m.verifier.Verify(r.Context(), raw)
 		if err != nil {
-			http.Error(w, `{"error":"invalid or expired token"}`, http.StatusUnauthorized)
+			unauthorized(w)
 			return
 		}
-
-		ctx := context.WithValue(r.Context(), UserIDKey, claims.UserID)
-		ctx = context.WithValue(ctx, EmailKey, claims.Email)
-		ctx = context.WithValue(ctx, RoleKey, claims.Role)
-
+		ctx := context.WithValue(r.Context(), UserIDKey, userID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
-// extractBearerToken pulls the token out of an "Authorization: Bearer <t>"
-// header. Returns "" if absent or malformed.
-func extractBearerToken(r *http.Request) string {
-	authHeader := r.Header.Get("Authorization")
-	if authHeader == "" {
-		return ""
+// bearerToken требует ровно один заголовок Authorization вида `Bearer <t>`
+// (схема регистронезависима, ровно один пробел — остальное отрезает строгий Parse).
+func bearerToken(r *http.Request) (string, bool) {
+	values := r.Header.Values("Authorization")
+	if len(values) != 1 {
+		return "", false
 	}
-	parts := strings.Split(authHeader, " ")
-	if len(parts) != 2 || parts[0] != "Bearer" {
-		return ""
+	h := values[0]
+	if len(h) < 8 || !strings.EqualFold(h[:7], "Bearer ") {
+		return "", false
 	}
-	return parts[1]
+	raw := h[7:]
+	if raw == "" || strings.Contains(raw, " ") {
+		return "", false
+	}
+	return raw, true
 }
 
-func (m *AuthMiddleware) RequireRole(role string) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			userRole, ok := r.Context().Value(RoleKey).(string)
-			if !ok || userRole != role {
-				http.Error(w, `{"error":"forbidden"}`, http.StatusForbidden)
-				return
-			}
-			next.ServeHTTP(w, r)
-		})
-	}
-}
-
-func GetUserID(ctx context.Context) uuid.UUID {
-	id, _ := ctx.Value(UserIDKey).(uuid.UUID)
+// GetUserID возвращает производный user_id (hex SHA-256) или "" если не аутентифицирован.
+func GetUserID(ctx context.Context) string {
+	id, _ := ctx.Value(UserIDKey).(string)
 	return id
-}
-
-func GetUserRole(ctx context.Context) string {
-	role, _ := ctx.Value(RoleKey).(string)
-	return role
 }

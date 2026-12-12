@@ -70,7 +70,7 @@ func (h *LabHandler) GetLab(w http.ResponseWriter, r *http.Request) {
 // StartLab starts a lab session.
 func (h *LabHandler) StartLab(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -102,7 +102,7 @@ func (h *LabHandler) StartLab(w http.ResponseWriter, r *http.Request) {
 // Ownership-checked in usecase (IDOR protection — AUDIT_TECHNICAL.md §1.1).
 func (h *LabHandler) GetSubmission(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -132,7 +132,7 @@ func (h *LabHandler) GetSubmission(w http.ResponseWriter, r *http.Request) {
 // StopLab stops and cleans up a lab session.
 func (h *LabHandler) StopLab(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -154,7 +154,7 @@ func (h *LabHandler) StopLab(w http.ResponseWriter, r *http.Request) {
 // PauseLab pauses a lab session.
 func (h *LabHandler) PauseLab(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -176,7 +176,7 @@ func (h *LabHandler) PauseLab(w http.ResponseWriter, r *http.Request) {
 // ResumeLab resumes a paused lab session.
 func (h *LabHandler) ResumeLab(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -198,7 +198,7 @@ func (h *LabHandler) ResumeLab(w http.ResponseWriter, r *http.Request) {
 // SubmitModule submits a module for grading.
 func (h *LabHandler) SubmitModule(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -222,7 +222,7 @@ func (h *LabHandler) SubmitModule(w http.ResponseWriter, r *http.Request) {
 // Ownership-checked in usecase (IDOR protection — AUDIT_TECHNICAL.md §1.1).
 func (h *LabHandler) GetScores(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
@@ -252,7 +252,7 @@ func (h *LabHandler) GetScores(w http.ResponseWriter, r *http.Request) {
 // GetActiveSubmissions returns active lab submissions for the current user.
 func (h *LabHandler) GetActiveSubmissions(w http.ResponseWriter, r *http.Request) {
 	userID := middleware.GetUserID(r.Context())
-	if userID == uuid.Nil {
+	if userID == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -37,7 +38,7 @@ func NewSandboxHandler(cfg *SandboxConfig) *SandboxHandler {
 	}
 	containerName := cfg.ContainerName
 	if containerName == "" {
-		containerName = "netcert-staging-sandbox"
+		containerName = "netcert-sandbox"
 	}
 	shellCmd := cfg.ShellCmd
 	if shellCmd == "" {
@@ -63,6 +64,13 @@ func (h *SandboxHandler) RegisterRoutes(r chi.Router) {
 // execCmd: command to run inside the container (e.g. "/bin/sh", "vtysh", "cli")
 // welcomeMsg: optional welcome message shown on connect
 // containerLabel: human-readable label for error messages (e.g. "FRR", "cRPD")
+func frrContainer() string {
+	if v := os.Getenv("FRR_CONTAINER"); v != "" {
+		return v
+	}
+	return "netcert-frr"
+}
+
 func dockerExecBridge(w http.ResponseWriter, r *http.Request, container, execCmd, welcomeMsg, containerLabel string) {
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -73,7 +81,7 @@ func dockerExecBridge(w http.ResponseWriter, r *http.Request, container, execCmd
 	}
 	defer conn.Close()
 
-	cmd := exec.Command("docker", "exec", "-i", container, execCmd)
+	cmd := exec.Command("docker", "-H", "unix:///var/run/docker.sock", "exec", "-i", container, execCmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		writeWS(conn, fmt.Sprintf("ERROR: Failed to create stdin pipe for %s\\r\\n", containerLabel))
@@ -94,11 +102,11 @@ func dockerExecBridge(w http.ResponseWriter, r *http.Request, container, execCmd
 		writeWS(conn, fmt.Sprintf("ERROR: %s container '%s' is not running.\\r\\n", containerLabel, container))
 		if containerLabel == "cRPD" {
 			writeWS(conn, "To enable JunOS CLI: pull crpd:24.2R1 from Juniper Support Portal and run:\\r\\n")
-			writeWS(conn, "  docker compose -f infra/docker-compose.staging.yml -p netcert-staging run --rm clab-dind /labs/playground/deploy-playground.sh\\r\\n")
+			writeWS(conn, "  docker compose --profile labs run --rm clab-dind /labs/playground/deploy-playground.sh\\r\\n")
 		} else if containerLabel == "FRR" {
-			writeWS(conn, "Start it with: docker compose -f infra/docker-compose.staging.yml up -d frr\\r\\n")
+			writeWS(conn, "Start it with: docker compose --profile labs up -d frr\\r\\n")
 		} else {
-			writeWS(conn, fmt.Sprintf("Start it with: docker compose -f infra/docker-compose.staging.yml up -d %s\\r\\n", container))
+			writeWS(conn, fmt.Sprintf("Start it with: docker compose --profile labs up -d %s\\r\\n", container))
 		}
 		return
 	}
@@ -140,12 +148,12 @@ func dockerExecBridge(w http.ResponseWriter, r *http.Request, container, execCmd
 // handlePlayground connects to the Alpine sandbox container (/bin/sh).
 func (h *SandboxHandler) handlePlayground(w http.ResponseWriter, r *http.Request) {
 	welcome := fmt.Sprintf(
-		"\\x1b[32m┌─────────────────────────────────────────────┐\\x1b[0m\n"+
-			"\\x1b[32m│  \\x1b[1mNetCert Study Sandbox\\x1b[22m  \\x1b[32m                  │\\x1b[0m\n"+
-			"\\x1b[32m│  \\x1b[33mПрактикуйте Linux/network команды\\x1b[32m         │\\x1b[0m\n"+
-			"\\x1b[32m│  \\x1b[90mType \\x1b[37mhelp\\x1b[90m for available commands\\x1b[32m           │\\x1b[0m\n"+
-			"\\x1b[32m└─────────────────────────────────────────────┘\\x1b[0m\n\n"+
-			"\\x1b[90mAlpine Linux sandbox — bash, ping, curl, tcpdump, iproute2\\x1b[0m\n"+
+		"\\x1b[32m┌─────────────────────────────────────────────┐\\x1b[0m\n" +
+			"\\x1b[32m│  \\x1b[1mNetCert Study Sandbox\\x1b[22m  \\x1b[32m                  │\\x1b[0m\n" +
+			"\\x1b[32m│  \\x1b[33mПрактикуйте Linux/network команды\\x1b[32m         │\\x1b[0m\n" +
+			"\\x1b[32m│  \\x1b[90mType \\x1b[37mhelp\\x1b[90m for available commands\\x1b[32m           │\\x1b[0m\n" +
+			"\\x1b[32m└─────────────────────────────────────────────┘\\x1b[0m\n\n" +
+			"\\x1b[90mAlpine Linux sandbox — bash, ping, curl, tcpdump, iproute2\\x1b[0m\n" +
 			"\\x1b[90mWant JunOS CLI? Use \\x1b[33mLive (cRPD)\\x1b[90m button instead\\x1b[0m\n",
 	)
 	dockerExecBridge(w, r, h.containerName, h.shellCmd, welcome, "Sandbox")
@@ -161,7 +169,7 @@ func (h *SandboxHandler) handleVTYSH(w http.ResponseWriter, r *http.Request) {
 			"\x1b[32m│  \x1b[90mКоманды: \\x1b[37mshow ip route\\x1b[90m, \\x1b[37mshow bgp\\x1b[90m, \\x1b[37mconf t\\x1b[90m     │\x1b[0m\n" +
 			"\x1b[32m│  \x1b[90mВыйти: \\x1b[37mexit\\x1b[90m или \\x1b[37mCtrl+D\\x1b[90m                     │\x1b[0m\n" +
 			"\x1b[32m└─────────────────────────────────────────────┘\x1b[0m\n\n"
-	dockerExecBridge(w, r, "netcert-staging-frr", "vtysh", welcome, "FRR")
+	dockerExecBridge(w, r, frrContainer(), "vtysh", welcome, "FRR")
 }
 
 // handleJunOS connects to the cRPD playground container (JunOS CLI).
@@ -209,7 +217,7 @@ func dockerContainerStatus(containerName string) string {
 // GET /api/v1/sandbox/status
 func (h *SandboxHandler) HandleStatus(w http.ResponseWriter, r *http.Request) {
 	resp := SandboxStatusResponse{
-		VTYSH: dockerContainerStatus("netcert-staging-frr"),
+		VTYSH: dockerContainerStatus(frrContainer()),
 		JunOS: dockerContainerStatus("clab-playground-r1"),
 	}
 	w.Header().Set("Content-Type", "application/json")

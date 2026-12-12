@@ -1,184 +1,80 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
-	"time"
-
-	"github.com/google/uuid"
-	"github.com/pashagolub/pgxmock/v5"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
-	"golang.org/x/crypto/bcrypt"
 
 	"github.com/netcert/backend/internal/domain"
-	"github.com/netcert/backend/internal/repository/postgres"
+	"github.com/netcert/backend/internal/middleware"
+	"github.com/netcert/backend/internal/pkg/token"
 	"github.com/netcert/backend/internal/usecase"
-	jwtpkg "github.com/netcert/backend/internal/pkg/jwt"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-// testJWTManager creates a JWT manager for use in tests
-func testJWTManager() *jwtpkg.JWTManager {
-	return jwtpkg.NewJWTManager("test-secret-for-handler-tests", 900, 604800)
-}
+type fakeTokenRepo struct{ byVerifier map[string]*domain.AuthToken }
 
-// testAuthToken generates a valid JWT token for a user for use in test requests
-func testAuthToken(jwtMgr *jwtpkg.JWTManager, userID uuid.UUID) string {
-	token, err := jwtMgr.GenerateAccessToken(userID, "test@example.com", "student")
-	if err != nil {
-		panic(err)
+func newFakeTokenRepo() *fakeTokenRepo {
+	return &fakeTokenRepo{byVerifier: map[string]*domain.AuthToken{}}
+}
+func (f *fakeTokenRepo) Create(_ context.Context, rec *domain.AuthToken) error {
+	f.byVerifier[rec.TokenVerifier] = rec
+	return nil
+}
+func (f *fakeTokenRepo) FindByVerifier(_ context.Context, v string) (*domain.AuthToken, error) {
+	if rec, ok := f.byVerifier[v]; ok && rec.RevokedAt == nil {
+		return rec, nil
 	}
-	return token
+	return nil, nil
 }
+func (f *fakeTokenRepo) TouchLastUsed(context.Context, string) error { return nil }
 
-func TestAuthHandler_Register_Success(t *testing.T) {
-	pool, err := pgxmock.NewPool()
-	require.NoError(t, err)
-	defer pool.Close()
+type limiterStub struct{ allowed bool }
 
-	jwtMgr := testJWTManager()
+func (l limiterStub) AllowTokenIssue(context.Context) (bool, error) { return l.allowed, nil }
 
-	// FindByEmail returns not found (email available)
-	pool.ExpectQuery(`SELECT .+ FROM users WHERE email`).
-		WithArgs("new@example.com").
-		WillReturnError(errors.New("not found"))
+func TestCreateTokenHandler(t *testing.T) {
+	repo := newFakeTokenRepo()
+	uc := usecase.NewAuthUseCase(repo, limiterStub{allowed: true})
+	h := NewAuthHandler(uc)
 
-	// Create user succeeds
-	pool.ExpectExec(`INSERT INTO users`).
-		WithArgs(pgxmock.AnyArg(), "new@example.com", pgxmock.AnyArg(), "Test User",
-			domain.RoleStudent, false, 0, int64(0), pgxmock.AnyArg(), pgxmock.AnyArg()).
-		WillReturnResult(pgxmock.NewResult("INSERT", 1))
-
-	userRepo := postgres.NewUserRepository(pool)
-	authUC := usecase.NewAuthUseCase(userRepo, jwtMgr)
-	handler := NewAuthHandler(authUC)
-
-	body := `{"email":"new@example.com","password":"password123","display_name":"Test User"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/register", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/tokens", nil)
 	w := httptest.NewRecorder()
-
-	handler.Register(w, req)
+	h.CreateToken(w, req)
 
 	assert.Equal(t, http.StatusCreated, w.Code)
-
-	var resp domain.AuthResponse
-	err = json.NewDecoder(w.Body).Decode(&resp)
-	require.NoError(t, err)
-	assert.NotEmpty(t, resp.AccessToken)
-	assert.Equal(t, "new@example.com", resp.User.Email)
-	assert.Equal(t, "Test User", resp.User.DisplayName)
+	var resp domain.TokenResponse
+	require.NoError(t, json.NewDecoder(w.Body).Decode(&resp))
+	assert.Len(t, resp.Token, token.TokenLength)
+	assert.Len(t, resp.UserID, 64)
+	// Токен не должен попасть в «БД» (ключи хранилища — только верификаторы).
+	for verifier := range repo.byVerifier {
+		assert.NotEqual(t, resp.Token, verifier)
+	}
 }
 
-func TestAuthHandler_Register_EmailConflict(t *testing.T) {
-	pool, err := pgxmock.NewPool()
-	require.NoError(t, err)
-	defer pool.Close()
-
-	jwtMgr := testJWTManager()
-
-	// FindByEmail returns existing user
-	id := uuid.New()
-	rows := pgxmock.NewRows([]string{
-		"id", "email", "password_hash", "display_name", "role", "avatar_url",
-		"oauth_provider", "oauth_id", "is_email_verified", "streak_days",
-		"total_xp", "preferences", "created_at", "updated_at",
-	}).AddRow(id, "taken@example.com", "hash", "Existing", "student", nil, nil, nil, true, 0, 0, nil, time.Now(), time.Now())
-
-	pool.ExpectQuery(`SELECT .+ FROM users WHERE email`).
-		WithArgs("taken@example.com").
-		WillReturnRows(rows)
-
-	userRepo := postgres.NewUserRepository(pool)
-	authUC := usecase.NewAuthUseCase(userRepo, jwtMgr)
-	handler := NewAuthHandler(authUC)
-
-	body := `{"email":"taken@example.com","password":"password123","display_name":"Someone"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/register", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+func TestCreateTokenHandlerRateLimited(t *testing.T) {
+	uc := usecase.NewAuthUseCase(newFakeTokenRepo(), limiterStub{allowed: false})
+	h := NewAuthHandler(uc)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/tokens", nil)
 	w := httptest.NewRecorder()
-
-	handler.Register(w, req)
-
-	assert.Equal(t, http.StatusConflict, w.Code)
+	h.CreateToken(w, req)
+	assert.Equal(t, http.StatusTooManyRequests, w.Code)
 }
 
-func TestAuthHandler_Login_Success(t *testing.T) {
-	pool, err := pgxmock.NewPool()
-	require.NoError(t, err)
-	defer pool.Close()
+func TestMeHandlerReturnsContextUserID(t *testing.T) {
+	repo := newFakeTokenRepo()
+	uc := usecase.NewAuthUseCase(repo, limiterStub{allowed: true})
+	h := NewAuthHandler(uc)
 
-	jwtMgr := testJWTManager()
-
-	// Hash a password using bcrypt for the test
-	pwdHash := hashPasswordForHandlerTest("password123")
-
-	id := uuid.New()
-	rows := pgxmock.NewRows([]string{
-		"id", "email", "password_hash", "display_name", "role", "avatar_url",
-		"oauth_provider", "oauth_id", "is_email_verified", "streak_days",
-		"total_xp", "preferences", "created_at", "updated_at",
-	}).AddRow(id, "user@example.com", pwdHash, "Test User", "student", nil, nil, nil, true, 0, 0, nil, time.Now(), time.Now())
-
-	pool.ExpectQuery(`SELECT .+ FROM users WHERE email`).
-		WithArgs("user@example.com").
-		WillReturnRows(rows)
-
-	userRepo := postgres.NewUserRepository(pool)
-	authUC := usecase.NewAuthUseCase(userRepo, jwtMgr)
-	handler := NewAuthHandler(authUC)
-
-	body := `{"email":"user@example.com","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/me", nil)
+	req = req.WithContext(context.WithValue(req.Context(), middleware.UserIDKey, "abc123"))
 	w := httptest.NewRecorder()
-
-	handler.Login(w, req)
+	h.Me(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-
-	var resp domain.AuthResponse
-	err = json.NewDecoder(w.Body).Decode(&resp)
-	require.NoError(t, err)
-	assert.NotEmpty(t, resp.AccessToken)
-	assert.Equal(t, "user@example.com", resp.User.Email)
-}
-
-func TestAuthHandler_Login_InvalidCredentials(t *testing.T) {
-	pool, err := pgxmock.NewPool()
-	require.NoError(t, err)
-	defer pool.Close()
-
-	jwtMgr := testJWTManager()
-
-	// User not found
-	pool.ExpectQuery(`SELECT .+ FROM users WHERE email`).
-		WithArgs("wrong@example.com").
-		WillReturnError(errors.New("not found"))
-
-	userRepo := postgres.NewUserRepository(pool)
-	authUC := usecase.NewAuthUseCase(userRepo, jwtMgr)
-	handler := NewAuthHandler(authUC)
-
-	body := `{"email":"wrong@example.com","password":"wrong"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-
-	handler.Login(w, req)
-
-	assert.Equal(t, http.StatusUnauthorized, w.Code)
-}
-
-// hashPasswordForHandlerTest hashes a password for handler tests using bcrypt
-func hashPasswordForHandlerTest(password string) string {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
-	if err != nil {
-		panic(err)
-	}
-	return string(bytes)
+	assert.Contains(t, w.Body.String(), "abc123")
 }

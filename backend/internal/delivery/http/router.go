@@ -1,6 +1,7 @@
 package http
 
 import (
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -11,7 +12,6 @@ import (
 	"github.com/netcert/backend/internal/delivery/ws"
 	"github.com/netcert/backend/internal/middleware"
 	"github.com/netcert/backend/internal/usecase"
-	jwtpkg "github.com/netcert/backend/internal/pkg/jwt"
 )
 
 func NewRouter(
@@ -21,7 +21,7 @@ func NewRouter(
 	labUC *usecase.LabUseCase,
 	quickLabUC *usecase.QuickLabUseCase,
 	studyProgressUC *usecase.StudyProgressUseCase,
-	jwtManager *jwtpkg.JWTManager,
+	tokenVerifier middleware.TokenVerifier,
 ) http.Handler {
 	r := chi.NewRouter()
 
@@ -32,7 +32,7 @@ func NewRouter(
 	ws.SetAllowedOrigins(allowedOrigins)
 
 	// Global middleware
-	r.Use(chimw.Logger)
+	r.Use(requestLogger)
 	r.Use(chimw.Recoverer)
 	r.Use(chimw.RequestID)
 	r.Use(chimw.RealIP)
@@ -45,7 +45,7 @@ func NewRouter(
 		MaxAge:           300,
 	}))
 
-	authMw := middleware.NewAuthMiddleware(jwtManager)
+	authMw := middleware.NewAuthMiddleware(tokenVerifier)
 
 	// Health check
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -53,13 +53,13 @@ func NewRouter(
 		w.Write([]byte(`{"status":"ok","version":"1.0.0"}`))
 	})
 
-	// WebSocket endpoints — authenticated via JWT (Bearer header or ?token= query param).
+	// WebSocket endpoints — token auth (Bearer header; ?token= fallback only here).
 	// Previously these were public ("will add auth later"), which allowed anyone with
 	// the URL to obtain an interactive shell into a sandbox / lab device.
 	// See AUDIT_TECHNICAL.md §1.2 (ROADMAP_DEV.md Phase 0.3).
-	sandboxHandler := ws.NewSandboxHandler(nil)
+	sandboxHandler := ws.NewSandboxHandler(&ws.SandboxConfig{ContainerName: envOr("SANDBOX_CONTAINER", "netcert-sandbox")})
 	if labUC != nil {
-		sshProxy := ws.NewSSHProxy(labUC, "")
+		sshProxy := ws.NewSSHProxy(labUC, envOr("DIND_CONTAINER", "netcert-clab-dind"))
 		r.Group(func(r chi.Router) {
 			r.Use(authMw.AuthenticateWS)
 			r.Route("/ws", func(r chi.Router) {
@@ -80,18 +80,14 @@ func NewRouter(
 		r.Get("/tracks/{slug}/exams", NewExamHandler(examUC).ListExams)
 
 		// Auth routes
-		r.Post("/auth/register", NewAuthHandler(authUC).Register)
-		r.Post("/auth/login", NewAuthHandler(authUC).Login)
+		r.Post("/auth/tokens", NewAuthHandler(authUC).CreateToken)
 
 		// Protected routes
 		r.Group(func(r chi.Router) {
 			r.Use(authMw.Authenticate)
 
 			// User
-			r.Get("/users/me", NewAuthHandler(authUC).GetProfile)
-			r.Patch("/users/me", NewAuthHandler(authUC).UpdateProfile)
-			r.Put("/users/me/preferences", NewAuthHandler(authUC).UpdatePreferences)
-			r.Put("/users/me/email", NewAuthHandler(authUC).UpdateEmail)
+			r.Get("/auth/me", NewAuthHandler(authUC).Me)
 
 			// Exams
 			r.Get("/exams/{examId}", NewExamHandler(examUC).GetExam)
@@ -165,4 +161,23 @@ func parseCORSOrigins(envVal string) []string {
 		return defaults
 	}
 	return origins
+}
+
+func envOr(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
+
+// requestLogger логирует только метод и путь без query-строки: токен
+// из ?token= WebSocket-апгрейда никогда не должен попадать в логи.
+func requestLogger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r)
+		slog.Info("http request",
+			slog.String("method", r.Method),
+			slog.String("path", r.URL.Path),
+		)
+	})
 }

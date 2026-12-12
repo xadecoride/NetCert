@@ -128,7 +128,7 @@ func (m *mockAttemptRepository) FindByID(ctx context.Context, id uuid.UUID) (*do
 	return nil, errors.New("attempt not found")
 }
 
-func (m *mockAttemptRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.Attempt, error) {
+func (m *mockAttemptRepository) ListByUser(ctx context.Context, userID string) ([]domain.Attempt, error) {
 	var result []domain.Attempt
 	for _, a := range m.attempts {
 		if a.UserID == userID {
@@ -185,7 +185,7 @@ func (m *mockAttemptRepository) IsQuestionInAttempt(ctx context.Context, attempt
 	return true, nil
 }
 
-func (m *mockAttemptRepository) HasUserAnsweredQuestion(ctx context.Context, questionID, userID uuid.UUID) (bool, error) {
+func (m *mockAttemptRepository) HasUserAnsweredQuestion(ctx context.Context, questionID uuid.UUID, userID string) (bool, error) {
 	return false, nil
 }
 
@@ -204,7 +204,7 @@ func TestExamUseCase_StartAttempt(t *testing.T) {
 	uc := NewExamUseCase(examRepo, attemptRepo)
 
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	examID := uuid.New()
 
 	examRepo.exams[examID] = &domain.Exam{
@@ -223,10 +223,10 @@ func TestExamUseCase_StartAttempt(t *testing.T) {
 	examRepo.questionIDs[examID] = qIDs
 	for _, qid := range qIDs {
 		examRepo.questions[examID] = append(examRepo.questions[examID], domain.Question{
-			ID:       qid,
-			ExamID:   examID,
-			Body:     "Test question",
-			Options:  []domain.QuestionOption{{ID: "a", Text: "A", IsCorrect: true}, {ID: "b", Text: "B", IsCorrect: false}},
+			ID:         qid,
+			ExamID:     examID,
+			Body:       "Test question",
+			Options:    []domain.QuestionOption{{ID: "a", Text: "A", IsCorrect: true}, {ID: "b", Text: "B", IsCorrect: false}},
 			Difficulty: 1,
 		})
 	}
@@ -249,7 +249,7 @@ func TestExamUseCase_StartAttempt_EnforcesTopologyMinimum(t *testing.T) {
 	uc := NewExamUseCase(examRepo, attemptRepo)
 
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	examID := uuid.New()
 
 	examRepo.exams[examID] = &domain.Exam{
@@ -320,7 +320,7 @@ func TestExamUseCase_StartAttempt_JuniperTopologyMinimum(t *testing.T) {
 	uc := NewExamUseCase(examRepo, attemptRepo)
 
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	examID := uuid.New()
 
 	examRepo.exams[examID] = &domain.Exam{
@@ -390,7 +390,7 @@ func TestExamUseCase_SubmitAnswer(t *testing.T) {
 	uc := NewExamUseCase(examRepo, attemptRepo)
 
 	ctx := context.Background()
-	userID := uuid.New()
+	userID := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	examID := uuid.New()
 	attemptID := uuid.New()
 	questionID := uuid.New()
@@ -407,9 +407,9 @@ func TestExamUseCase_SubmitAnswer(t *testing.T) {
 
 	examRepo.questions[examID] = []domain.Question{
 		{
-			ID:         questionID,
-			ExamID:     examID,
-			Body:       "What is 2+2?",
+			ID:           questionID,
+			ExamID:       examID,
+			Body:         "What is 2+2?",
 			QuestionType: domain.QuestionTypeSingleChoice,
 			Options: []domain.QuestionOption{
 				{ID: "a", Text: "3", IsCorrect: false},
