@@ -119,9 +119,8 @@ Sentinel-ошибки (`backend/internal/domain/errors.go`):
 - `ErrValidation` → 400 (после `validator.Struct()`)
 
 Паттерны:
-- JWT fail-fast guard в `config.go:49-60` (сервер отказывается стартовать с небезопасными секретами в не-dev).
-- JWT подпись явно pinned к HMAC — блокирует `alg:none`-атаку (`jwt.go:66-68`).
-- Анти-enumeration на login: одинаковый `ErrInvalidCredentials` для «user not found» и «wrong password».
+- Авторизация — непрозрачный токен (`backend/internal/pkg/token`): 32 байта crypto/rand → base64url (43 символа); в БД только SHA-256 верификатор (`NetCert/token-v1`) и user_id (`NetCert/user-id/v1`, hex). Серверного секрета нет.
+- Верификация строгая: ровно один `Authorization: Bearer <token>`, base64url strict, 32 байта канонически; сравнение верификатора — `subtle.ConstantTimeCompare`; любая ошибка → `401 {"error":"UNAUTHORIZED"}` без раскрытия причин. Токен никогда не логируется (логгер пишет только метод+path).
 - WS endpoints (`/ws/*`) — под `authMw.AuthenticateWS` (Bearer header или `?token=` query param). **TODO §3: проверка владельца сабмишена в ssh_proxy.handleTerminal.**
 - Структурированный лог: `slog` JSON в stdout.
 
@@ -132,9 +131,9 @@ Sentinel-ошибки (`backend/internal/domain/errors.go`):
 - `frontend/lib/` — `api.ts` (fetch-обёртка), `auth-context.tsx`, `i18n/`, `with-auth.tsx`, `topology/`, `utils.ts`, `motion.ts`
 - Проксирование `/api/* → backend:8080/api/v1/*` через `next.config.ts rewrites` (исключает CORS)
 - `/ws/* → backend/ws/*` также через rewrite
-- Auth: `access_token` в `localStorage`, ручной `fetch`+`useState/useEffect` через `lib/api.ts`
+- Auth: токен в `localStorage` под ключом `netcert_token` (`lib/auth-token.ts`), ручной `fetch`+`useState/useEffect` через `lib/api.ts`; экран — единый `/auth` (ввести/создать токен)
   - **TODO §7.2:** мигрировать на TanStack Query (`useQuery`/`useMutation`)
-- `AuthContext` оборачивает профиль; `withAuth` HOC редиректит неавторизованных → `/auth/login`
+- `AuthContext` оборачивает профиль; `withAuth` HOC редиректит неавторизованных → `/auth`
 - i18n: кастомный context (`lib/i18n/context.tsx`), локализированы `/study` и `/dashboard`. **Правило:** при добавлении i18n-ключа — добавить в оба `en.ts` и `ru.ts`.
 - **Все 10 страниц сейчас `'use client'`** — 0 Server Components. **TODO §7.5:** перевести read-only (landing, `/exams` catalog, `/study`) на RSC.
 
@@ -144,18 +143,14 @@ Sentinel-ошибки (`backend/internal/domain/errors.go`):
 
 ### Public
 - `GET /health` → `{"status":"ok","version":"1.0.0"}`
-- `POST /api/v1/auth/register` — body `{email, password, display_name}` → `{user, access_token, expires_in}`
-- `POST /api/v1/auth/login` — body `{email, password}` → `{user, access_token, expires_in}`
+- `POST /api/v1/auth/tokens` — выпускает токен без авторизации → `201 {token, user_id}` (rate-limit 10/мин через Redis); токен показывается один раз
 - `GET /api/v1/tracks` — список треков
 - `GET /api/v1/tracks/{slug}` — детали трека
 - `GET /api/v1/tracks/{slug}/exams` — экзамены трека
 - `GET /api/v1/sandbox/status` — health sandbox
 
-### Protected (JWT Bearer)
-- `GET /api/v1/users/me` — профиль
-- `PATCH /api/v1/users/me` — `{display_name?, avatar_url?}`
-- `PUT /api/v1/users/me/preferences` — `{language?, theme?, notifications?}`
-- `PUT /api/v1/users/me/email` — `{email}`
+### Protected (Bearer-токен)
+- `GET /api/v1/auth/me` — `{user_id}` по предъявленному токену
 - `GET /api/v1/exams/{examId}` — детали экзамена
 - `GET /api/v1/exams/{examId}/questions?lang=` — вопросы экзамена
 - `POST /api/v1/attempts` — `{exam_id, mode: exam|practice|timed, question_count?}` → Attempt
@@ -240,7 +235,7 @@ Sentinel-ошибки (`backend/internal/domain/errors.go`):
 - Tailwind v4: `@theme` в `globals.css`, dark mode через `next-themes` (`attribute="class"`, `defaultTheme="dark"`)
 - Карточки: `BentoCard` из `components/ui/card.tsx`
 - Layout-обёртка: `PageShell` + `PageHeader` из `components/layout/page-shell.tsx`
-- Auth-защита страницы: либо `withAuth` HOC, либо ручная проверка `useAuth()` + `router.push("/auth/login")` в useEffect
+- Auth-защита страницы: либо `withAuth` HOC, либо ручная проверка `useAuth()` + `router.push("/auth")` в useEffect
 - API-вызовы: через `lib/api.ts` (`authApi`, `tracksApi`, `examsApi`, `attemptsApi`, `explanationsApi`, `labsApi`, `quickLabsApi`, `studyProgressApi`)
 - WebSocket (`/ws/...`): передавать `?token=${localStorage.getItem("access_token")}` в URL
 
@@ -307,8 +302,7 @@ cd frontend && npm ci && npm run dev
 | URL | Description |
 |-----|-------------|
 | `http://localhost:3000` | Landing page |
-| `http://localhost:3000/auth/register` | Sign up |
-| `http://localhost:3000/auth/login` | Sign in |
+| `http://localhost:3000/auth` | Token sign-in / create token |
 | `http://localhost:3000/dashboard` | Dashboard |
 | `http://localhost:3000/exams` | Exam catalog |
 | `http://localhost:8080/health` | API health check |
