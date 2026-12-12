@@ -74,6 +74,11 @@ export const en = {
     trackAut: "DevOps & Automation",
     trackAutDesc: "PyEZ, Ansible, NETCONF, and automation",
     trackCcna: "Cisco CCNA",
+    specItem: "Item",
+    specName: "Track",
+    specDescription: "Description",
+    specStatus: "Status",
+    specIndex: "Certification index",
     trackCcnaDesc: "Cisco certified network associate and beyond",
   },
 

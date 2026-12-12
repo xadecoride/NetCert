@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Golos_Text, JetBrains_Mono } from "next/font/google";
 
-const plexSans = IBM_Plex_Sans({
+const golos = Golos_Text({
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-sans",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-golos",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
+const jbMono = JetBrains_Mono({
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-mono",
+  weight: ["400", "500", "700"],
+  variable: "--font-jbmono",
   display: "swap",
 });
 import { ThemeProvider } from "next-themes";
@@ -34,14 +34,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${plexMono.variable} dark`}
+      className={`${golos.variable} ${jbMono.variable} dark`}
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <AuthProvider>
             <I18nProvider>
-              <div className="noise-overlay" aria-hidden="true" />
               <Header />
               <main className="min-h-[calc(100dvh-4rem)]">{children}</main>
               <MobileNav />

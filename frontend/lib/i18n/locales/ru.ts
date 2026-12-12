@@ -74,6 +74,11 @@ export const ru: Record<string, any> = {
     trackAut: "DevOps & Automation",
     trackAutDesc: "PyEZ, Ansible, NETCONF и автоматизация",
     trackCcna: "Cisco CCNA",
+    specItem: "Позиция",
+    specName: "Направление",
+    specDescription: "Описание",
+    specStatus: "Статус",
+    specIndex: "Указатель сертификаций",
     trackCcnaDesc: "Сертификация Cisco и выше",
   },
 

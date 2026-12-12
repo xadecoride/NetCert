@@ -2,33 +2,30 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
+/* Бейджи v2 — пластины спецификации: квадратные, без pill-стекла. */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors",
+  "inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-xs font-semibold transition-colors",
   {
     variants: {
       variant: {
-        // Emerald-tinted — the primary brand look
         default:
-          "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-        // Neutral
+          "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
         secondary:
-          "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+          "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
         outline:
-          "border border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400",
-        // Semantic
+          "border-zinc-400 text-zinc-600 dark:border-zinc-500 dark:text-zinc-400",
         success:
-          "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          "border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950 dark:text-emerald-300",
         warning:
-          "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+          "border-amber-500/50 bg-amber-50 text-amber-700 dark:border-amber-500/40 dark:bg-amber-950 dark:text-amber-300",
         danger:
-          "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+          "border-red-500/50 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-950 dark:text-red-300",
         info:
-          "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300",
-        // Brand
+          "border-cyan-500/50 bg-cyan-50 text-cyan-700 dark:border-cyan-500/40 dark:bg-cyan-950 dark:text-cyan-300",
         juniper:
-          "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          "border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950 dark:text-emerald-300",
         cisco:
-          "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
+          "border-cyan-600/40 bg-cyan-50 text-cyan-700 dark:border-cyan-500/40 dark:bg-cyan-950 dark:text-cyan-300",
       },
     },
     defaultVariants: {

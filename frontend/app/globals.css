@@ -5,121 +5,114 @@
 /* Refresh 2026-07: dark-first, emerald primary + cyan secondary accent */
 
 @theme {
-  /* ── Операторская палитра (см. docs/design-brief.md) ──────────
-     Имена emerald/cyan/zinc сохранены как legacy-алиасы существующих
-     классов по всему приложению, но значения — новая система:
-     Rack Ink / Panel Graphite / Signal Amber / Link Cyan. */
+  /* ── Дизайн-система v2 «Чертёж» (docs/design-brief.md) ───────
+     Имена emerald/cyan/zinc — legacy-алиасы классов по приложению;
+     значения: Drawing Blue, Signal Teal, blueprint/paper ink-шкала. */
 
-  /* Signal Amber — главный акцент (ламповый янтарь, не кислотная зелень) */
-  --color-emerald-50: #fbf3df;
-  --color-emerald-100: #f7e7be;
-  --color-emerald-200: #f0cf85;
-  --color-emerald-300: #e9b954;
-  --color-emerald-400: #e8a33d;
-  --color-emerald-500: #c07f16;
-  --color-emerald-600: #a96f0e;
-  --color-emerald-700: #8a5a0a;
-  --color-emerald-800: #6d4708;
-  --color-emerald-900: #4f3406;
+  /* Drawing Blue — главный акцент */
+  --color-emerald-50: #eaf2fb;
+  --color-emerald-100: #d3e5f7;
+  --color-emerald-200: #a9cff0;
+  --color-emerald-300: #7ab3e6;
+  --color-emerald-400: #4a90d9;
+  --color-emerald-500: #2470b8;
+  --color-emerald-600: #1b5a94;
+  --color-emerald-700: #154a7a;
+  --color-emerald-800: #113a61;
+  --color-emerald-900: #0e2e4d;
 
-  /* Link Cyan — ссылки, info, трафик на топологиях */
-  --color-cyan-50: #eef8fc;
-  --color-cyan-100: #d8eff8;
-  --color-cyan-200: #aee0f2;
-  --color-cyan-300: #7ccbe9;
-  --color-cyan-400: #38a9d8;
-  --color-cyan-500: #0e8fc0;
-  --color-cyan-600: #0b76a3;
-  --color-cyan-700: #095d82;
-  --color-cyan-800: #074863;
-  --color-cyan-900: #053344;
+  /* Signal Teal — вторичный акцент (ссылки, данные) */
+  --color-cyan-50: #e9f6f8;
+  --color-cyan-100: #cdeef2;
+  --color-cyan-200: #9ad9e4;
+  --color-cyan-300: #5fbcd0;
+  --color-cyan-400: #35a9be;
+  --color-cyan-500: #12879b;
+  --color-cyan-600: #0e6e80;
+  --color-cyan-700: #0b5766;
+  --color-cyan-800: #08434f;
+  --color-cyan-900: #063039;
 
-  /* Нейтрали — blue-graphite шкала: светлые тона = бумага-схема,
-     тёмные = Rack Ink / Panel Graphite. Одна шкала обслуживает обе темы. */
-  --color-zinc-50: #edf2f7;
-  --color-zinc-100: #e2eaf2;
-  --color-zinc-200: #c9d6e4;
-  --color-zinc-300: #a9bfd4;
-  --color-zinc-400: #7e93ab;
-  --color-zinc-500: #5d7189;
-  --color-zinc-600: #43566d;
-  --color-zinc-700: #2f4159;
-  --color-zinc-800: #26344a;
-  --color-zinc-900: #182231;
-  --color-zinc-950: #101722;
+  /* Blueprint ink / paper — одна шкала на обе темы */
+  --color-zinc-50: #eef2f7;
+  --color-zinc-100: #e3eaf2;
+  --color-zinc-200: #c3d2e4;
+  --color-zinc-300: #9fb4cc;
+  --color-zinc-400: #6e87a3;
+  --color-zinc-500: #4a6584;
+  --color-zinc-600: #33506f;
+  --color-zinc-700: #274e78;
+  --color-zinc-800: #1d4066;
+  --color-zinc-900: #14304f;
+  --color-zinc-950: #102a47;
 
-  /* Семантика: статусные лампы ok/warn/err */
-  --color-success: #1e9e63;
-  --color-warning: #c07f16;
-  --color-danger: #d9483b;
-  --color-info: #0e8fc0;
-  --color-accent: #0e8fc0;
-  --color-accent-foreground: #eef8fc;
+  /* Семантика */
+  --color-success: #177a4c;
+  --color-warning: #b97a12;
+  --color-danger: #c0392b;
+  --color-info: #1d5fa8;
+  --color-accent: #12879b;
+  --color-accent-foreground: #e9f6f8;
 
-  /* Типографика: IBM Plex Sans (body/display) + IBM Plex Mono (данные/CLI).
-     Обе семьи с кириллицей — обязательно для ru/en. */
-  --font-sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", "JetBrains Mono", monospace;
-  --font-display: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  /* Типографика: Golos Text (display/body) + JetBrains Mono (данные) */
+  --font-sans: var(--font-golos), "Golos Text", system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), "JetBrains Mono", monospace;
+  --font-display: var(--font-golos), "Golos Text", system-ui, sans-serif;
   --font-family-sans: var(--font-sans);
   --font-family-mono: var(--font-mono);
   --font-family-display: var(--font-display);
 
-  /* Display typography */
-  --text-display-xl: clamp(3rem, 7vw, 6rem);
-  --text-display-lg: clamp(2.25rem, 4.5vw, 4rem);
+  --text-display-xl: clamp(2.75rem, 6vw, 5.5rem);
+  --text-display-lg: clamp(2rem, 4vw, 3.5rem);
 
-  /* Радиусы по иерархии: панели уже, карточки мягче, pill — только статус-лампы */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  /* Радиусы чертежа: листы почти прямые, pill — только LED */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
 
-  /* Тени: без неоновых glow — приборная панель, а не SaaS-витрина */
-  --shadow-xs: 0 1px 2px rgba(16, 23, 34, 0.06);
-  --shadow-sm: 0 2px 8px -2px rgba(16, 23, 34, 0.08);
-  --shadow-diffuse: 0 12px 32px -12px rgba(16, 23, 34, 0.12);
-  --shadow-diffuse-lg: 0 20px 48px -16px rgba(16, 23, 34, 0.16);
-  --shadow-glow-emerald: 0 4px 16px -6px rgba(192, 127, 22, 0.45);
-  --shadow-glow-emerald-soft: 0 2px 10px -4px rgba(192, 127, 22, 0.35);
-  --shadow-glow-cyan: 0 4px 16px -6px rgba(14, 143, 192, 0.4);
-  --shadow-glow-cyan-soft: 0 2px 10px -4px rgba(14, 143, 192, 0.3);
+  --shadow-xs: 0 1px 0 rgba(20, 48, 79, 0.10);
+  --shadow-sm: 0 1px 2px rgba(20, 48, 79, 0.12);
+  --shadow-diffuse: 0 2px 0 rgba(20, 48, 79, 0.10);
+  --shadow-diffuse-lg: 0 3px 0 rgba(20, 48, 79, 0.12);
+  --shadow-glow-emerald: 2px 2px 0 rgba(20, 48, 79, 0.18);
+  --shadow-glow-emerald-soft: 1px 1px 0 rgba(20, 48, 79, 0.14);
+  --shadow-glow-cyan: 2px 2px 0 rgba(14, 110, 128, 0.20);
+  --shadow-glow-cyan-soft: 1px 1px 0 rgba(14, 110, 128, 0.16);
 
-  /* Z-index scale */
   --z-dropdown: 10;
   --z-sticky: 40;
   --z-overlay: 50;
   --z-toast: 60;
   --z-noise: 9999;
 
-  /* Container */
   --container-page: 1400px;
 
-  /* SVG topology palette (light defaults) */
-  --svg-bg: #edf2f7;
-  --svg-device-router: #182231;
-  --svg-device-switch: #2f4159;
-  --svg-line-active: #c07f16;
-  --svg-line-accent: #0e8fc0;
-  --svg-line-down: #d9483b;
-  --svg-line-warning: #c07f16;
-  --svg-text: #182231;
-  --svg-text-secondary: #5d7189;
+  /* SVG topology palette (light = бумажный лист) */
+  --svg-bg: #eef2f7;
+  --svg-device-router: #14304f;
+  --svg-device-switch: #33506f;
+  --svg-line-active: #1d5fa8;
+  --svg-line-accent: #12879b;
+  --svg-line-down: #c0392b;
+  --svg-line-warning: #b97a12;
+  --svg-text: #14304f;
+  --svg-text-secondary: #4a6584;
 }
 
 /* Dark-mode SVG topology palette — keyed off the `.dark` class so the
    theme toggle in the header actually switches these tokens. */
 .dark {
-  --svg-bg: #101722;
-  --svg-device-router: #e2eaf2;
-  --svg-device-switch: #a9bfd4;
-  --svg-line-active: #f2b544;
-  --svg-line-accent: #38a9d8;
-  --svg-line-down: #f07a6b;
+  --svg-bg: #102a47;
+  --svg-device-router: #eaf2fb;
+  --svg-device-switch: #9fb4cc;
+  --svg-line-active: #7ab3e6;
+  --svg-line-accent: #5fbcd0;
+  --svg-line-down: #f0806d;
   --svg-line-warning: #f2b544;
-  --svg-text: #e2eaf2;
-  --svg-text-secondary: #7e93ab;
+  --svg-text: #eaf2fb;
+  --svg-text-secondary: #9fb4cc;
 }
 
 /* ── Base ───────────────────────────────────────────────────── */
@@ -148,15 +141,6 @@ body {
   color: var(--color-zinc-100);
 }
 
-/* ── Noise overlay ─────────────────────────────────────────── */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-noise);
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-}
 
 /* ── Kinetic marquee ───────────────────────────────────────── */
 @keyframes marquee {
@@ -185,82 +169,82 @@ body {
   box-shadow: var(--shadow-glow-cyan-soft);
 }
 
-/* ── Glass Components ─────────────────────────────────────── */
-/* NOTE: dark variants use `.dark` (not prefers-color-scheme) so the theme
-   toggle actually flips these surfaces. */
-.glass-panel {
-  background-color: rgba(247, 250, 252, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #c9d6e4;
-  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
+/* ── Sheet components (v2) ──────────────────────────────────── */
+/* Лист/панель чертежа: рамка + внутренняя вторая линия, без стекла и теней.
+   Старые имена .glass-*/.bento-* сохранены как алиасы для страниц,
+   которые ещё не переписаны вручную. */
+.sheet-frame {
+  background-color: #f7fafc;
+  border: 1px solid #9fb4cc;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 3px #f7fafc,
+    inset 0 0 0 4px rgba(29, 95, 168, 0.28),
+    2px 2px 0 rgba(20, 48, 79, 0.10);
 }
 
-.dark .glass-panel {
-  background-color: rgba(24, 34, 49, 0.88);
-  border-color: #2a3a52;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+.dark .sheet-frame {
+  background-color: #16324f;
+  border-color: #2e5f8f;
+  box-shadow:
+    inset 0 0 0 3px #16324f,
+    inset 0 0 0 4px rgba(122, 179, 230, 0.30),
+    2px 2px 0 rgba(0, 0, 0, 0.30);
 }
 
-/* Glass card with refraction */
-.glass-card {
-  background-color: rgba(247, 250, 252, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #c9d6e4;
-  border-radius: var(--radius-xl);
-  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
-  transition: border-color 0.2s ease;
+.glass-panel, .glass-card, .bento-card { /* алиасы v1 -> sheet-frame */
+  background-color: #f7fafc;
+  border: 1px solid #9fb4cc;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 3px #f7fafc,
+    inset 0 0 0 4px rgba(29, 95, 168, 0.28),
+    2px 2px 0 rgba(20, 48, 79, 0.10);
 }
 
-.dark .glass-card {
-  background-color: rgba(24, 34, 49, 0.88);
-  border-color: #2a3a52;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+.dark .glass-panel, .dark .glass-card, .dark .bento-card {
+  background-color: #16324f;
+  border-color: #2e5f8f;
+  box-shadow:
+    inset 0 0 0 3px #16324f,
+    inset 0 0 0 4px rgba(122, 179, 230, 0.30),
+    2px 2px 0 rgba(0, 0, 0, 0.30);
 }
 
-/* Bento grid */
-.bento-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+.bento-card { padding: 1.5rem; }
+.bento-card:hover { border-color: var(--color-emerald-500); }
+.dark .bento-card:hover { border-color: var(--color-emerald-400); }
+
+/* Поле основной надписи (title block) */
+.tb-field {
+  border: 1px solid #9fb4cc;
+  padding: 0.375rem 0.75rem;
+}
+.dark .tb-field { border-color: #2e5f8f; }
+
+/* Пунктирная линия отреза (токен/чек) */
+.cut-line {
+  border-top: 2px dashed #9fb4cc;
+}
+.dark .cut-line { border-top-color: #2e5f8f; }
+
+/* Линия с засечками (размерная линия прогресса) */
+.dimension-line {
+  height: 6px;
+  background:
+    linear-gradient(to right, currentColor 0 2px, transparent 2px) 0 0 / 12px 100% no-repeat,
+    linear-gradient(to right, currentColor 0 2px, transparent 2px) 100% 0 / 12px 100% no-repeat,
+    linear-gradient(to bottom, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px));
 }
 
-@media (min-width: 640px) {
-  .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .bento-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.bento-card {
-  background-color: rgba(247, 250, 252, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #c9d6e4;
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
-  transition: border-color 0.2s ease;
-}
-
-.dark .bento-card {
-  background-color: rgba(24, 34, 49, 0.88);
-  border-color: #2a3a52;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-.bento-card:hover {
-  border-color: var(--color-emerald-400);
-}
-
-.dark .bento-card:hover {
-  border-color: var(--color-emerald-500);
+/* Штамп подтверждения/возврата */
+.stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  padding: 0.125rem 0.5rem;
+  transform: rotate(-2deg);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
 }
 
 /* ── Exam Mode ────────────────────────────────────────────── */
@@ -282,10 +266,10 @@ body {
   font-family: var(--font-family-mono);
   font-size: 0.875rem;
   background-color: var(--color-zinc-900);
-  color: var(--color-emerald-500);
+  color: #7ab3e6;
   padding: 1rem;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-zinc-800);
+  border-radius: var(--radius-sm);
+  border: 1px solid #2e5f8f;
 }
 
 /* ── Scrollbar ────────────────────────────────────────────── */
@@ -396,4 +380,9 @@ body {
 ::selection {
   background: var(--color-emerald-500);
   color: #fff;
+}
+
+@keyframes button-loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
