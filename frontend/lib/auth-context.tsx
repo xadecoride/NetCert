@@ -2,37 +2,24 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { authApi } from "@/lib/api";
+import { getToken, setToken, clearToken } from "@/lib/auth-token";
 
-interface UserPreferences {
-  language?: string;
-  theme?: string;
-  notifications?: {
-    exam_reminders?: boolean;
-    weekly_report?: boolean;
-    new_questions?: boolean;
-    marketing?: boolean;
-  };
-}
-
+/** Пользователь в токенной модели — только производный идентификатор. */
 interface User {
   id: string;
-  email: string;
-  display_name: string;
-  role: string;
-  total_xp: number;
-  streak_days: number;
-  preferences?: UserPreferences;
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
+  /** Ввести существующий токен: сохранить и проверить вызовом /auth/me. */
+  loginWithToken: (token: string) => Promise<void>;
+  /** Выпустить новый токен на сервере (ещё не сохранять — показать пользователю один раз). */
+  createToken: () => Promise<{ token: string; user_id: string }>;
+  /** Сохранить свежевыпущенный токен и войти под ним. */
+  adoptToken: (token: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
-  updateProfile: (data: { display_name?: string; avatar_url?: string | null }) => Promise<void>;
-  updatePreferences: (data: Record<string, any>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -44,9 +31,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchProfile = useCallback(async () => {
     try {
       const profile = await authApi.getProfile();
-      setUser(profile);
+      setUser({ id: profile.user_id });
     } catch {
-      localStorage.removeItem("access_token");
+      clearToken();
       setUser(null);
     } finally {
       setLoading(false);
@@ -54,44 +41,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    if (token) {
+    if (getToken()) {
       fetchProfile();
     } else {
       setLoading(false);
     }
   }, [fetchProfile]);
 
-  const login = async (email: string, password: string) => {
-    const response = await authApi.login({ email, password });
-    localStorage.setItem("access_token", response.access_token);
-    setUser(response.user);
+  const loginWithToken = async (token: string) => {
+    setToken(token);
+    try {
+      const profile = await authApi.getProfile();
+      setUser({ id: profile.user_id });
+    } catch (err) {
+      clearToken();
+      setUser(null);
+      throw err;
+    }
   };
 
-  const register = async (email: string, password: string, displayName: string) => {
-    const response = await authApi.register({ email, password, display_name: displayName });
-    localStorage.setItem("access_token", response.access_token);
-    setUser(response.user);
+  const createToken = async () => authApi.createToken();
+
+  const adoptToken = async (token: string) => {
+    setToken(token);
+    const profile = await authApi.getProfile();
+    setUser({ id: profile.user_id });
   };
 
   const logout = () => {
-    localStorage.removeItem("access_token");
+    clearToken();
     setUser(null);
-  };
-
-  const updateProfile = async (data: { display_name?: string; avatar_url?: string | null }) => {
-    const updated = await authApi.updateProfile(data);
-    setUser(updated);
-  };
-
-  const updatePreferences = async (data: Record<string, any>) => {
-    const updated = await authApi.updatePreferences(data);
-    setUser(updated);
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, isAuthenticated: !!user, updateProfile, updatePreferences }}
+      value={{ user, loading, loginWithToken, createToken, adoptToken, logout, isAuthenticated: !!user }}
     >
       {children}
     </AuthContext.Provider>

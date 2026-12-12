@@ -25,7 +25,6 @@ export const ConnectorEdge = memo(function ConnectorEdge({
 }: EdgeProps<Edge<ConnectorEdgeData, "connector">>) {
   const status: LinkStatus = data?.status ?? "up";
   const color = statusColor(status);
-  const isActive = status === "up" || status === "traffic";
   const isDown = status === "down";
   const isTraffic = status === "traffic";
 

@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "@/lib/i18n/context";
 import { explanationsApi } from "@/lib/api";
 import { Spinner } from "@/components/ui/spinner";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   CaretDown,
@@ -81,7 +80,6 @@ export default function ExplanationPanel({
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [expandedAll, setExpandedAll] = useState(false);
   const sessionStartRef = useRef(Date.now());
-  const sessionIdRef = useRef(crypto.randomUUID());
 
   // Load explanation on mount
   useEffect(() => {

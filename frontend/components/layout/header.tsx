@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
@@ -25,9 +25,11 @@ import {
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
+  const handleLogout = () => { logout(); router.push("/auth"); };
   const { t, locale, setLocale } = useTranslation();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -124,23 +126,23 @@ export function Header() {
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800">
                   <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
                     <span className="text-[10px] font-bold text-white">
-                      {user.display_name?.charAt(0) || "U"}
+                      {user.id.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-sm text-zinc-600 dark:text-zinc-300">
-                    {user.display_name?.split(" ")[0]}
+                  <span className="font-mono text-sm text-zinc-600 dark:text-zinc-300">
+                    {user.id.slice(0, 8)}…
                   </span>
                 </div>
-                <Button variant="ghost" size="icon" onClick={logout} aria-label="Sign out">
+                <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Sign out">
                   <SignOut className="h-4 w-4" weight="regular" />
                 </Button>
               </div>
             ) : (
               <div className="hidden md:flex items-center gap-2 ml-2">
-                <Link href="/auth/login">
+                <Link href="/auth">
                   <Button variant="ghost" size="sm">{t("nav.signIn")}</Button>
                 </Link>
-                <Link href="/auth/register">
+                <Link href="/auth">
                   <Button variant="primary" size="sm">{t("nav.getStarted")}</Button>
                 </Link>
               </div>
@@ -214,7 +216,7 @@ export function Header() {
               </div>
               {user ? (
                 <button
-                  onClick={() => { logout(); setMobileMenuOpen(false); }}
+                  onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors"
                 >
                   <SignOut className="h-4 w-4" weight="regular" />
@@ -224,13 +226,13 @@ export function Header() {
                 <>
                   <div className="border-t border-zinc-200 dark:border-zinc-800 my-2" />
                   <Link
-                    href="/auth/login"
+                    href="/auth"
                     onClick={() => setMobileMenuOpen(false)}
                     className="px-3 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     {t("nav.signIn")}
                   </Link>
-                  <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)} className="px-3">
+                  <Link href="/auth" onClick={() => setMobileMenuOpen(false)} className="px-3">
                     <Button variant="primary" size="sm" className="w-full">
                       {t("nav.getStarted")}
                     </Button>

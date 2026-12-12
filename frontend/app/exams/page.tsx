@@ -25,7 +25,6 @@ import {
   CaretRight,
   MagnifyingGlass,
   Funnel,
-  CheckCircle,
   X,
 } from "@phosphor-icons/react";
 import { Spinner } from "@/components/ui/spinner";
@@ -82,7 +81,7 @@ function ExamsPage() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push("/auth/login");
+      router.push("/auth");
       return;
     }
     loadData();

@@ -83,8 +83,7 @@ function RouterSvg({ data }: { data: DeviceNodeData }) {
 }
 
 // ─── Switch Icon ───
-function SwitchSvg({ data }: { data: DeviceNodeData }) {
-  const color = statusColor(data.status);
+function SwitchSvg({ data: _data }: { data: DeviceNodeData }) {
   return (
     <svg viewBox="0 0 64 48" width="36" height="28" fill="none">
       <rect x="6" y="10" width="52" height="24" rx="3" fill="var(--svg-device-switch, #64748b)" opacity={0.85} />
@@ -111,7 +110,7 @@ function SwitchSvg({ data }: { data: DeviceNodeData }) {
 }
 
 // ─── Firewall Icon ───
-function FirewallSvg({ data }: { data: DeviceNodeData }) {
+function FirewallSvg({ data: _data }: { data: DeviceNodeData }) {
   return (
     <svg viewBox="0 0 64 56" width="32" height="30" fill="none">
       <rect x="10" y="14" width="44" height="28" rx="4" fill="var(--svg-device-firewall, #dc2626)" opacity={0.85} />

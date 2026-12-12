@@ -5,77 +5,86 @@
 /* Refresh 2026-07: dark-first, emerald primary + cyan secondary accent */
 
 @theme {
-  /* Primary accent — Emerald (not purple/AI blue) */
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-200: #a7f3d0;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-700: #047857;
-  --color-emerald-800: #065f46;
-  --color-emerald-900: #064e3b;
+  /* ── Операторская палитра (см. docs/design-brief.md) ──────────
+     Имена emerald/cyan/zinc сохранены как legacy-алиасы существующих
+     классов по всему приложению, но значения — новая система:
+     Rack Ink / Panel Graphite / Signal Amber / Link Cyan. */
 
-  /* Secondary accent — Cyan/Teal (links, highlights, topology traffic) */
-  --color-cyan-50: #ecfeff;
-  --color-cyan-100: #cffafe;
-  --color-cyan-200: #a5f3fc;
-  --color-cyan-300: #67e8f9;
-  --color-cyan-400: #22d3ee;
-  --color-cyan-500: #06b6d4;
-  --color-cyan-600: #0891b2;
-  --color-cyan-700: #0e7490;
-  --color-cyan-800: #155e75;
-  --color-cyan-900: #164e63;
+  /* Signal Amber — главный акцент (ламповый янтарь, не кислотная зелень) */
+  --color-emerald-50: #fbf3df;
+  --color-emerald-100: #f7e7be;
+  --color-emerald-200: #f0cf85;
+  --color-emerald-300: #e9b954;
+  --color-emerald-400: #e8a33d;
+  --color-emerald-500: #c07f16;
+  --color-emerald-600: #a96f0e;
+  --color-emerald-700: #8a5a0a;
+  --color-emerald-800: #6d4708;
+  --color-emerald-900: #4f3406;
 
-  /* Neutral — Zinc (no warm/cool gray fluctuations) */
-  --color-zinc-50: #fafafa;
-  --color-zinc-100: #f4f4f5;
-  --color-zinc-200: #e4e4e7;
-  --color-zinc-300: #d4d4d8;
-  --color-zinc-400: #a1a1aa;
-  --color-zinc-500: #71717a;
-  --color-zinc-600: #52525b;
-  --color-zinc-700: #3f3f46;
-  --color-zinc-800: #27272a;
-  --color-zinc-900: #18181b;
-  --color-zinc-950: #09090b;
+  /* Link Cyan — ссылки, info, трафик на топологиях */
+  --color-cyan-50: #eef8fc;
+  --color-cyan-100: #d8eff8;
+  --color-cyan-200: #aee0f2;
+  --color-cyan-300: #7ccbe9;
+  --color-cyan-400: #38a9d8;
+  --color-cyan-500: #0e8fc0;
+  --color-cyan-600: #0b76a3;
+  --color-cyan-700: #095d82;
+  --color-cyan-800: #074863;
+  --color-cyan-900: #053344;
 
-  /* Semantic */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-  --color-info: #3b82f6;
-  --color-accent: #06b6d4;
-  --color-accent-foreground: #ecfeff;
+  /* Нейтрали — blue-graphite шкала: светлые тона = бумага-схема,
+     тёмные = Rack Ink / Panel Graphite. Одна шкала обслуживает обе темы. */
+  --color-zinc-50: #edf2f7;
+  --color-zinc-100: #e2eaf2;
+  --color-zinc-200: #c9d6e4;
+  --color-zinc-300: #a9bfd4;
+  --color-zinc-400: #7e93ab;
+  --color-zinc-500: #5d7189;
+  --color-zinc-600: #43566d;
+  --color-zinc-700: #2f4159;
+  --color-zinc-800: #26344a;
+  --color-zinc-900: #182231;
+  --color-zinc-950: #101722;
 
-  /* Fonts */
-  --font-family-sans: 'Geist', system-ui, -apple-system, sans-serif;
-  --font-family-mono: 'Geist Mono', 'JetBrains Mono', 'Fira Code', monospace;
-  --font-family-display: 'Geist', 'Space Grotesk', system-ui, sans-serif;
+  /* Семантика: статусные лампы ok/warn/err */
+  --color-success: #1e9e63;
+  --color-warning: #c07f16;
+  --color-danger: #d9483b;
+  --color-info: #0e8fc0;
+  --color-accent: #0e8fc0;
+  --color-accent-foreground: #eef8fc;
+
+  /* Типографика: IBM Plex Sans (body/display) + IBM Plex Mono (данные/CLI).
+     Обе семьи с кириллицей — обязательно для ru/en. */
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", "JetBrains Mono", monospace;
+  --font-display: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-family-sans: var(--font-sans);
+  --font-family-mono: var(--font-mono);
+  --font-family-display: var(--font-display);
 
   /* Display typography */
-  --text-display-xl: clamp(3.5rem, 8vw, 7rem);
-  --text-display-lg: clamp(2.5rem, 5vw, 4.5rem);
+  --text-display-xl: clamp(3rem, 7vw, 6rem);
+  --text-display-lg: clamp(2.25rem, 4.5vw, 4rem);
 
-  /* Radius scale */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
+  /* Радиусы по иерархии: панели уже, карточки мягче, pill — только статус-лампы */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 
-  /* Shadow scale (replaces fragmented shadow-* usage) */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.06);
-  --shadow-diffuse: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
-  --shadow-diffuse-lg: 0 30px 60px -20px rgba(0, 0, 0, 0.08);
-  --shadow-glow-emerald: 0 0 40px -10px rgba(16, 185, 129, 0.4);
-  --shadow-glow-emerald-soft: 0 0 60px -20px rgba(16, 185, 129, 0.25);
-  --shadow-glow-cyan: 0 0 40px -10px rgba(6, 182, 212, 0.4);
-  --shadow-glow-cyan-soft: 0 0 60px -20px rgba(6, 182, 212, 0.25);
+  /* Тени: без неоновых glow — приборная панель, а не SaaS-витрина */
+  --shadow-xs: 0 1px 2px rgba(16, 23, 34, 0.06);
+  --shadow-sm: 0 2px 8px -2px rgba(16, 23, 34, 0.08);
+  --shadow-diffuse: 0 12px 32px -12px rgba(16, 23, 34, 0.12);
+  --shadow-diffuse-lg: 0 20px 48px -16px rgba(16, 23, 34, 0.16);
+  --shadow-glow-emerald: 0 4px 16px -6px rgba(192, 127, 22, 0.45);
+  --shadow-glow-emerald-soft: 0 2px 10px -4px rgba(192, 127, 22, 0.35);
+  --shadow-glow-cyan: 0 4px 16px -6px rgba(14, 143, 192, 0.4);
+  --shadow-glow-cyan-soft: 0 2px 10px -4px rgba(14, 143, 192, 0.3);
 
   /* Z-index scale */
   --z-dropdown: 10;
@@ -88,29 +97,29 @@
   --container-page: 1400px;
 
   /* SVG topology palette (light defaults) */
-  --svg-bg: #f4f4f5;
-  --svg-device-router: #18181b;
-  --svg-device-switch: #27272a;
-  --svg-line-active: #10b981;
-  --svg-line-accent: #06b6d4;
-  --svg-line-down: #ef4444;
-  --svg-line-warning: #f59e0b;
-  --svg-text: #18181b;
-  --svg-text-secondary: #71717a;
+  --svg-bg: #edf2f7;
+  --svg-device-router: #182231;
+  --svg-device-switch: #2f4159;
+  --svg-line-active: #c07f16;
+  --svg-line-accent: #0e8fc0;
+  --svg-line-down: #d9483b;
+  --svg-line-warning: #c07f16;
+  --svg-text: #182231;
+  --svg-text-secondary: #5d7189;
 }
 
 /* Dark-mode SVG topology palette — keyed off the `.dark` class so the
    theme toggle in the header actually switches these tokens. */
 .dark {
-  --svg-bg: #09090b;
-  --svg-device-router: #e4e4e7;
-  --svg-device-switch: #a1a1aa;
-  --svg-line-active: #34d399;
-  --svg-line-accent: #22d3ee;
-  --svg-line-down: #f87171;
-  --svg-line-warning: #fbbf24;
-  --svg-text: #f4f4f5;
-  --svg-text-secondary: #a1a1aa;
+  --svg-bg: #101722;
+  --svg-device-router: #e2eaf2;
+  --svg-device-switch: #a9bfd4;
+  --svg-line-active: #f2b544;
+  --svg-line-accent: #38a9d8;
+  --svg-line-down: #f07a6b;
+  --svg-line-warning: #f2b544;
+  --svg-text: #e2eaf2;
+  --svg-text-secondary: #7e93ab;
 }
 
 /* ── Base ───────────────────────────────────────────────────── */
@@ -180,38 +189,34 @@ body {
 /* NOTE: dark variants use `.dark` (not prefers-color-scheme) so the theme
    toggle actually flips these surfaces. */
 .glass-panel {
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background-color: rgba(247, 250, 252, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #c9d6e4;
+  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
 }
 
 .dark .glass-panel {
-  background-color: rgba(9, 9, 11, 0.7);
-  border-color: rgba(63, 63, 70, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background-color: rgba(24, 34, 49, 0.88);
+  border-color: #2a3a52;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* Glass card with refraction */
 .glass-card {
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-2xl);
-  box-shadow:
-    0 20px 40px -15px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: rgba(247, 250, 252, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #c9d6e4;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
+  transition: border-color 0.2s ease;
 }
 
 .dark .glass-card {
-  background-color: rgba(24, 24, 27, 0.7);
-  border-color: rgba(63, 63, 70, 0.5);
-  box-shadow:
-    0 20px 40px -15px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background-color: rgba(24, 34, 49, 0.88);
+  border-color: #2a3a52;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* Bento grid */
@@ -234,33 +239,28 @@ body {
 }
 
 .bento-card {
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-2xl);
+  background-color: rgba(247, 250, 252, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #c9d6e4;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
-  box-shadow:
-    0 20px 40px -15px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(16, 23, 34, 0.06);
+  transition: border-color 0.2s ease;
 }
 
 .dark .bento-card {
-  background-color: rgba(24, 24, 27, 0.7);
-  border-color: rgba(63, 63, 70, 0.5);
-  box-shadow:
-    0 20px 40px -15px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background-color: rgba(24, 34, 49, 0.88);
+  border-color: #2a3a52;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .bento-card:hover {
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
+  border-color: var(--color-emerald-400);
 }
 
 .dark .bento-card:hover {
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.4);
+  border-color: var(--color-emerald-500);
 }
 
 /* ── Exam Mode ────────────────────────────────────────────── */
@@ -322,8 +322,8 @@ body {
 
 /* ── Spot animations ──────────────────────────────────────── */
 @keyframes pulse-border {
-  0%, 100% { border-color: rgba(16, 185, 129, 0.3); }
-  50% { border-color: rgba(16, 185, 129, 0.8); }
+  0%, 100% { border-color: rgba(217, 72, 59, 0.35); }
+  50% { border-color: rgba(217, 72, 59, 0.85); }
 }
 
 .timer-warning {
@@ -383,4 +383,17 @@ body {
 }
 .link-underline:hover {
   background-size: 100% 1px;
+}
+
+/* ── Reduced motion: уважаем настройку системы ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee, .animate-traffic-flow, .skeleton-shimmer, .timer-warning {
+    animation: none;
+  }
+}
+
+::selection {
+  background: var(--color-emerald-500);
+  color: #fff;
 }

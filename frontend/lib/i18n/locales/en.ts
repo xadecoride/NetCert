@@ -104,6 +104,24 @@ export const en = {
     acceptTermsRequired: "You must accept the terms to continue",
     passwordTooShort: "Password must be at least 8 characters",
     termsError: "You must accept the terms",
+
+    tokenTitle: "Access token",
+    tokenSubtitle: "No email or password. Your token is your identity on this service.",
+    enterToken: "Enter token",
+    tokenPlaceholder: "Paste your 43-character token",
+    connect: "Connect with token",
+    createToken: "Create new token",
+    creatingToken: "Creating token...",
+    tokenWarning:
+      "Save this token now. It will not be shown again. If you lose it, access to your data cannot be restored.",
+    copyToken: "Copy",
+    downloadToken: "Download file",
+    savedToken: "I saved my token",
+    useToken: "Use this token",
+    invalidToken: "This token was not accepted. Check that you copied it fully.",
+    haveToken: "Already have a token?",
+    noTokenYet: "No token yet?",
+    backToToken: "Back to token entry",
   },
 
   // Dashboard
@@ -242,6 +260,12 @@ export const en = {
     marketing: "Marketing emails",
     accountActions: "Account Actions",
     signOut: "Sign Out",
+    access: "Access",
+    accessDesc: "Your identity is derived from your token. The service stores only a hash of it.",
+    yourId: "Your ID",
+    issueNewToken: "Issue new token",
+    newTokenWarning:
+      "A new token is a new identity: current progress will not be transferred. Save the new token before signing out.",
   },
 
   // Explanation Panel (Knowledge Base)

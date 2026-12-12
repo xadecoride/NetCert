@@ -104,6 +104,24 @@ export const ru: Record<string, any> = {
     acceptTermsRequired: "Необходимо принять условия",
     passwordTooShort: "Пароль должен быть не менее 8 символов",
     termsError: "Необходимо принять условия",
+
+    tokenTitle: "Токен доступа",
+    tokenSubtitle: "Без почты и пароля. Токен — ваш идентификатор в этом сервисе.",
+    enterToken: "Введите токен",
+    tokenPlaceholder: "Вставьте токен из 43 символов",
+    connect: "Войти по токену",
+    createToken: "Создать новый токен",
+    creatingToken: "Создание токена...",
+    tokenWarning:
+      "Сохраните этот токен сейчас. Он больше не будет показан. Если вы его потеряете, доступ к данным восстановить нельзя.",
+    copyToken: "Скопировать",
+    downloadToken: "Скачать файлом",
+    savedToken: "Я сохранил токен",
+    useToken: "Войти с этим токеном",
+    invalidToken: "Токен не принят. Проверьте, что скопировали его целиком.",
+    haveToken: "Уже есть токен?",
+    noTokenYet: "Ещё нет токена?",
+    backToToken: "К вводу токена",
   },
 
   // Dashboard
@@ -242,6 +260,12 @@ export const ru: Record<string, any> = {
     marketing: "Маркетинговые письма",
     accountActions: "Действия",
     signOut: "Выйти",
+    access: "Доступ",
+    accessDesc: "Ваш идентификатор выводится из токена. Сервис хранит только его хэш.",
+    yourId: "Ваш идентификатор",
+    issueNewToken: "Выпустить новый токен",
+    newTokenWarning:
+      "Новый токен — новый идентификатор: текущий прогресс перенесён не будет. Сохраните новый токен перед выходом.",
   },
 
   // Explanation Panel (Knowledge Base)

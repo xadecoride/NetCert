@@ -9,6 +9,7 @@ import { SectionReveal } from "@/components/motion/SectionReveal";
 import { KineticMarquee } from "@/components/motion/KineticMarquee";
 import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 import { TopologyAnimation } from "@/components/landing/TopologyAnimation";
+import { SignalTrace } from "@/components/motion/SignalTrace";
 import { useTranslation } from "@/lib/i18n/context";
 import { springTransition } from "@/lib/motion";
 import {
@@ -173,13 +174,16 @@ export default function LandingPage() {
     <div className="min-h-[100dvh]">
       {/* ─── Hero ─── */}
       <section className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
-        {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-zinc-50 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900" />
-        
-        {/* Mesh gradients — 3 large blobs for depth */}
-        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-emerald-400/10 blur-3xl dark:bg-emerald-500/10" />
-        <div className="absolute -bottom-60 -left-60 w-[400px] h-[400px] rounded-full bg-cyan-400/10 blur-3xl dark:bg-cyan-500/10" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-emerald-300/5 blur-3xl dark:bg-emerald-600/5" />
+        {/* Фон «стойки»: плоская панель + чертёжная сетка, без mesh-градиентов */}
+        <div className="absolute inset-0 bg-zinc-50 dark:bg-zinc-950" />
+        <div
+          className="absolute inset-0 opacity-[0.35] dark:opacity-[0.25]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(125,147,171,0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,147,171,0.13) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
         
         {/* Subtle vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/10 to-transparent dark:from-zinc-900/20 pointer-events-none" />
@@ -207,21 +211,22 @@ export default function LandingPage() {
               </Badge>
               <h1 className="font-[var(--font-family-display)] text-display-xl font-bold tracking-tighter leading-[0.95] text-zinc-900 dark:text-zinc-100">
                 {t("landing.title")}
-                <span className="block mt-1 text-emerald-600 dark:text-emerald-400">
+                <span className="block mt-1">
                   {t("landing.titleAccent")}
                 </span>
               </h1>
               <p className="mt-6 text-lg text-zinc-500 dark:text-zinc-400 max-w-xl leading-relaxed">
                 {t("landing.subtitle")}
               </p>
+              <SignalTrace className="mt-8 hidden w-full max-w-xl sm:block" />
               <div className="flex flex-col sm:flex-row gap-3 mt-10">
-                <Link href="/auth/register">
+                <Link href="/auth">
                   <Button variant="primary" size="xl" className="w-full sm:w-auto text-base group">
                     {t("landing.getStarted")}
                     <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" weight="bold" />
                   </Button>
                 </Link>
-                <Link href="/auth/login">
+                <Link href="/auth">
                   <Button variant="outline" size="xl" className="w-full sm:w-auto text-base">
                     {t("landing.signIn")}
                   </Button>
@@ -254,7 +259,7 @@ export default function LandingPage() {
               className="w-full lg:w-[45%] flex items-center justify-center"
             >
               <div className="relative w-full max-w-lg aspect-square">
-                <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-emerald-100/50 to-zinc-100/50 dark:from-emerald-900/10 dark:to-zinc-900/30 border border-zinc-200 dark:border-zinc-800 shadow-[var(--shadow-glow-emerald-soft)]" />
+                <div className="absolute inset-0 rounded-xl bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800" />
                 <TopologyAnimation className="relative p-6 lg:p-8" />
                 {/* floating stat chips overlay */}
                 <motion.div
@@ -434,7 +439,7 @@ export default function LandingPage() {
             viewport={{ once: true, margin: "-50px" }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
-            {tracks.map((track, index) => {
+            {tracks.map((track) => {
               const Icon = track.icon;
               return (
                 <motion.div
@@ -483,7 +488,7 @@ export default function LandingPage() {
             {t("landing.ctaSubtitle")}
           </p>
           <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/auth/register">
+            <Link href="/auth">
               <Button variant="secondary" size="xl" className="w-full sm:w-auto bg-white text-emerald-800 hover:bg-zinc-100 shadow-[0_0_40px_rgba(255,255,255,0.15)]">
                 {t("landing.getStarted")}
               </Button>

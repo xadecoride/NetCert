@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Terminal,
   Network,
@@ -144,7 +144,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
 
   const wsUrl =
     typeof window !== "undefined"
-      ? `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws/lab/${submissionId}/${activeDevice || ""}?token=${encodeURIComponent(localStorage.getItem("access_token") || "")}`
+      ? `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws/lab/${submissionId}/${activeDevice || ""}?token=${encodeURIComponent(localStorage.getItem("netcert_token") || "")}`
       : "";
 
   const toggleTask = (idx: number) => {

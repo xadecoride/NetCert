@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { Clock, CheckCircle, BookOpen, PaperPlaneTilt } from "@phosphor-icons/react";
+import { SignalTrace } from "@/components/motion/SignalTrace";
 
 interface ExamHeaderProps {
   code: string;
@@ -90,7 +91,8 @@ export function ExamHeader({
           </Button>
         </div>
       </div>
-      <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+      <SignalTrace progress={progress / 100} className="h-7 w-full" />
+      <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
         <motion.div
           className="h-full bg-emerald-500 rounded-full"
           initial={{ width: 0 }}

@@ -18,7 +18,6 @@ import {
   Key,
   BookOpen,
   CaretDown,
-  CaretRight,
   ListChecks,
   Terminal,
   Copy,
@@ -121,7 +120,7 @@ export default function QuickLabPage() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push("/auth/login");
+      router.push("/auth");
       return;
     }
     if (id) loadLab();

@@ -6,7 +6,7 @@ interface SkeletonProps {
   style?: React.CSSProperties;
 }
 
-export function Skeleton({ className, variant = "shimmer", style }: SkeletonProps) {
+export function Skeleton({ className, variant = "shimmer", style: _style }: SkeletonProps) {
   return (
     <div
       className={cn(

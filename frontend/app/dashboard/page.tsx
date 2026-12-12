@@ -31,10 +31,8 @@ import {
   Lightning,
   Target,
   Network,
-  CaretRight,
   XCircle,
   Warning,
-  Book,
   ArrowClockwise,
   Exam,
   Flask,
@@ -120,7 +118,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push("/auth/login");
+      router.push("/auth");
       return;
     }
     if (isAuthenticated) {
@@ -143,7 +141,6 @@ export default function DashboardPage() {
   }
 
   const totalAttempts = history.length;
-  const passedAttempts = history.filter((a) => a.score && a.score >= 70).length;
   const avgScore =
     totalAttempts > 0
       ? Math.round(
@@ -169,7 +166,7 @@ export default function DashboardPage() {
           <>
             {t("dashboard.welcomeBack")},{" "}
             <span className="text-emerald-500">
-              {user?.display_name?.split(" ")[0] || t("dashboard.engineer")}
+              {user?.id ? `${user.id.slice(0, 8)}…` : t("dashboard.engineer")}
             </span>
           </>
         }
@@ -195,7 +192,7 @@ export default function DashboardPage() {
           {
             icon: Lightning,
             label: t("dashboard.streakLabel"),
-            value: user?.streak_days || 0,
+            value: 0,
             suffix: "d",
             color: "text-amber-500",
             bg: "bg-amber-100 dark:bg-amber-900/20",
@@ -496,7 +493,7 @@ export default function DashboardPage() {
                   {
                     name: t("dashboard.studyStreak"),
                     icon: Lightning,
-                    done: (user?.streak_days || 0) >= 7,
+                    done: (0) >= 7,
                   },
                   {
                     name: t("dashboard.jackOfAll"),

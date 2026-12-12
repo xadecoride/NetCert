@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,7 +10,6 @@ import {
   Clock,
   ListChecks,
   Network,
-  CaretDown,
   Terminal,
   CheckCircle,
   Circle,
@@ -226,7 +225,6 @@ function TaskCard({
 function LabDetailPageContent() {
   const { t } = useTranslation();
   const params = useParams();
-  const router = useRouter();
   const labId = params.id as string;
 
   const [lab, setLab] = useState<QuickLab | null>(null);

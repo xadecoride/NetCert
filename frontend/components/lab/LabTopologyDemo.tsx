@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import InteractiveTopology from "./InteractiveTopology";
 import {
   lab01Topology,

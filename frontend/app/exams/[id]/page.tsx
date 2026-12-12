@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { useTranslation } from "@/lib/i18n/context";
 import { attemptsApi, examsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { ExamHeader } from "./components/ExamHeader";
 import { QuestionCard } from "./components/QuestionCard";
@@ -51,7 +49,7 @@ export default function ExamSessionPage() {
   const [completed, setCompleted] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
-  const [questionTimes, setQuestionTimes] = useState<Record<string, number>>({});
+  const [_questionTimes, setQuestionTimes] = useState<Record<string, number>>({});
 
   const questionTimesRef = useRef<Record<string, number>>({});
   const questionStartRef = useRef(Date.now());
@@ -65,7 +63,7 @@ export default function ExamSessionPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!isAuthenticated) {
-      router.push("/auth/login");
+      router.push("/auth");
       return;
     }
     if (examId) {

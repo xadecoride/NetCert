@@ -18,10 +18,8 @@ import {
   Check,
   ArrowsDownUp,
   Gauge,
-  Terminal,
 } from "@phosphor-icons/react";
 
-import { useAuth } from "@/lib/auth-context";
 import { withAuth } from "@/lib/with-auth";
 import { useTranslation } from "@/lib/i18n/context";
 import { useStudyContent } from "@/lib/i18n/use-study-content";
@@ -188,7 +186,7 @@ function StudyPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completedGuides, setCompletedGuides] = useState<Set<string>>(new Set());
-  const [saving, setSaving] = useState<Set<string>>(new Set());
+  const [_saving, setSaving] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     tracksApi.list().then(setTracks).catch(() => {});

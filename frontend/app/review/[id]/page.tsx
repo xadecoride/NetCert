@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -9,8 +9,6 @@ import {
   CheckCircle,
   XCircle,
   Warning,
-  Clock,
-  Calendar,
   CaretDown,
   Spinner,
   ArrowSquareOut,
@@ -59,7 +57,7 @@ interface ReviewQuestion {
   time_spent_seconds: number;
 }
 
-function QuestionReviewCard({ q, index, locale }: { q: ReviewQuestion; index: number; locale: string }) {
+function QuestionReviewCard({ q, index }: { q: ReviewQuestion; index: number; locale: string }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
 
@@ -68,9 +66,6 @@ function QuestionReviewCard({ q, index, locale }: { q: ReviewQuestion; index: nu
     return q.question_type === "multiple-choice" ? q.user_answer.split(",") : [q.user_answer];
   }, [q.user_answer, q.question_type]);
 
-  const correctOptionIds = useMemo(() => {
-    return (q.options || []).filter((o) => o.is_correct).map((o) => o.id);
-  }, [q.options]);
 
   return (
     <BentoCard className={q.is_correct === true ? "border-emerald-200 dark:border-emerald-900/30" : q.is_correct === false ? "border-red-200 dark:border-red-900/30" : ""}>
@@ -211,7 +206,6 @@ function QuestionReviewCard({ q, index, locale }: { q: ReviewQuestion; index: nu
 
 function ReviewDetailPageContent() {
   const { t, locale } = useTranslation();
-  const router = useRouter();
   const params = useParams();
   const attemptId = params.id as string;
 

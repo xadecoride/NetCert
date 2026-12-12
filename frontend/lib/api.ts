@@ -1,4 +1,6 @@
 // Use Next.js proxy (/api/* → backend) to avoid CORS issues in the browser
+import { TOKEN_KEY } from "@/lib/auth-token";
+
 const API_BASE = "/api";
 
 interface RequestOptions {
@@ -18,7 +20,7 @@ class ApiError extends Error {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, headers = {} } = options;
 
-  const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+  const token = typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
 
   const response = await fetch(`${API_BASE}${path}`, {
     method,
@@ -34,10 +36,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     // Handle 401 — token expired or invalid
     if (response.status === 401) {
       if (typeof window !== "undefined") {
-        localStorage.removeItem("access_token");
+        localStorage.removeItem(TOKEN_KEY);
         // Redirect to login if not already there
-        if (!window.location.pathname.startsWith("/auth/")) {
-          window.location.href = "/auth/login";
+        if (!window.location.pathname.startsWith("/auth")) {
+          window.location.href = "/auth";
         }
       }
     }
@@ -61,32 +63,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return response.json();
 }
 
-// Auth API
+// Auth API — непрозрачный токен: выпуск без авторизации, /auth/me по токену.
 export const authApi = {
-  register: (data: { email: string; password: string; display_name: string }) =>
-    request<{
-      user: any;
-      access_token: string;
-      expires_in: number;
-    }>("/auth/register", { method: "POST", body: data }),
+  createToken: () =>
+    request<{ token: string; user_id: string }>("/auth/tokens", { method: "POST" }),
 
-  login: (data: { email: string; password: string }) =>
-    request<{
-      user: any;
-      access_token: string;
-      expires_in: number;
-    }>("/auth/login", { method: "POST", body: data }),
-
-  getProfile: () => request<any>("/users/me"),
-
-  updateProfile: (data: { display_name?: string; avatar_url?: string | null }) =>
-    request<any>("/users/me", { method: "PATCH", body: data }),
-
-  updatePreferences: (data: { language?: string; theme?: string; notifications?: Record<string, boolean> }) =>
-    request<any>("/users/me/preferences", { method: "PUT", body: data }),
-
-  updateEmail: (data: { email: string }) =>
-    request<any>("/users/me/email", { method: "PUT", body: data }),
+  getProfile: () => request<{ user_id: string }>("/auth/me"),
 };
 
 // Tracks API

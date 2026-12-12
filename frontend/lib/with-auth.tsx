@@ -12,7 +12,7 @@ export function withAuth<P extends object>(Component: React.ComponentType<P>) {
 
     useEffect(() => {
       if (!loading && !isAuthenticated) {
-        router.replace("/auth/login");
+        router.replace("/auth");
       }
     }, [loading, isAuthenticated, router]);
 

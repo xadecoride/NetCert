@@ -6,11 +6,9 @@ import {
   useState,
   useEffect,
   useCallback,
-  type ReactNode,
 } from "react";
 import { en } from "./locales/en";
 import { ru } from "./locales/ru";
-import { authApi } from "@/lib/api";
 
 export type Locale = "en" | "ru";
 type NestedKeyOf<T> = T extends Record<string, any>
@@ -72,15 +70,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("locale", newLocale);
     document.documentElement.lang = newLocale;
 
-    // Try to persist to backend if user is logged in
-    try {
-      const token = localStorage.getItem("access_token");
-      if (token) {
-        await authApi.updatePreferences({ language: newLocale });
-      }
-    } catch {
-      // Offline — locale is saved locally
-    }
+    // Язык хранится только локально: серверного профиля у токенной модели нет.
   }, []);
 
   const t = useCallback(
