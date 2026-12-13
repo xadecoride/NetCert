@@ -127,6 +127,20 @@ JNCIA_TERMS = [
     ("Forwarding-class", "A firewall filter action assigning traffic to a class.", "6.2 Firewall filters"),
     ("Policer", "A Junos feature limiting traffic rate.", "6.2 Firewall filters"),
     ("Classifier", "A Junos feature mapping traffic to forwarding classes.", "6.2 Firewall filters"),
+    # --- Audit additions 089: fill sparse blueprint sections ---
+    ("Microkernel architecture", "Junos OS runs services as separate processes coordinated by a microkernel, isolating faults between daemons.", "1.1 Software architecture"),
+    ("RE-VM", "The Routing Engine VM (RE-VM) that runs Junos OS services on x86-based routing engines.", "1.1 Software architecture"),
+    ("Packet forwarding engine", "The hardware forwarding path (PFE) that forwards packets without involving the Routing Engine.", "1.3 Traffic processing"),
+    ("Ingress processing", "Initial Junos processing of received packets, including firewall filter evaluation before forwarding.", "1.3 Traffic processing"),
+    ("Egress processing", "Final Junos processing applied to packets before they leave an interface.", "1.3 Traffic processing"),
+    ("Shell mode", "The Junos low-level system shell reached from operational mode with 'start shell', giving UNIX-level access.", "2.1 CLI modes"),
+    ("Help command", "The Junos CLI 'help' command lists the commands and topics available in the current mode.", "2.2 Help and navigation"),
+    ("Question mark help", "Typing '?' at a Junos CLI prompt displays the commands and options valid at that point.", "2.2 Help and navigation"),
+    ("Command completion", "The Tab key completes a partially typed Junos CLI command or keyword.", "2.2 Help and navigation"),
+    ("Configure exclusive", "The default Junos configure mode that locks the candidate configuration so only one user edits at a time.", "2.3 Configuration mode"),
+    ("Configuration hierarchy", "Junos configuration organized as a tree of statements shown with brackets in configure mode.", "2.3 Configuration mode"),
+    ("Factory-default reset", "Returning a Junos device to its factory-default configuration with 'load factory-default'.", "3.1 Factory-default config"),
+    ("Rescue save", "Saving the current known-good configuration as the rescue configuration with a request system configuration command.", "3.4 Rescue config"),
 ]
 
 JNCIA_COMMANDS = [

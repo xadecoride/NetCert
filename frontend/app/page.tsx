@@ -19,6 +19,7 @@ import {
   BookOpen,
   Trophy,
   CheckCircle,
+  Broadcast as IconRouter,
 } from "@phosphor-icons/react";
 
 /* Данные сохранены от прежних версий (треки/фичи/сертификации из i18n и списков). */
@@ -29,6 +30,7 @@ const tracks = [
   { name: "Data Center", vendor: "juniper" as const, slug: "junos-dc", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "EVPN-VXLAN, QFX, and data center fabrics", icon: ComputerTower, available: false },
   { name: "DevOps & Automation", vendor: "juniper" as const, slug: "junos-aut", levels: ["JNCIA", "JNCIP", "JNCIE"], description: "PyEZ, Ansible, NETCONF, and automation", icon: Cloud, available: false },
   { name: "Cisco CCNA", vendor: "cisco" as const, slug: "cisco-ccna", levels: ["CCNA", "CCNP", "CCIE"], description: "Cisco certified network associate and beyond", icon: Trophy, available: true },
+  { name: "MikroTik MTCNA", vendor: "mikrotik" as const, slug: "mikrotik", levels: ["MTCNA"], description: "RouterOS routing, firewall, wireless and VPN basics", icon: IconRouter, available: true },
 ];
 
 const features = [
@@ -238,7 +240,7 @@ export default function LandingPage() {
                         <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
                           <span className={`h-2 w-2 rounded-full ${track.available ? "bg-signal-500" : "border border-coal-400 bg-transparent dark:border-coal-600"}`} aria-hidden="true" />
                           <span className="text-coal-700 dark:text-coal-200">
-                            {track.vendor === "cisco" ? "Cisco" : "Juniper"} · {track.available ? t("landing.trackAvailable") : t("landing.trackRoadmap")}
+                            {track.vendor === "cisco" ? "Cisco" : track.vendor === "mikrotik" ? "MikroTik" : "Juniper"} · {track.available ? t("landing.trackAvailable") : t("landing.trackRoadmap")}
                           </span>
                         </span>
                       </td>

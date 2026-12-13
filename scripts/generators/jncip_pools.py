@@ -26,6 +26,7 @@ JNCIP_SP_SECTIONS = {
     "6.0 L2VPN": ("6.0 L2VPN", 10.0),
     "7.0 Multicast": ("7.0 Multicast", 10.0),
     "8.0 CoS": ("8.0 CoS", 5.0),
+    "9.0 EVPN": ("9.0 EVPN", 11.11),
 }
 
 JNCIP_ENT_TERMS = [
@@ -68,6 +69,11 @@ JNCIP_ENT_TERMS = [
     ("eBGP", "BGP session between different autonomous systems.", "2.1 BGP basics"),
     ("iBGP", "BGP session within the same autonomous system.", "2.1 BGP basics"),
     ("BGP peer group", "A template simplifying configuration of multiple BGP peers.", "2.1 BGP basics"),
+    ("BGP graceful restart", "A mechanism preserving forwarding while a BGP peer restarts, using stale routes until re-convergence.", "2.1 BGP basics"),
+    ("BGP multipath", "Installing multiple paths for the same prefix when attributes such as AS_PATH and next-hop conditions allow multipath.", "2.2 BGP attributes"),
+    ("AIGP", "The Accumulated IGP (AIGP) attribute carries an accumulated IGP metric for a BGP route across AS boundaries.", "2.2 BGP attributes"),
+    ("Route target constraint", "BGP RTC distributes VPN route-target membership so PEs receive only the VPN routes they need.", "2.3 BGP scaling"),
+    ("BGP FSM", "The BGP finite state machine tracking peer communications from Idle through Established.", "2.0 BGP"),
     ("Multihop eBGP", "An eBGP session between non-directly connected peers.", "2.1 BGP basics"),
     ("BGP damping", "Penalty-based suppression of unstable routes.", "2.0 BGP"),
     ("Route flap", "Repeated route withdrawals and re-advertisements.", "2.0 BGP"),
@@ -186,6 +192,13 @@ JNCIP_SP_TERMS = [
     ("Link protection", "Fast reroute protecting a single link.", "4.0 MPLS"),
     ("Node protection", "Fast reroute protecting against node failure.", "4.0 MPLS"),
     ("Traffic engineering", "Optimizing network resource use with RSVP-TE.", "4.0 MPLS"),
+    # --- Audit additions 089: EVPN for SP ---
+    ("EVPN", "Ethernet VPN control plane that advertises MAC and IP reachability with BGP.", "9.0 EVPN"),
+    ("VXLAN", "Encapsulation that carries Layer 2 frames over an IP underlay using UDP port 4789.", "9.0 EVPN"),
+    ("VTEP", "VXLAN Tunnel Endpoint that encapsulates and decapsulates tenant traffic.", "9.0 EVPN"),
+    ("L2VNI", "A VXLAN segment identifier for a bridged Layer 2 broadcast domain.", "9.0 EVPN"),
+    ("L3VNI", "A VXLAN segment identifier used for routed traffic between subnets (symmetric IRB).", "9.0 EVPN"),
+    ("ARP suppression", "EVPN capability where the PE answers ARP requests for known local hosts.", "9.0 EVPN"),
     # --- Additions 087: SRv6 awareness under the MPLS section ---
     ("Segment Routing", "Source routing where a path is encoded as a list of segment identifiers (SIDs).", "4.0 MPLS"),
     ("SRH", "Segment Routing Header carried in the IPv6 packet header listing the SIDs to visit.", "4.0 MPLS"),
@@ -283,6 +296,8 @@ JNCIP_SP_SCENARIOS = [
     ("A VPLS site uses BGP signaling (Kompella).", "A new site is added.", "BGP advertises the new site ID and pseudowire labels to other PEs.", "6.0 L2VPN"),
     ("PIM-SM is deployed without any source.", "A receiver sends an IGMP join for group 239.1.1.1.", "The DR builds the shared tree toward the RP using (*,239.1.1.1).", "7.0 Multicast"),
     ("An IS-IS Level 1 router needs to reach a prefix in another area.", "The nearest L1/L2 router has the attached bit set.", "The L1 router installs a default route toward the L1/L2 router.", "2.0 IS-IS"),
+    ("An SP customer needs Layer 2 connectivity between two data centers over an IP backbone.", "The provider runs VXLAN with BGP EVPN signaling.", "Advertise MAC/IP reachability with EVPN Type 2 routes and carry tenant frames in VXLAN between VTEPs.", "9.0 EVPN"),
+    ("Routed traffic between two tenant subnets must cross the provider backbone.", "Each PE has an L2VNI but no L3VNI is configured.", "Bind an L3VNI and use symmetric IRB so the ingress PE routes the traffic.", "9.0 EVPN"),
 ]
 
 JNCIP_ENT_SIMLETS = [

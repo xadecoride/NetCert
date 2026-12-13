@@ -283,6 +283,7 @@ JNCIP_SP_CATEGORIES = {
     "6.0 L2VPN": "Layer 2 VPNs",
     "7.0 Multicast": "IP multicast",
     "8.0 CoS": "Class of Service",
+    "9.0 EVPN": "EVPN concepts",
 }
 
 

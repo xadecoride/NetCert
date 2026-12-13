@@ -327,6 +327,14 @@ EXAMS = {
         vendor="juniper",
         url="https://www.juniper.net/us/en/training/certification/certification-tracks/jncip-ent.html",
     ),
+    "mtcna": Exam(
+        slug="mtcna",
+        exam_id="b0000000-0000-0000-0000-000000000031",
+        track_id="a0000000-0000-0000-0000-000000000008",
+        name="MikroTik MTCNA",
+        vendor="mikrotik",
+        url="https://mikrotik.com/training",
+    ),
     "jncip-sp": Exam(
         slug="jncip-sp",
         exam_id="b0000000-0000-0000-0000-000000000013",
