@@ -393,7 +393,7 @@ export default function ExamSessionPage() {
         <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           {currentQuestion && (
-            <div className="mx-auto flex min-h-full w-full max-w-[880px] flex-col justify-center">
+            <div className="mx-auto flex min-h-full w-full max-w-[1080px] flex-col justify-center">
               <QuestionCard
                 question={currentQuestion}
                 index={currentIndex}
@@ -416,7 +416,7 @@ export default function ExamSessionPage() {
         {/* Bottom navigation bar (desktop): зафиксирована внизу колонки вопроса */}
         {currentQuestion && (
         <div className="hidden border-t-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 lg:block">
-          <div className="mx-auto flex w-full max-w-[880px] items-center justify-between">
+          <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -445,7 +445,7 @@ export default function ExamSessionPage() {
                   <CaretRight className="h-4 w-4 ml-2" weight="regular" />
                 </Button>
           </div>
-          <div className="mx-auto mt-2 hidden w-full max-w-[880px] items-center gap-4 text-[11px] text-coal-500 dark:text-coal-400 xl:flex" aria-hidden="true">
+          <div className="mx-auto mt-2 hidden w-full max-w-[1080px] items-center gap-4 text-[11px] text-coal-500 dark:text-coal-400 xl:flex" aria-hidden="true">
             <span className="inline-flex items-center gap-1"><Kbd>1</Kbd>–<Kbd>4</Kbd> {t("exam.selectAnswer")}</span>
             <span className="inline-flex items-center gap-1"><Kbd>Enter</Kbd> {t("exam.next")}</span>
             <span className="inline-flex items-center gap-1"><Kbd>Space</Kbd> {t("common.paused")}</span>

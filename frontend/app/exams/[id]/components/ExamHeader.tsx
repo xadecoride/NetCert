@@ -47,13 +47,13 @@ export function ExamHeader({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BookOpen className="h-5 w-5 text-signal-500" weight="regular" />
-          <span className="font-medium text-sm text-coal-900 dark:text-coal-100">{code || label}</span>
+          <span className="whitespace-nowrap font-medium text-sm text-coal-900 dark:text-coal-100">{code || label}</span>
           <span className="text-sm font-mono tabular-nums text-coal-600 dark:text-coal-300">
             {currentIndex + 1}/{total}
           </span>
         </div>
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-1.5 text-sm text-coal-500 dark:text-coal-400">
+          <div className="hidden items-center gap-1.5 text-sm text-coal-500 dark:text-coal-400 min-[420px]:flex">
             <CheckCircle className="h-4 w-4 text-signal-500" weight="fill" />
             <span className="font-mono">
               {answeredCount}/{total}

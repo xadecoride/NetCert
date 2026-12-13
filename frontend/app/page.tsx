@@ -32,9 +32,9 @@ const tracks = [
 ];
 
 const features = [
-  { icon: BookOpen, titleKey: "adaptiveTesting", descKey: "adaptiveTestingDesc", value: "9150+", statKey: "statsQuestions" },
-  { icon: ChartBar, titleKey: "detailedAnalytics", descKey: "detailedAnalyticsDesc", value: "15+", statKey: "statsMetrics" },
-  { icon: Trophy, titleKey: "labs", descKey: "labsDesc", value: "10+", statKey: "statsLabs" },
+  { icon: BookOpen, titleKey: "adaptiveTesting", descKey: "adaptiveTestingDesc" },
+  { icon: ChartBar, titleKey: "detailedAnalytics", descKey: "detailedAnalyticsDesc" },
+  { icon: Trophy, titleKey: "labs", descKey: "labsDesc" },
 ];
 
 const certifications = [
@@ -47,7 +47,6 @@ export default function LandingPage() {
   const { t } = useTranslation();
   const { openPalette, openHelp } = useHotkeys();
   const progressRef = useRef<HTMLDivElement>(null);
-  const routeLineRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,10 +59,11 @@ export default function LandingPage() {
           scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 },
         });
       }
-      if (routeLineRef.current) {
-        gsap.fromTo(routeLineRef.current, { scaleX: 0 }, {
-          scaleX: 1, ease: "none", transformOrigin: "left center",
-          scrollTrigger: { trigger: routeLineRef.current, start: "top 80%", end: "bottom 55%", scrub: 0.4 },
+      const segFills = rootRef.current?.querySelectorAll(".route-seg-fill");
+      if (segFills && segFills.length > 0) {
+        gsap.fromTo(segFills, { scaleX: 0 }, {
+          scaleX: 1, ease: "none", stagger: 0.25, transformOrigin: "left center",
+          scrollTrigger: { trigger: segFills[0] as HTMLElement, start: "top 85%", end: "bottom 45%", scrub: 0.4 },
         });
       }
     }, rootRef);
@@ -167,9 +167,6 @@ export default function LandingPage() {
         </div>
 
         <div className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
-          <div className="absolute left-[16.66%] right-[16.66%] top-4 hidden h-[2px] bg-coal-200 dark:bg-coal-800 md:block" aria-hidden="true">
-            <div ref={routeLineRef} className="h-full origin-left bg-signal-500" />
-          </div>
           {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
@@ -177,15 +174,17 @@ export default function LandingPage() {
                 <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-coal-950 bg-white font-mono text-sm font-bold text-coal-950 dark:border-coal-50 dark:bg-coal-1000 dark:text-coal-50" aria-hidden="true">
                   {i + 1}
                 </span>
-                <Icon className="mt-5 h-7 w-7 text-signal-600 dark:text-signal-400" weight="regular" aria-hidden="true" />
+                {i < features.length - 1 && (
+                  <span className="absolute left-4 top-4 hidden h-[2px] w-[calc(100%+24px)] bg-coal-200 dark:bg-coal-800 md:block" aria-hidden="true">
+                    <span className="route-seg-fill block h-full origin-left bg-signal-500" />
+                  </span>
+                )}
+                <Icon className="mt-5 h-6 w-6 text-signal-600 dark:text-signal-400" weight="regular" aria-hidden="true" />
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-coal-950 dark:text-coal-50">
                   {t(`landing.${feature.titleKey}` as never)}
                 </h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-coal-700 dark:text-coal-200">
                   {t(`landing.${feature.descKey}` as never)}
-                </p>
-                <p className="mt-auto pt-5 font-mono text-sm font-semibold text-coal-700 dark:text-coal-300">
-                  {feature.value} {t(`landing.${feature.statKey}` as never).toLowerCase()}
                 </p>
               </div>
             );

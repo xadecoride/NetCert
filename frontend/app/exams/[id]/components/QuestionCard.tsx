@@ -68,7 +68,7 @@ export function QuestionCard({
       transition={{ type: "spring", stiffness: 100, damping: 20 }}
     >
       <Card>
-        <div className="mb-5 flex items-center gap-2 border-b border-coal-300 pb-3 dark:border-coal-600">
+        <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-coal-300 pb-4 dark:border-coal-600">
           <Badge variant="outline" className="text-coal-500 border-coal-300 dark:text-coal-400 dark:border-coal-700 text-xs">
             {`${questionLabel} ${index + 1}/${total}`}
           </Badge>
@@ -79,7 +79,7 @@ export function QuestionCard({
           )}
         </div>
 
-        <h2 className="text-xl lg:text-2xl font-semibold mb-8 leading-relaxed text-coal-900 dark:text-coal-100 whitespace-pre-wrap">
+        <h2 className="text-xl lg:text-2xl font-semibold mb-8 leading-[1.6] text-coal-900 dark:text-coal-100 whitespace-pre-wrap">
           {question.body}
         </h2>
 
