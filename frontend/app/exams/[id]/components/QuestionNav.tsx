@@ -81,7 +81,7 @@ export function QuestionNav({
 
       <div className="mt-6 space-y-2">
         <div className="flex items-center gap-2 text-xs text-coal-500">
-          <div className="h-3.5 w-3.5 rounded-sm border border-signal-500 bg-signal-500/30" />
+          <div className="h-3.5 w-3.5 rounded-sm border border-signal-500/50 bg-signal-500/20" />
           <span>
             {answeredLabel} ({answeredCount})
           </span>
