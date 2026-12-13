@@ -8,7 +8,7 @@ test("landing: HUD hero, 2D topology (no 3D canvas), Ctrl+K palette", async ({ p
   await page.addInitScript((t) => localStorage.setItem("netcert_token", t), token);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("TOPOLOGY / 2D")).toBeVisible();
+  await expect(page.getByText("TOPOLOGY / 2D").first()).toBeVisible();
   // 3D удалена: канвасов на лендинге быть не должно
   await expect(page.locator("canvas")).toHaveCount(0);
   // Командная палитра по Ctrl+K

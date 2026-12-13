@@ -8,14 +8,14 @@ import { attemptsApi, examsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
-import { ExamHeader } from "./components/ExamHeader";
 import { QuestionCard } from "./components/QuestionCard";
-import { QuestionNav } from "./components/QuestionNav";
+import { QuestionNav, formatExamTime } from "./components/QuestionNav";
 import { ExamResults } from "./components/ExamResults";
 import {
   BookOpen,
   ArrowLeft,
   CaretLeft,
+  PaperPlaneTilt,
   CaretRight,
   Flag,
 } from "@phosphor-icons/react";
@@ -60,7 +60,6 @@ export default function ExamSessionPage() {
 
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentIndex];
-  const answeredCount = Object.keys(answers).length;
 
   useEffect(() => {
     if (authLoading) return;
@@ -367,18 +366,6 @@ export default function ExamSessionPage() {
 
   return (
     <div className="exam-mode flex flex-col">
-      <ExamHeader
-        code={exam?.code}
-        label={t("exam.examLabel")}
-        currentIndex={currentIndex}
-        total={totalQuestions}
-        answeredCount={answeredCount}
-        timeLeft={timeLeft}
-        submitting={submitting}
-        onSubmit={handleComplete}
-        confirmText={t("exam.confirmSubmit")}
-        submitLabel={t("exam.submit")}
-      />
 
       {paused && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-coal-950/85" role="dialog" aria-label={t("common.paused")}>
@@ -391,9 +378,9 @@ export default function ExamSessionPage() {
 
       <div className="flex flex-1 overflow-hidden">
         <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex-1 overflow-y-auto px-6 py-6 lg:px-8">
           {currentQuestion && (
-            <div className="mx-auto flex min-h-full w-full max-w-[1080px] flex-col justify-center">
+            <div className="w-full">
               <QuestionCard
                 question={currentQuestion}
                 index={currentIndex}
@@ -413,43 +400,47 @@ export default function ExamSessionPage() {
             </div>
           )}
         </div>
-        {/* Bottom navigation bar (desktop): зафиксирована внизу колонки вопроса */}
+        {/* Bottom navigation bar (desktop): одна тонкая строка, закреплена внизу */}
         {currentQuestion && (
-        <div className="hidden border-t-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 lg:block">
-          <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => goToQuestion(Math.max(0, currentIndex - 1))}
-                  disabled={currentIndex === 0}
-                >
-                  <CaretLeft className="h-4 w-4 mr-2" weight="regular" />
-                  {t("exam.previous")}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={toggleFlag}
-                  className={flagged.has(currentQuestion.id) ? "border-warning/50 text-warning" : ""}
-                >
-                  <Flag className="h-4 w-4 mr-2" weight="regular" />
-                  {flagged.has(currentQuestion.id) ? t("exam.flagged") : t("exam.flag")}
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => goToQuestion(Math.min(totalQuestions - 1, currentIndex + 1))}
-                  disabled={currentIndex === totalQuestions - 1}
-                >
-                  {t("exam.next")}
-                  <CaretRight className="h-4 w-4 ml-2" weight="regular" />
-                </Button>
-          </div>
-          <div className="mx-auto mt-2 hidden w-full max-w-[1080px] items-center gap-4 text-[11px] text-coal-500 dark:text-coal-400 xl:flex" aria-hidden="true">
-            <span className="inline-flex items-center gap-1"><Kbd>1</Kbd>–<Kbd>4</Kbd> {t("exam.selectAnswer")}</span>
-            <span className="inline-flex items-center gap-1"><Kbd>Enter</Kbd> {t("exam.next")}</span>
-            <span className="inline-flex items-center gap-1"><Kbd>Space</Kbd> {t("common.paused")}</span>
-            <span className="ml-auto inline-flex items-center gap-1"><Kbd>←</Kbd><Kbd>→</Kbd> {t("exam.question")}</span>
+        <div className="hidden border-t border-coal-300 bg-white px-6 py-2 dark:border-coal-800 dark:bg-coal-950 lg:block">
+          <div className="flex w-full items-center justify-between gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8"
+              onClick={() => goToQuestion(Math.max(0, currentIndex - 1))}
+              disabled={currentIndex === 0}
+            >
+              <CaretLeft className="h-4 w-4 mr-2" weight="regular" />
+              {t("exam.previous")}
+            </Button>
+            <div className="hidden items-center gap-4 text-[11px] text-coal-500 dark:text-coal-400 xl:flex" aria-hidden="true">
+              <span className="inline-flex items-center gap-1"><Kbd>1</Kbd>–<Kbd>4</Kbd> {t("exam.selectAnswer")}</span>
+              <span className="inline-flex items-center gap-1"><Kbd>Enter</Kbd> {t("exam.next")}</span>
+              <span className="inline-flex items-center gap-1"><Kbd>Space</Kbd> {t("common.paused")}</span>
+              <span className="inline-flex items-center gap-1"><Kbd>←</Kbd><Kbd>→</Kbd> {t("exam.question")}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className={`h-8 ${flagged.has(currentQuestion.id) ? "border-warning/50 text-warning" : ""}`}
+                onClick={toggleFlag}
+              >
+                <Flag className="h-4 w-4 mr-2" weight="regular" />
+                {flagged.has(currentQuestion.id) ? t("exam.flagged") : t("exam.flag")}
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="h-8"
+                onClick={() => goToQuestion(Math.min(totalQuestions - 1, currentIndex + 1))}
+                disabled={currentIndex === totalQuestions - 1}
+              >
+                {t("exam.next")}
+                <CaretRight className="h-4 w-4 ml-2" weight="regular" />
+              </Button>
+            </div>
           </div>
         </div>
         )}
@@ -469,11 +460,15 @@ export default function ExamSessionPage() {
           submitLabel={t("exam.submitExam")}
           onSubmit={handleComplete}
           submitting={submitting}
+          examCode={exam?.code}
+          examLabel={t("exam.examLabel")}
+          timeLeft={timeLeft}
+          confirmText={t("exam.confirmSubmit")}
         />
       </div>
 
       {/* Mobile bottom nav */}
-      <div className="flex items-center justify-between border-t-2 border-coal-900 bg-white p-4 dark:border-coal-100 dark:bg-coal-950 lg:hidden">
+      <div className="flex items-center justify-between border-t border-coal-300 bg-white px-4 py-2 dark:border-coal-800 dark:bg-coal-950 lg:hidden">
         <Button
           variant="ghost"
           size="sm"
@@ -491,18 +486,32 @@ export default function ExamSessionPage() {
           >
             <Flag className="h-4 w-4" weight="regular" />
           </button>
-          <span className="text-sm font-mono text-coal-400">
-            {currentIndex + 1}/{totalQuestions}
+          <span className="font-mono text-xs tabular-nums text-coal-500 dark:text-coal-400">
+            {currentIndex + 1}/{totalQuestions} · {formatExamTime(Math.max(0, timeLeft))}
           </span>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => goToQuestion(Math.min(totalQuestions - 1, currentIndex + 1))}
-          disabled={currentIndex === totalQuestions - 1}
-        >
-          <CaretRight className="h-4 w-4" weight="regular" />
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2"
+            onClick={() => goToQuestion(Math.min(totalQuestions - 1, currentIndex + 1))}
+            disabled={currentIndex === totalQuestions - 1}
+            aria-label={t("exam.next")}
+          >
+            <CaretRight className="h-4 w-4" weight="regular" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 w-8 px-0 border-danger/50 text-danger dark:border-danger/50"
+            aria-label={t("exam.submitExam")}
+            disabled={submitting}
+            onClick={() => { if (confirm(t("exam.confirmSubmit"))) void handleComplete(); }}
+          >
+            <PaperPlaneTilt className="h-4 w-4" weight="regular" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -17,78 +17,79 @@ async function authedPage(page: Page) {
 
 test.describe.configure({ mode: "serial" });
 
-test("exam layout measurements (A1-A4, navigator, legend)", async ({ page }) => {
+test("exam layout measurements (full-width, sidebar 200, bottom bar)", async ({ page }) => {
   await authedPage(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/exams");
   await page.locator('a[href^="/exams/"]').first().click();
   await page.getByRole("button", { name: /start exam/i }).first().click();
-  await page.waitForTimeout(1800);
+  await expect(page.getByText(/Question 1\//).first()).toBeVisible({ timeout: 15000 });
+  await page.waitForTimeout(600);
 
   const m = await page.evaluate(() => {
-    const h2 = document.querySelector("h2");
-    const card = h2?.closest("div.hud-panel") as HTMLElement | null;
-    const optBtns = card ? [...card.querySelectorAll("button")] : [];
     const cs = (el: Element) => getComputedStyle(el);
     const rect = (el: Element) => el.getBoundingClientRect();
-
-    const first = optBtns[0];
-    const badges = card ? [...card.querySelectorAll("*")].filter((el) => /^(Question \d+\/\d+|Easy|Medium|Hard)$/.test((el.textContent || "").trim())) : [];
-
-    // Кнопки навигатора: ищем сетку по кнопкам с числовым текстом 1..N вне карточки вопроса
-    const navBtns = [...document.querySelectorAll("button")].filter((b) => /^\d{1,3}$/.test((b.textContent || "").trim()));
-    const navBtn = navBtns[0];
-
-    // Легенда: маленькие квадраты рядом с текстами Answered/Unanswered/Flagged (+рус.)
+    // Контент вопроса: первый длинный <p>
+    const paras = [...document.querySelectorAll("p")].filter((p) => (p.textContent || "").trim().length > 25);
+    const allOptBtns = [...document.querySelectorAll("button")].filter((b) => b.querySelector("span") && /^[A-D]$/.test((b.querySelector("span")?.textContent || "").trim()));
+    const sidebar = [...document.querySelectorAll("div")].find((d) => (d.className || "").includes("w-[200px]")) as HTMLElement | undefined;
+    const navBtns = sidebar ? [...sidebar.querySelectorAll("button")].filter((b) => /^\d{1,3}$/.test((b.textContent || "").trim())) : [];
     const legendLabel = [...document.querySelectorAll("span")].find((s) => /Answered|Отвеч/.test(s.textContent || ""));
-    const legendSwatch = legendLabel?.parentElement?.querySelector("div") as HTMLElement | null;
-
-    const titleStyle = h2 ? cs(h2) : null;
+    const legendSwatch = (legendLabel?.querySelector("span") || legendLabel?.parentElement?.querySelector("span")) as HTMLElement | null;
+    const prevBtn = [...document.querySelectorAll("button")].find((b) => /Previous|Назад/.test(b.textContent || ""));
+    const first = allOptBtns[0];
+    const letterSpan = first?.querySelector("span");
+    const textSpan = first ? [...first.querySelectorAll("span")].pop() : undefined;
     return {
-      cardWidth: card ? rect(card).width : 0,
+      hudCardCount: document.querySelectorAll("div.hud-panel").length,
+      contentWidth: paras[0] ? rect(paras[0]).width : 0,
+      sidebarWidth: sidebar ? rect(sidebar).width : 0,
       optPaddingLeft: first ? parseFloat(cs(first).paddingLeft) : 0,
-      optPaddingRight: first ? parseFloat(cs(first).paddingRight) : 0,
       optPaddingTop: first ? parseFloat(cs(first).paddingTop) : 0,
       optFontSize: first ? parseFloat(cs(first).fontSize) : 0,
-      optLineHeightRatio: first && titleStyle ? parseFloat(cs(first).lineHeight) / parseFloat(cs(first).fontSize) : 0,
-      plaqueGap: optBtns.length > 1 ? rect(optBtns[1]).top - rect(optBtns[0]).bottom : 0,
-      titleMarginBottom: titleStyle ? parseFloat(titleStyle.marginBottom) : 0,
-      badgePaddingLeft: badges[0] ? parseFloat(cs(badges[0]).paddingLeft) : 0,
-      badgeGap: badges.length > 1 ? rect(badges[1]).left - rect(badges[0]).right : 0,
-      navBtnH: navBtn ? rect(navBtn).height : 0,
-      navBtnW: navBtn ? rect(navBtn).width : 0,
+      plaqueGap: allOptBtns.length > 1 ? rect(allOptBtns[1]).top - rect(allOptBtns[0]).bottom : 0,
+      chipGap: letterSpan && textSpan ? rect(textSpan).left - rect(letterSpan).right : 0,
+      navBtnH: navBtns[0] ? rect(navBtns[0]).height : 0,
+      navBtnW: navBtns[0] ? rect(navBtns[0]).width : 0,
       legendBg: legendSwatch ? cs(legendSwatch).backgroundColor : "",
-      legendBorder: legendSwatch ? cs(legendSwatch).borderTopColor : "",
+      bottomBarBottom: prevBtn ? rect(prevBtn).bottom : 0,
+      timerInSidebar: sidebar ? /\d{2}:\d{2}:\d{2}/.test(sidebar.textContent || "") : false,
+      submitInSidebar: sidebar ? /Submit Exam|Завершить/.test(sidebar.textContent || "") : false,
+      codeFontMono: (() => { const pre = document.querySelector("pre"); return pre ? cs(pre).fontFamily.includes("JetBrains") : null; })(),
     };
   });
 
-  // A1: широкая колонка на 1920
-  expect(m.cardWidth, "card width >= 1000").toBeGreaterThanOrEqual(1000);
-  // A2: padding плашки и читаемость
-  expect(m.optPaddingLeft, "opt padding-left >= 20").toBeGreaterThanOrEqual(20);
-  expect(m.optPaddingRight, "opt padding-right >= 20").toBeGreaterThanOrEqual(20);
-  expect(m.optPaddingTop, "opt padding-top >= 12").toBeGreaterThanOrEqual(12);
+  // 2. Карточки вокруг вопроса больше нет; контент во всю ширину рабочей области
+  expect(m.hudCardCount, "no hud card wrapper around question").toBe(0);
+  expect(m.contentWidth, "question content width >= 1400 at 1920").toBeGreaterThanOrEqual(1400);
+  // Варианты: компактные, но читаемые отступы
+  expect(m.optPaddingLeft, "opt padding-left >= 16").toBeGreaterThanOrEqual(16);
+  expect(m.optPaddingTop, "opt padding-top >= 10").toBeGreaterThanOrEqual(10);
   expect(m.optFontSize, "opt font-size >= 15").toBeGreaterThanOrEqual(15);
-  expect(m.optLineHeightRatio, "opt line-height >= 1.5").toBeGreaterThanOrEqual(1.5);
-  expect(m.plaqueGap, "plaque gap >= 8").toBeGreaterThanOrEqual(8);
-  // A3: отступ заголовка
-  expect(m.titleMarginBottom, "title margin-bottom >= 24").toBeGreaterThanOrEqual(24);
-  // A4: бейджи
-  expect(m.badgePaddingLeft, "badge padding-left >= 10").toBeGreaterThanOrEqual(10);
-  expect(m.badgeGap, "badge gap >= 6").toBeGreaterThanOrEqual(6);
-  // Навигатор: кнопки ~36px
-  expect(m.navBtnH, "nav button height >= 34").toBeGreaterThanOrEqual(34);
-  expect(m.navBtnW, "nav button width >= 34").toBeGreaterThanOrEqual(34);
+  expect(m.plaqueGap, "plaque gap 8..16").toBeGreaterThanOrEqual(8);
+  expect(m.plaqueGap, "plaque gap <= 16").toBeLessThanOrEqual(16);
+  expect(m.chipGap, "letter chip to text gap >= 12").toBeGreaterThanOrEqual(12);
+  // 4. Сайдбар 180-210px, кнопки 28px, таймер и Submit внутри сайдбара
+  expect(m.sidebarWidth, "sidebar width 180..210").toBeGreaterThanOrEqual(180);
+  expect(m.sidebarWidth, "sidebar width <= 210").toBeLessThanOrEqual(210);
+  expect(m.navBtnH, "nav button height 26..32").toBeGreaterThanOrEqual(26);
+  expect(m.navBtnH, "nav button height <= 32").toBeLessThanOrEqual(32);
+  expect(m.timerInSidebar).toBeTruthy();
+  expect(m.submitInSidebar).toBeTruthy();
   expect(m.legendBg).not.toBe("");
+  // 5. Нижняя панель у нижнего края вьюпорта (не плавает в потоке)
+  expect(m.bottomBarBottom).toBeGreaterThanOrEqual(1080 - 60);
+  if (m.codeFontMono !== null) expect(m.codeFontMono, "code block uses mono font").toBeTruthy();
 
   // Легенда = сетка: отвечаем на вопрос 1, уходим на 2, сверяем фон кнопки 1 и легенды
   await page.keyboard.press("1");
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(400);
   const after = await page.evaluate(() => {
-    const navBtns = [...document.querySelectorAll("button")].filter((b) => /^\d{1,3}$/.test((b.textContent || "").trim()));
+    const sidebar = [...document.querySelectorAll("div")].find((d) => (d.className || "").includes("w-[200px]"));
+    const navBtns = sidebar ? [...sidebar.querySelectorAll("button")].filter((b) => /^\d{1,3}$/.test((b.textContent || "").trim())) : [];
     const legendLabel = [...document.querySelectorAll("span")].find((s) => /Answered|Отвеч/.test(s.textContent || ""));
-    const swatch = legendLabel?.parentElement?.querySelector("div") as HTMLElement | null;
+    const swatch = (legendLabel?.querySelector("span") || legendLabel?.parentElement?.querySelector("span")) as HTMLElement | null;
     const b1 = navBtns[0];
     const b2 = navBtns[1];
     return {

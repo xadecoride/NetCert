@@ -32,7 +32,7 @@ export function OptionsList({
 }: OptionsListProps) {
   if (questionType === "fill-blank") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         <input
           type="text"
           value={textAnswer || ""}
@@ -49,20 +49,20 @@ export function OptionsList({
 
   if (questionType === "multiple-choice") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         {options.map((opt, idx) => {
           const isSelected = selectedAnswers.includes(opt.id);
           return (
             <button
               key={opt.id}
               onClick={() => onSelect(opt.id)}
-              className={`w-full text-left px-6 py-4 text-[15px] font-semibold leading-relaxed rounded-md border transition-colors duration-200 ${
+              className={`w-full text-left px-5 py-3 text-[15px] font-semibold leading-relaxed rounded-md border transition-colors duration-200 ${
                 isSelected
                   ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
                   : "border-coal-300 bg-white font-semibold text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
               }`}
             >
-              <div className="flex items-start gap-5">
+              <div className="flex items-start gap-4">
                 <div
                   className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                     isSelected ? "border-signal-500 bg-signal-500" : "border-coal-400 dark:border-coal-500"
@@ -81,20 +81,20 @@ export function OptionsList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       {options.map((opt, idx) => {
         const isSelected = selectedAnswer === opt.id;
         return (
           <button
             key={opt.id}
             onClick={() => onSelect(opt.id)}
-            className={`w-full text-left px-6 py-4 text-[15px] font-semibold leading-relaxed rounded-md border transition-colors duration-200 ${
+            className={`w-full text-left px-5 py-3 text-[15px] font-semibold leading-relaxed rounded-md border transition-colors duration-200 ${
               isSelected
                 ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
                 : "border-coal-300 bg-white font-semibold text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
             }`}
           >
-            <div className="flex items-start gap-5">
+            <div className="flex items-start gap-4">
               <div
                 className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                   isSelected ? "border-signal-500 bg-signal-500" : "border-coal-400 dark:border-coal-500"
