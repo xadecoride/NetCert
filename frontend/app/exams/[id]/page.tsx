@@ -395,6 +395,7 @@ export default function ExamSessionPage() {
           )}
         </div>
         {/* Bottom navigation bar (desktop): зафиксирована внизу колонки вопроса */}
+        {currentQuestion && (
         <div className="hidden border-t-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 lg:block">
           <div className="mx-auto flex w-full max-w-[880px] items-center justify-between">
                 <Button
@@ -426,6 +427,7 @@ export default function ExamSessionPage() {
                 </Button>
           </div>
         </div>
+        )}
         </div>
 
         <QuestionNav
