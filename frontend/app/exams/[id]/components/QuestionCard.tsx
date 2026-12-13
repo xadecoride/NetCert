@@ -70,7 +70,7 @@ export function QuestionCard({
       <Card>
         <div className="mb-5 flex items-center gap-2 border-b border-coal-300 pb-3 dark:border-coal-600">
           <Badge variant="outline" className="text-coal-500 border-coal-300 dark:text-coal-400 dark:border-coal-700 text-xs">
-            {questionLabel} {index + 1}/{total}
+            {`${questionLabel} ${index + 1}/${total}`}
           </Badge>
           {question.difficulty > 0 && (
             <Badge variant="outline" className={`text-xs ${difficultyColor}`}>

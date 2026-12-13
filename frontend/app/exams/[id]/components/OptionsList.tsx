@@ -70,7 +70,7 @@ export function OptionsList({
                 >
                   {isSelected && <CheckCircle className="h-3 w-3 text-white" weight="bold" />}
                 </div>
-                <span className="font-mono text-xs font-bold text-coal-400 dark:text-coal-500">{String.fromCharCode(65 + idx)}</span>
+                <span className="font-mono text-xs font-bold text-coal-500 dark:text-coal-300">{String.fromCharCode(65 + idx)}</span>
                 <span>{opt.text}</span>
               </div>
             </button>
@@ -102,7 +102,7 @@ export function OptionsList({
               >
                 {isSelected && <CheckCircle className="h-3 w-3 text-white" weight="fill" />}
               </div>
-              <span className="font-mono text-xs font-bold text-coal-400 dark:text-coal-500">{String.fromCharCode(65 + idx)}</span>
+              <span className="font-mono text-xs font-bold text-coal-500 dark:text-coal-300">{String.fromCharCode(65 + idx)}</span>
                 <span>{opt.text}</span>
             </div>
           </button>

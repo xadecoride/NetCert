@@ -79,14 +79,14 @@ export function ExamHeader({
               }
             }}
             disabled={submitting}
-            className="hidden border-danger/50 text-danger hover:bg-danger/10 dark:border-danger/50 dark:hover:bg-danger/20 sm:flex"
+            className="border-danger/50 text-danger hover:bg-danger/10 dark:border-danger/50 dark:hover:bg-danger/20"
           >
             {submitting ? (
               <Spinner className="h-4 w-4 mr-1.5" />
             ) : (
               <PaperPlaneTilt className="h-4 w-4 mr-1.5" weight="regular" />
             )}
-            {submitLabel}
+            <span className="hidden sm:inline">{submitLabel}</span>
           </Button>
         </div>
       </div>

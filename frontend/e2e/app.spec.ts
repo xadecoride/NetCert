@@ -54,9 +54,9 @@ test("exam: keyboard answer, Space pause, ArrowRight next", async ({ page, reque
 
   // Space ставит на паузу, второй Space снимает
   await page.keyboard.press("Space");
-  await expect(page.getByText("Paused")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
   await page.keyboard.press("Space");
-  await expect(page.getByText("Paused")).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Paused" })).toBeHidden();
 
   // ArrowRight переходит к следующему вопросу
   await page.keyboard.press("ArrowRight");
