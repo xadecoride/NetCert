@@ -43,12 +43,12 @@ export function ExamHeader({
   const progress = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
 
   return (
-    <div className="flex flex-col gap-3 border-b-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-[#102a47] sm:px-6">
+    <div className="flex flex-col gap-3 border-b-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 sm:px-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BookOpen className="h-5 w-5 text-signal-500" weight="regular" />
           <span className="font-medium text-sm text-coal-900 dark:text-coal-100">{code || label}</span>
-          <span className="text-coal-500 text-sm font-mono">
+          <span className="text-sm font-mono tabular-nums text-coal-600 dark:text-coal-300">
             {currentIndex + 1}/{total}
           </span>
         </div>
@@ -63,7 +63,7 @@ export function ExamHeader({
             variant="outline"
             className={`flex items-center gap-2 text-sm font-mono px-3 py-1 rounded-lg ${
               timeLeft < 300
-                ? "bg-red-50 text-red-600 border-red-200 dark:bg-red-900/40 dark:text-red-400 dark:border-red-800 timer-warning"
+                ? "border-danger/40 bg-danger/10 text-danger dark:border-danger/50 dark:bg-danger/20 timer-warning"
                 : "bg-coal-100 text-coal-700 border-coal-200 dark:bg-coal-800 dark:text-coal-200 dark:border-coal-700"
             }`}
           >
@@ -79,7 +79,7 @@ export function ExamHeader({
               }
             }}
             disabled={submitting}
-            className="hidden border-red-400/60 text-red-600 hover:bg-red-50 dark:border-red-500/50 dark:text-red-400 dark:hover:bg-red-950 sm:flex"
+            className="hidden border-danger/50 text-danger hover:bg-danger/10 dark:border-danger/50 dark:hover:bg-danger/20 sm:flex"
           >
             {submitting ? (
               <Spinner className="h-4 w-4 mr-1.5" />

@@ -27,7 +27,7 @@ export function MobileNav() {
   if (pathname === "/" || pathname?.startsWith("/exams/")) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-overlay)] border-t-2 border-coal-900 bg-white dark:border-coal-100 dark:bg-[#102a47] md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-[var(--z-overlay)] border-t-2 border-coal-900 bg-white dark:border-coal-100 dark:bg-coal-950 md:hidden">
       <div className="flex items-center justify-around px-2 pb-safe">
         {links.map((link) => {
           const Icon = link.icon;

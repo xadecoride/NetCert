@@ -41,7 +41,7 @@ export function ExamResults({
           transition={{ type: "spring", stiffness: 150, damping: 15 }}
         >
           <div className="mb-6 flex justify-center">
-            <span className={`inline-block -rotate-2 border-2 px-3 py-1 font-mono text-lg font-bold ${passed ? "text-signal-600 dark:text-signal-400" : "text-red-600 dark:text-red-400"}`}>
+            <span className={`inline-block -rotate-2 border-2 px-3 py-1 font-mono text-lg font-bold ${passed ? "text-signal-600 dark:text-signal-400" : "text-danger"}`}>
               {passed ? youPassed : youFailed}
             </span>
           </div>

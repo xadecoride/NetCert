@@ -57,8 +57,8 @@ export function QuestionCard({
     question.difficulty <= 2
       ? "text-signal-400 border-signal-500/30"
       : question.difficulty <= 3
-      ? "text-amber-400 border-amber-500/30"
-      : "text-red-400 border-red-500/30";
+      ? "text-warning border-warning/40"
+      : "text-danger border-danger/40";
 
   return (
     <motion.div

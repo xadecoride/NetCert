@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useTranslation } from "@/lib/i18n/context";
 import { attemptsApi, examsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { ExamHeader } from "./components/ExamHeader";
 import { QuestionCard } from "./components/QuestionCard";
@@ -277,16 +278,19 @@ export default function ExamSessionPage() {
 
   if (!pageReady) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-coal-50 dark:bg-coal-1000">
-        <Spinner className="h-8 w-8 text-signal-500 animate-spin" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-coal-50 dark:bg-coal-1000" role="status" aria-live="polite">
+        <div className="flex flex-col items-center gap-4">
+          <div className="tick-rule h-[7px] w-44 text-coal-400 dark:text-coal-500" aria-hidden="true" />
+          <p className="font-mono text-sm text-coal-500 dark:text-coal-400">{t("common.loading")}</p>
+        </div>
       </div>
     );
   }
 
   if (!attempt) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-coal-50 dark:bg-coal-1000 text-coal-900 dark:text-coal-100 px-4">
-        <div className="max-w-lg text-center">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-coal-50 px-4 text-coal-900 dark:bg-coal-1000 dark:text-coal-100">
+        <div className="hud-panel w-full max-w-lg p-8 text-center">
           <BookOpen className="h-16 w-16 mx-auto mb-6 text-signal-500" weight="light" />
           <h1 className="text-3xl font-bold tracking-tight mb-2 text-coal-900 dark:text-coal-100">
             {exam?.name || t("exam.examLabel")}
@@ -308,8 +312,23 @@ export default function ExamSessionPage() {
             {t("exam.startDescription")}
           </p>
           {error && (
-            <div className="mb-6 p-3 rounded-lg bg-red-900/20 border border-red-800 text-sm text-red-400">
-              {error}
+            <div className="hud-panel mb-6 p-4 text-left" role="alert">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-sm leading-relaxed text-danger">{error}</p>
+                <span className="shrink-0 -rotate-2 border-2 border-danger px-2 py-0.5 font-mono text-[11px] font-bold text-danger">RETURNED</span>
+              </div>
+              <div className="mt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (!exam) window.location.reload();
+                    else { setError(null); void startExam(); }
+                  }}
+                >
+                  {t("common.retry")}
+                </Button>
+              </div>
             </div>
           )}
           <div className="flex justify-center gap-4">
@@ -411,7 +430,7 @@ export default function ExamSessionPage() {
                   variant="outline"
                   size="sm"
                   onClick={toggleFlag}
-                  className={flagged.has(currentQuestion.id) ? "text-amber-600 border-amber-500/30 dark:text-amber-400" : ""}
+                  className={flagged.has(currentQuestion.id) ? "border-warning/50 text-warning" : ""}
                 >
                   <Flag className="h-4 w-4 mr-2" weight="regular" />
                   {flagged.has(currentQuestion.id) ? t("exam.flagged") : t("exam.flag")}
@@ -425,6 +444,12 @@ export default function ExamSessionPage() {
                   {t("exam.next")}
                   <CaretRight className="h-4 w-4 ml-2" weight="regular" />
                 </Button>
+          </div>
+          <div className="mx-auto mt-2 hidden w-full max-w-[880px] items-center gap-4 text-[11px] text-coal-500 dark:text-coal-400 xl:flex" aria-hidden="true">
+            <span className="inline-flex items-center gap-1"><Kbd>1</Kbd>–<Kbd>4</Kbd> {t("exam.selectAnswer")}</span>
+            <span className="inline-flex items-center gap-1"><Kbd>Enter</Kbd> {t("exam.next")}</span>
+            <span className="inline-flex items-center gap-1"><Kbd>Space</Kbd> {t("common.paused")}</span>
+            <span className="ml-auto inline-flex items-center gap-1"><Kbd>←</Kbd><Kbd>→</Kbd> {t("exam.question")}</span>
           </div>
         </div>
         )}
@@ -461,7 +486,7 @@ export default function ExamSessionPage() {
           <button
             onClick={toggleFlag}
             className={`p-2 rounded-lg ${
-              flagged.has(currentQuestion?.id || "") ? "text-amber-400" : "text-coal-500"
+              flagged.has(currentQuestion?.id || "") ? "text-warning" : "text-coal-500"
             }`}
           >
             <Flag className="h-4 w-4" weight="regular" />

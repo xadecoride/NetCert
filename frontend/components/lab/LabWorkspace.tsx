@@ -209,7 +209,7 @@ export function LabWorkspace({ submissionId }: LabWorkspaceProps) {
   const workspace = (
     <div className="flex flex-col h-full min-h-[100dvh] bg-coal-50 dark:bg-coal-1000 text-coal-900 dark:text-coal-100">
       {/* Header */}
-      <header className="flex items-center justify-between gap-3 border-b-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-[#102a47] shrink-0 z-10">
+      <header className="flex items-center justify-between gap-3 border-b-2 border-coal-900 bg-white px-4 py-3 dark:border-coal-100 dark:bg-coal-950 shrink-0 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2 rounded-lg bg-signal-100 dark:bg-signal-900/20">
             <Terminal className="h-4 w-4 text-signal-600 dark:text-signal-400" weight="fill" />

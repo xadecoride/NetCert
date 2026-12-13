@@ -59,10 +59,10 @@ export function OptionsList({
               className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
                 isSelected
                   ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
-                  : "border-coal-300 bg-white font-medium text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
+                  : "border-coal-300 bg-white font-semibold text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3.5">
                 <div
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                     isSelected ? "border-signal-500 bg-signal-500" : "border-coal-400 dark:border-coal-500"
@@ -91,10 +91,10 @@ export function OptionsList({
             className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
               isSelected
                 ? "border-signal-500 bg-signal-500/10 text-coal-900 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.3)] dark:text-white"
-                : "border-coal-300 bg-white font-medium text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
+                : "border-coal-300 bg-white font-semibold text-coal-900 hover:border-signal-500 dark:border-coal-600 dark:bg-coal-900 dark:text-coal-50 dark:hover:border-signal-400"
             }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                   isSelected ? "border-signal-500 bg-signal-500" : "border-coal-400 dark:border-coal-500"

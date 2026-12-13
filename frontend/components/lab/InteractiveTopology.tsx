@@ -432,7 +432,7 @@ function InteractiveTopologyInner({
 
         {/* Top Toolbar */}
         <Panel position="top-left" className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-md bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 shadow-sm">
             <ToolBtn
               icon={config.showTraffic ? WifiHigh : WifiSlash}
               active={config.showTraffic}
@@ -464,7 +464,7 @@ function InteractiveTopologyInner({
 
           {/* WebSocket + Summary */}
           {topologyData.wsEndpoint && (
-            <div className="flex items-center gap-2 p-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
+            <div className="flex items-center gap-2 p-1.5 rounded-md bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 shadow-sm">
               <WsIndicator connected={wsConnected} />
               <div className="w-px h-3 bg-coal-200 dark:bg-coal-700" />
               <button
@@ -496,7 +496,7 @@ function InteractiveTopologyInner({
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden"
               >
-                <div className="p-2 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
+                <div className="p-2 rounded-md bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 shadow-sm">
                   <DeviceSummary nodes={nodes as Node<DeviceNodeData>[]} />
                 </div>
               </motion.div>
@@ -524,7 +524,7 @@ function InteractiveTopologyInner({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.15 }}
-                className="flex flex-wrap gap-2 p-2 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm"
+                className="flex flex-wrap gap-2 p-2 rounded-md bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 shadow-sm"
               >
                 {statusLegendItems.map((item) => (
                   <div
@@ -546,7 +546,7 @@ function InteractiveTopologyInner({
 
         {/* Lab Title */}
         <Panel position="top-right">
-          <div className="px-3 py-1.5 rounded-md bg-white dark:bg-[#16324f] border border-coal-300 dark:border-coal-600 shadow-sm">
+          <div className="px-3 py-1.5 rounded-md bg-white dark:bg-coal-900 border border-coal-300 dark:border-coal-600 shadow-sm">
             <h3 className="text-xs font-semibold tracking-tight text-coal-900 dark:text-coal-100">
               {topologyData.title}
             </h3>

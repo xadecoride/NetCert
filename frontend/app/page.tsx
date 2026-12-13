@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Kbd } from "@/components/ui/kbd";
-import { TopologyAnimation } from "@/components/landing/TopologyAnimation";
+import { NetworkSchematic } from "@/components/landing/NetworkSchematic";
 import { useTranslation } from "@/lib/i18n/context";
 import { useHotkeys } from "@/lib/hotkey-provider";
 import {
@@ -66,12 +66,6 @@ export default function LandingPage() {
           scrollTrigger: { trigger: routeLineRef.current, start: "top 80%", end: "bottom 55%", scrub: 0.4 },
         });
       }
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.from(el, {
-          y: 22, opacity: 0, duration: 0.55, ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        });
-      });
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -138,16 +132,16 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="hud-panel relative overflow-hidden lg:col-span-7">
+          <div className="hud-panel relative flex flex-col overflow-hidden lg:col-span-7">
             <div className="flex items-center justify-between border-b border-coal-200 px-4 py-2.5 dark:border-coal-800">
               <span className="font-mono text-[11px] tracking-widest text-coal-500 dark:text-coal-400">TOPOLOGY / 2D</span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-coal-500 dark:text-coal-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-signal-500" aria-hidden="true" />
-                CORE / PE / CE
+                CORE / DIST / ACC
               </span>
             </div>
-            <div style={{ backgroundColor: "var(--svg-bg)" }}>
-              <TopologyAnimation className="p-4 sm:p-8" />
+            <div className="flex flex-1 items-center" style={{ backgroundColor: "var(--svg-bg)" }}>
+              <NetworkSchematic className="h-auto w-full p-4 sm:p-8" />
             </div>
           </div>
         </div>
@@ -156,7 +150,7 @@ export default function LandingPage() {
         <div className="mt-6 grid grid-cols-2 border border-coal-300 bg-white dark:border-coal-800 dark:bg-coal-950 lg:grid-cols-4">
           {metricFields.map((f, i) => (
             <div key={f.label} className={`px-4 py-3 ${i > 0 ? "border-l border-coal-200 dark:border-coal-800" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-coal-200 dark:max-lg:border-coal-800" : ""}`}>
-              <div className="text-xs font-medium text-coal-600 dark:text-coal-300">{f.label}</div>
+              <div className="text-xs font-semibold text-coal-700 dark:text-coal-200">{f.label}</div>
               <div className={i === 3 ? "mt-0.5 text-base font-semibold text-coal-800 dark:text-coal-200" : "mt-0.5 font-mono text-xl font-bold text-coal-950 dark:text-coal-50"}>{f.value}</div>
             </div>
           ))}
@@ -165,7 +159,7 @@ export default function LandingPage() {
 
       {/* ─── Маршрут подготовки ─── */}
       <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="max-w-2xl" data-reveal>
+        <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
             {t("landing.featuresTitle")}
           </h2>
@@ -179,7 +173,7 @@ export default function LandingPage() {
           {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.titleKey} className="relative flex h-full flex-col" data-reveal>
+              <div key={feature.titleKey} className="relative flex h-full flex-col">
                 <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-coal-950 bg-white font-mono text-sm font-bold text-coal-950 dark:border-coal-50 dark:bg-coal-1000 dark:text-coal-50" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -202,14 +196,14 @@ export default function LandingPage() {
       {/* ─── Спецификация треков ─── */}
       <section className="border-y border-coal-300 bg-white dark:border-coal-800 dark:bg-coal-950">
         <div className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-2xl" data-reveal>
+          <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
               {t("landing.tracksTitle")}
             </h2>
             <p className="mt-3 text-lg text-coal-600 dark:text-coal-300">{t("landing.tracksSubtitle")}</p>
           </div>
 
-          <div className="mt-10 overflow-x-auto" data-reveal>
+          <div className="mt-10 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <caption className="sr-only">{t("landing.tracksTitle")}</caption>
               <thead>
@@ -263,7 +257,7 @@ export default function LandingPage() {
             </table>
           </div>
 
-          <div className="mt-10 border-t border-coal-200 pt-5 dark:border-coal-800" data-reveal>
+          <div className="mt-10 border-t border-coal-200 pt-5 dark:border-coal-800">
             <p className="font-mono text-[11px] text-coal-500 dark:text-coal-400">{t("landing.specIndex")}</p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {certifications.map((cert) => (
@@ -278,7 +272,7 @@ export default function LandingPage() {
 
       {/* ─── Лабораторный стенд ─── */}
       <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
-        <div data-reveal>
+        <div>
           <h2 className="font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-4xl">
             {t("landing.labs")}
           </h2>
@@ -294,7 +288,7 @@ export default function LandingPage() {
             </span>
           </div>
         </div>
-        <div className="overflow-hidden rounded-sm border border-coal-800 bg-coal-950" data-reveal aria-hidden="true">
+        <div className="overflow-hidden rounded-sm border border-coal-800 bg-coal-950" aria-hidden="true">
           <div className="flex items-center gap-2 border-b border-coal-800 px-4 py-2 font-mono text-[11px] text-coal-400">
             <span className="h-2 w-2 rounded-full bg-signal-500" />
             <span>TERMINAL</span>
@@ -311,7 +305,7 @@ export default function LandingPage() {
 
       {/* ─── CTA ─── */}
       <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="hud-panel px-6 py-12 text-center sm:px-12" data-reveal>
+        <div className="hud-panel px-6 py-12 text-center sm:px-12">
           <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight text-coal-950 dark:text-coal-50 sm:text-5xl">
             {t("landing.ctaTitle")}
           </h2>

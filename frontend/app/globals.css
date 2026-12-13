@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: следует за классом темы (.dark на html), а не за ОС */
+@custom-variant dark (&:is(.dark *));
+
 /* ── Дизайн-система v3 «Tactical HUD» (docs/design-plan-v3.md) ──
    Coal-шкала вместо zinc, Signal вместо emerald, Mint вместо cyan.
    Dark — основной режим (QuestLog-референс), light — бумажная тема. */
@@ -293,4 +296,11 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@keyframes dash-flow {
+  to { stroke-dashoffset: -10; }
+}
+.schematic-dash {
+  animation: dash-flow 1.4s linear infinite;
 }
