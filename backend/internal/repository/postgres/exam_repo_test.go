@@ -214,10 +214,10 @@ func TestExamRepository_GetQuestionsByIDs(t *testing.T) {
 	rows := pgxmock.NewRows([]string{
 		"id", "exam_id", "track_id", "question_type", "difficulty", "bloom_level",
 		"body", "options", "explanation", "reference_urls", "blueprint_section",
-		"blueprint_weight", "is_active", "created_at", "updated_at",
+		"blueprint_weight", "is_active", "created_at", "updated_at", "subtopic", "command_family", "archetype",
 	}).AddRow(qID, uuid.New(), uuid.New(), "single-choice", 3, "understand",
 		"What is BGP?", optionsJSON, "BGP is a routing protocol.",
-		refURLs, "bgp", 10, true, time.Now(), time.Now())
+		refURLs, "bgp", 10, true, time.Now(), time.Now(), "", "", "architecture-flow")
 
 	pool.ExpectQuery(`SELECT .+ FROM questions WHERE id = ANY`).WithArgs([]uuid.UUID{qID}).WillReturnRows(rows)
 
@@ -243,7 +243,7 @@ func TestExamRepository_GetQuestionsByIDs_MissingID(t *testing.T) {
 	rows := pgxmock.NewRows([]string{
 		"id", "exam_id", "track_id", "question_type", "difficulty", "bloom_level",
 		"body", "options", "explanation", "reference_urls", "blueprint_section",
-		"blueprint_weight", "is_active", "created_at", "updated_at",
+		"blueprint_weight", "is_active", "created_at", "updated_at", "subtopic", "command_family", "archetype",
 	})
 	pool.ExpectQuery(`SELECT .+ FROM questions WHERE id = ANY`).WithArgs([]uuid.UUID{qID}).WillReturnRows(rows)
 
@@ -270,9 +270,9 @@ func TestExamRepository_FindQuestionByID(t *testing.T) {
 	rows := pgxmock.NewRows([]string{
 		"id", "exam_id", "track_id", "question_type", "difficulty", "bloom_level",
 		"body", "options", "explanation", "reference_urls", "blueprint_section",
-		"blueprint_weight", "is_active", "created_at", "updated_at",
+		"blueprint_weight", "is_active", "created_at", "updated_at", "subtopic", "command_family", "archetype",
 	}).AddRow(qID, uuid.New(), uuid.New(), "single-choice", 2, "remember",
-		"Question?", optionsJSON, "Explanation", []string{"url"}, "section", 5, true, time.Now(), time.Now())
+		"Question?", optionsJSON, "Explanation", []string{"url"}, "section", 5, true, time.Now(), time.Now(), "", "", "architecture-flow")
 
 	pool.ExpectQuery(`SELECT .+ FROM questions WHERE id`).WithArgs(qID).WillReturnRows(rows)
 
@@ -300,11 +300,11 @@ func TestExamRepository_ListQuestions(t *testing.T) {
 	rows := pgxmock.NewRows([]string{
 		"id", "exam_id", "track_id", "question_type", "difficulty", "bloom_level",
 		"body", "options", "explanation", "reference_urls", "blueprint_section",
-		"blueprint_weight", "is_active", "created_at", "updated_at",
+		"blueprint_weight", "is_active", "created_at", "updated_at", "subtopic", "command_family", "archetype",
 	}).AddRow(uuid.New(), examID, uuid.New(), "single-choice", 1, "remember",
-		"Q1?", optionsJSON, "Expl", nil, "s1", 5, true, time.Now(), time.Now()).
+		"Q1?", optionsJSON, "Expl", nil, "s1", 5, true, time.Now(), time.Now(), "", "", "architecture-flow").
 		AddRow(uuid.New(), examID, uuid.New(), "single-choice", 3, "apply",
-			"Q2?", optionsJSON, "Expl", nil, "s2", 5, true, time.Now(), time.Now())
+			"Q2?", optionsJSON, "Expl", nil, "s2", 5, true, time.Now(), time.Now(), "", "", "architecture-flow")
 
 	pool.ExpectQuery(`SELECT .+ FROM questions WHERE exam_id`).WithArgs(examID).WillReturnRows(rows)
 
