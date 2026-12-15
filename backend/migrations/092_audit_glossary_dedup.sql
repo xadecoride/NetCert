@@ -1,5 +1,7 @@
 -- +goose Up
 -- Аудит контента: избыточные глоссарные вопросы по CLI-командам (кап 1 на семейство).
+-- Примечание: при генерации один mtcna-вопрос (firewall filter print) ошибочно
+-- попал в список из-за временной привязки MTCNA к чужому exam_id; исключён вручную.
 -- +goose StatementBegin
 DELETE FROM questions WHERE id = '23419358-31fa-5c99-b598-ecf076841101';
 -- +goose StatementEnd
@@ -29,9 +31,6 @@ DELETE FROM questions WHERE id = '90ea70f3-fc20-5607-9d2b-56f6d67a0f6f';
 -- +goose StatementEnd
 -- +goose StatementBegin
 DELETE FROM questions WHERE id = '9912373c-4863-54a0-bc0e-883b6285ebc6';
--- +goose StatementEnd
--- +goose StatementBegin
-DELETE FROM questions WHERE id = 'bb689b60-d084-5c4c-956b-8a391ede9ce7';
 -- +goose StatementEnd
 -- +goose StatementBegin
 DELETE FROM questions WHERE id = 'da450196-6b0b-5afd-9b38-558eb5a2f778';
@@ -82,10 +81,6 @@ INSERT INTO questions (id, exam_id, track_id, question_type, difficulty, bloom_l
 
 -- +goose StatementBegin
 INSERT INTO questions (id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, content_hash, is_active, subtopic, command_family, archetype) VALUES ('9912373c-4863-54a0-bc0e-883b6285ebc6', 'b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'single-choice', 2, 'understand', $$What does the Junos command 'show route' do?$$::text, $$[{"id": "A", "text": "Displays the routing table", "is_correct": true}, {"id": "B", "text": "Exits the current mode or hierarchy level", "is_correct": false}, {"id": "C", "text": "Tests reachability to a destination", "is_correct": false}, {"id": "D", "text": "Displays system log messages", "is_correct": false}]$$::jsonb, $$'show route' displays the routing table.$$::text, $${"https://www.juniper.net/us/en/training/certification/certification-tracks/jncia-junos.html"}$$::text[], $$5.0 Routing Fundamentals$$::text, 16.67, 'ce00b0419b88ebb0', true, $$$$::text, $$show-route$$::text, $$glossary$$::text) ON CONFLICT (id) DO NOTHING;
--- +goose StatementEnd
-
--- +goose StatementBegin
-INSERT INTO questions (id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, content_hash, is_active, subtopic, command_family, archetype) VALUES ('bb689b60-d084-5c4c-956b-8a391ede9ce7', 'b0000000-0000-0000-0000-000000000031', 'a0000000-0000-0000-0000-000000000008', 'single-choice', 3, 'understand', $$What does the RouterOS command '/ip firewall filter print' do?$$::text, $$[{"id": "A", "text": "Shows firewall filter rules", "is_correct": true}, {"id": "B", "text": "Outputs the configuration as text commands", "is_correct": false}, {"id": "C", "text": "Saves a binary configuration backup", "is_correct": false}, {"id": "D", "text": "Lists routeros users", "is_correct": false}]$$::jsonb, $$'/ip firewall filter print' shows firewall filter rules.$$::text, $${"https://mikrotik.com/training"}$$::text[], $$4.0 Firewall and NAT$$::text, 14.29, 'e80a55ceebf92eae', true, $$$$::text, $$firewall-filter$$::text, $$glossary$$::text) ON CONFLICT (id) DO NOTHING;
 -- +goose StatementEnd
 
 -- +goose StatementBegin
