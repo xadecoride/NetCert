@@ -210,6 +210,10 @@ JNCIA_SCENARIOS = [
     ("An operator wants to see only IPv4 routes in the routing table.", "The command 'show route' displays all routes.", "Use 'show route table inet.0' or 'show route protocol static'.", "5.2 Routing table"),
     ("A packet arrives on an interface with a firewall filter.", "The packet does not match any term in the filter.", "The default action at the end of the filter is applied.", "6.2 Firewall filters"),
     ("An engineer configures 'set system syslog file messages any info'.", "A message with severity notice is generated.", "The message is logged to /var/log/messages because notice is more severe than info.", "4.1 Monitoring commands"),
+    # --- Audit additions 093: deep scenarios (commit lifecycle, policy flow) ---
+    ("An engineer applies a firewall change over SSH using 'commit confirmed 5'.", "The change removes the route back to the management station, the SSH session drops, and nobody issues the confirming commit before the timer expires.", "Junos automatically rolls back to the previous active configuration; the engineer reconnects and re-applies the change with a correct route or filter.", "3.2 Candidate vs active"),
+    ("After a failed commit, an engineer loads 'rollback 2' into the candidate configuration.", "The candidate now matches the configuration from two commits ago, but nothing has changed on the device yet.", "The engineer must still commit the candidate for the rolled-back configuration to become active.", "3.2 Candidate vs active"),
+    ("A routing policy has two terms: the first matches protocol static and applies 'then next term' with a community action, the second accepts everything else.", "A static route matches the first term.", "The route continues to the second term after the first term's actions and is accepted with the community added.", "6.1 Routing policy"),
 ]
 
 JNCIA_SIMLETS = [
@@ -294,6 +298,18 @@ default            user     0 192.168.1.1        ucst     5     2 ge-0/0/0.0
         [("192.168.1.10", False), ("192.168.1.1", True), ("10.0.0.1", False), ("default", False)],
         "The forwarding table shows 10.0.0.0/24 uses next-hop 192.168.1.1.",
         "5.2 Routing table",
+    ),
+    (
+        """user@router> show interfaces terse
+Interface               Admin Link Proto    Local                 Remote
+ge-0/0/0                up     up
+ge-0/0/0.0              up     up   inet   192.168.1.10/24
+ge-0/0/1                up     down
+ge-0/0/1.0              up     down   inet   10.0.0.1/24""",
+        "What is the state of the ge-0/0/1 interface?",
+        [("up/up with an IP address", False), ("Administratively up but physically down", True), ("Administratively down", False), ("Loopback active", False)],
+        "ge-0/0/1 shows Admin up but Link down: the physical layer has no signal while the interface is enabled.",
+        "4.1 Monitoring commands",
     ),
 ]
 

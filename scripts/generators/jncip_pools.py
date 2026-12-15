@@ -283,6 +283,8 @@ JNCIP_ENT_SCENARIOS = [
     ("An EVPN PE receives a Type 2 route for a MAC address.", "The MAC is reachable via a remote PE.", "The local PE installs the MAC in its bridge domain forwarding table.", "6.0 EVPN"),
     ("An EVPN tenant subnet cannot route between VLANs on different PEs.", "Both PEs have L2VNIs configured but no L3VNI is bound to the EVPN instance.", "Configure an L3VNI with symmetric IRB so routed traffic can cross between subnets.", "6.0 EVPN"),
     ("Broadcast traffic floods unexpectedly in an EVPN fabric.", "Ingress replication is not used and the multicast replication configuration is inconsistent across PEs.", "Fix the replication mode so BUM traffic reaches only the intended PEs.", "6.0 EVPN"),
+    ("An import policy on an eBGP session rejects all routes from a peer.", "The first policy term matches the peer prefix and applies 'then reject'; a later term would accept, but policy evaluation stops at the first matching terminating term.", "Routes matching the first term are rejected at import; remove or narrow that term so the intended routes reach the accept term.", "2.2 BGP attributes"),
+    ("Two BGP paths to the same prefix have equal LOCAL_PREF and AS_PATH length.", "One path was learned from a neighboring AS with lower MED; the other is older.", "MED is compared only between paths from the same neighboring AS by default, so the missing-MED comparison can make the older path win instead of the lower-MED path.", "2.2 BGP attributes"),
     ("A Layer 3 VPN site advertises a route with route target 65000:100.", "The receiving PE has a VRF importing 65000:100.", "The route is installed into the matching VRF routing table.", "7.0 Layer 3 VPN"),
     ("A Layer 2 VPN pseudowire is signaled using LDP.", "The remote PE is unreachable.", "The pseudowire remains down until LDP session to the remote PE is established.", "8.0 Layer 2 VPN"),
     ("A router's Routing Engine fails.", "GRES and NSR are configured.", "Forwarding continues using the backup RE with no protocol disruption.", "9.0 High Availability"),
@@ -298,6 +300,8 @@ JNCIP_SP_SCENARIOS = [
     ("An IS-IS Level 1 router needs to reach a prefix in another area.", "The nearest L1/L2 router has the attached bit set.", "The L1 router installs a default route toward the L1/L2 router.", "2.0 IS-IS"),
     ("An SP customer needs Layer 2 connectivity between two data centers over an IP backbone.", "The provider runs VXLAN with BGP EVPN signaling.", "Advertise MAC/IP reachability with EVPN Type 2 routes and carry tenant frames in VXLAN between VTEPs.", "9.0 EVPN"),
     ("Routed traffic between two tenant subnets must cross the provider backbone.", "Each PE has an L2VNI but no L3VNI is configured.", "Bind an L3VNI and use symmetric IRB so the ingress PE routes the traffic.", "9.0 EVPN"),
+    ("Two IS-IS routers on a broadcast segment cannot form an L2 adjacency.", "One router is configured Level-1 only while the other expects Level-2.", "Mismatched IS levels prevent L2 adjacency; align the IS levels on both routers.", "2.0 IS-IS"),
+    ("A CE route is advertised by PE1 but never appears on PE2.", "PE2 imports the VPN with a different route-target than PE1 exports.", "Route targets must match for VPN route import; align the export and import route-targets on both PEs.", "5.0 L3VPN"),
 ]
 
 JNCIP_ENT_SIMLETS = [

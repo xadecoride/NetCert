@@ -489,6 +489,7 @@ CCNA_SCENARIOS = [
     ("An AI network assistant drafts a change moving a static route to a new next hop.", "The suggested next-hop address is not present in the routing table and conflicts with 'show ip route' output.", "Reject or correct the AI suggestion after validating it against current device output.", "5.1 Agentic AI"),
     ("A prompt asks an external AI tool to analyze a full production routing table export.", "The export is marked internal and contains production IP addressing details.", "Apply data classification first and share only the sanitized data the prompt actually needs.", "5.2 Prompt engineering"),
     ("A newly installed wireless access point does not power on.", "'show power inline' reports that the switch PoE budget is exhausted.", "Move the AP to a port with available PoE capacity or reduce powered devices on the switch.", "2.2 Edge-host connectivity"),
+    ("A BGP session is Established but no routes are installed in the RIB.", "'show ip bgp summary' shows a neighbor in Established state with no prefixes received, and the BGP next-hop IP is not present in the IP routing table.", "BGP cannot install routes whose next hop is unreachable; restore IGP reachability to the next hop first.", "3.1 Routing table"),
 ]
 
 CCNA_SIMLETS = [
@@ -622,6 +623,17 @@ Gi0/0       10.0.0.2        0000.5e00.010a    10    100  Master""",
         [("RouterA, the Master", True), ("The Backup router", False), ("Both routers equally", False), ("No router, the group is down", False)],
         "RouterA is listed as Master for VRID 10, so it forwards traffic for the virtual router.",
         "3.4 FHRP",
+    ),
+    (
+        """R1# show ip bgp summary
+BGP router identifier 192.168.1.1, local AS number 65001
+Neighbor        V           AS MsgRcvd MsgSent    TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.168.1.2     4        65002     120      118        7    0    0 00:41:22        25
+10.0.0.2        4        65003       0        0        0    0    0 never       Idle""",
+        "Which neighbor is not exchanging routes with this router?",
+        [("192.168.1.2 (65002)", False), ("10.0.0.2 (65003) in Idle state", True), ("Both neighbors are healthy", False), ("The local AS is misconfigured", False)],
+        "The 10.0.0.2 peer shows State Idle with zero messages, so no BGP session is established with it.",
+        "3.1 Routing table",
     ),
 ]
 
