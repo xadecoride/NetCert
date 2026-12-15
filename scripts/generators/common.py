@@ -33,6 +33,9 @@ class Question:
     blueprint_weight: float
     content_hash: str
     is_active: bool = True
+    subtopic: str = ""
+    command_family: str = ""
+    archetype: str = ""
 
 
 def qid(exam_slug: str, seed: str) -> str:
@@ -85,7 +88,7 @@ def make_single_choice(
     weight: float,
     difficulty: int = 2,
     bloom: str = "understand",
-) -> Question:
+    **taxonomy) -> Question:
     correct_count = sum(1 for _, c in options if c)
     assert correct_count == 1, f"single-choice must have exactly 1 correct answer: {body}"
     opts = []
@@ -111,6 +114,9 @@ def make_single_choice(
         blueprint_section=section,
         blueprint_weight=weight,
         content_hash=content_hash(body, correct_letter or ""),
+        subtopic=taxonomy.get("subtopic", ""),
+        command_family=taxonomy.get("command_family", ""),
+        archetype=taxonomy.get("archetype", ""),
     )
 
 
@@ -123,7 +129,7 @@ def make_multiple_choice(
     weight: float,
     difficulty: int = 3,
     bloom: str = "analyze",
-) -> Question:
+    **taxonomy) -> Question:
     correct_count = sum(1 for _, c in options if c)
     assert 2 <= correct_count <= 3, f"multiple-choice must have 2-3 correct answers: {body}"
     opts = []
@@ -149,6 +155,9 @@ def make_multiple_choice(
         blueprint_section=section,
         blueprint_weight=weight,
         content_hash=content_hash(body, "".join(correct_letters)),
+        subtopic=taxonomy.get("subtopic", ""),
+        command_family=taxonomy.get("command_family", ""),
+        archetype=taxonomy.get("archetype", ""),
     )
 
 
@@ -162,7 +171,7 @@ def make_fill_blank(
     weight: float,
     difficulty: int = 3,
     bloom: str = "apply",
-) -> Question:
+    **taxonomy) -> Question:
     body = sanitize_body(body)
     opts = [{"id": option_id(i), "text": text, "is_correct": text == correct} for i, text in enumerate(options)]
     assert sum(1 for o in opts if o["is_correct"]) == 1
@@ -180,6 +189,9 @@ def make_fill_blank(
         blueprint_section=section,
         blueprint_weight=weight,
         content_hash=content_hash(body, correct),
+        subtopic=taxonomy.get("subtopic", ""),
+        command_family=taxonomy.get("command_family", ""),
+        archetype=taxonomy.get("archetype", ""),
     )
 
 
@@ -192,7 +204,7 @@ def make_drag_drop(
     weight: float,
     difficulty: int = 3,
     bloom: str = "understand",
-) -> Question:
+    **taxonomy) -> Question:
     body = sanitize_body(body)
     opts = [{"id": option_id(i), "text": left, "match": right, "is_correct": True} for i, (left, right) in enumerate(pairs)]
     seed = body + "".join(f"{l}={r}" for l, r in pairs)
@@ -210,6 +222,9 @@ def make_drag_drop(
         blueprint_section=section,
         blueprint_weight=weight,
         content_hash=content_hash(body, seed),
+        subtopic=taxonomy.get("subtopic", ""),
+        command_family=taxonomy.get("command_family", ""),
+        archetype=taxonomy.get("archetype", ""),
     )
 
 
@@ -223,7 +238,7 @@ def make_simlet(
     weight: float,
     difficulty: int = 4,
     bloom: str = "analyze",
-) -> Question:
+    **taxonomy) -> Question:
     correct_count = sum(1 for _, c in options if c)
     assert correct_count == 1
     opts = []
@@ -250,6 +265,9 @@ def make_simlet(
         blueprint_section=section,
         blueprint_weight=weight,
         content_hash=content_hash(full_body, correct_letter or ""),
+        subtopic=taxonomy.get("subtopic", ""),
+        command_family=taxonomy.get("command_family", ""),
+        archetype=taxonomy.get("archetype", ""),
     )
 
 
@@ -273,11 +291,14 @@ def question_to_sql(q: Question, idx: int) -> str:
     ref_array = '{"' + '","'.join(q.reference_urls) + '"}'
     ref_q = pg_dollar_quote(ref_array)
     insert = (
-        f"INSERT INTO questions (id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, content_hash, is_active) "
+        f"INSERT INTO questions (id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, content_hash, is_active, subtopic, command_family, archetype) "
         f"VALUES ('{q.id}', '{q.exam_id}', '{q.track_id}', '{q.question_type}', {q.difficulty}, '{q.bloom_level}', "
         f"{body_q}{q.body}{body_q}::text, {options_q}{options_json}{options_q}::jsonb, "
         f"{expl_q}{q.explanation}{expl_q}::text, {ref_q}{ref_array}{ref_q}::text[], "
-        f"{section_q}{q.blueprint_section}{section_q}::text, {q.blueprint_weight}, '{q.content_hash}', {str(q.is_active).lower()}) "
+        f"{section_q}{q.blueprint_section}{section_q}::text, {q.blueprint_weight}, '{q.content_hash}', {str(q.is_active).lower()}, "
+        f"{pg_dollar_quote(q.subtopic)}{q.subtopic}{pg_dollar_quote(q.subtopic)}::text, "
+        f"{pg_dollar_quote(q.command_family)}{q.command_family}{pg_dollar_quote(q.command_family)}::text, "
+        f"{pg_dollar_quote(q.archetype)}{q.archetype}{pg_dollar_quote(q.archetype)}::text) "
         f"ON CONFLICT (id) DO NOTHING;"
     )
     return "-- +goose StatementBegin\n" + insert + "\n-- +goose StatementEnd"
