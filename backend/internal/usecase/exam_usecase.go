@@ -65,80 +65,37 @@ func (uc *ExamUseCase) StartAttempt(ctx context.Context, userID string, req doma
 		return nil, ErrExamNotFound
 	}
 
-	// Get all question IDs from the bank
-	allIDs, err := uc.examRepo.ListQuestionIDs(ctx, req.ExamID)
+	// Стратифицированная выборка варианта: квоты доменов, капы на
+	// command_family/subtopic, резерв форматов, анти-повтор недавних.
+	cands, err := uc.examRepo.ListQuestionCandidates(ctx, req.ExamID)
 	if err != nil {
 		return nil, err
 	}
-	if len(allIDs) == 0 {
+	if len(cands) == 0 {
 		return nil, errors.New("no questions available for this exam")
 	}
 
-	// Determine how many questions to take for this attempt
-	// Exam mode: use exam's total_questions (realistic count, e.g. 60 for JNCIA)
-	// Practice mode: use exam's total_questions too, but allow user to specify custom count
 	targetCount := exam.TotalQuestions
 	if req.QuestionCount > 0 && req.QuestionCount < targetCount {
 		targetCount = req.QuestionCount
 	}
-	if targetCount > len(allIDs) {
-		targetCount = len(allIDs)
+	if targetCount > len(cands) {
+		targetCount = len(cands)
 	}
 
-	// Enforce a minimum number of topology/diagram questions per exam type.
 	minTopology := minTopologyQuestions(exam.Code)
 
-	// Fetch topology question IDs separately so we can guarantee the minimum.
-	var topologyIDs []uuid.UUID
-	if minTopology > 0 {
-		topologyIDs, err = uc.examRepo.ListQuestionIDsByType(ctx, req.ExamID, string(domain.QuestionTypeTopology))
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	otherIDs := make([]uuid.UUID, 0, len(allIDs))
-	if len(topologyIDs) > 0 {
-		topologySet := make(map[uuid.UUID]struct{}, len(topologyIDs))
-		for _, id := range topologyIDs {
-			topologySet[id] = struct{}{}
-		}
-		for _, id := range allIDs {
-			if _, ok := topologySet[id]; !ok {
-				otherIDs = append(otherIDs, id)
+	recent := map[uuid.UUID]bool{}
+	if attempts, err := uc.attemptRepo.ListByUser(ctx, userID); err == nil && len(attempts) > 0 {
+		if ids, err := uc.attemptRepo.GetAttemptQuestionIDs(ctx, attempts[0].ID); err == nil {
+			for _, id := range ids {
+				recent[id] = true
 			}
 		}
-	} else {
-		otherIDs = allIDs
 	}
 
-	// Randomly select the required topology count, then fill the rest with other questions.
 	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-
-	topologyCount := minTopology
-	if topologyCount > len(topologyIDs) {
-		topologyCount = len(topologyIDs)
-	}
-	if topologyCount > targetCount {
-		topologyCount = targetCount
-	}
-
-	otherCount := targetCount - topologyCount
-	if otherCount > len(otherIDs) {
-		otherCount = len(otherIDs)
-		// If there are not enough other questions, use any remaining topology questions.
-		topologyCount = targetCount - otherCount
-		if topologyCount > len(topologyIDs) {
-			topologyCount = len(topologyIDs)
-		}
-	}
-
-	selected := make([]uuid.UUID, 0, targetCount)
-	selected = append(selected, sampleIDs(rng, topologyIDs, topologyCount)...)
-	selected = append(selected, sampleIDs(rng, otherIDs, otherCount)...)
-	rng.Shuffle(len(selected), func(i, j int) {
-		selected[i], selected[j] = selected[j], selected[i]
-	})
+	selected := selectVariant(cands, targetCount, minTopology, recent, domainWeightsForExam(exam.Code), rng)
 
 	now := time.Now()
 	attempt := &domain.Attempt{
@@ -182,25 +139,6 @@ func minTopologyQuestions(code string) int {
 }
 
 // sampleIDs returns a random subset of up to n IDs from ids.
-func sampleIDs(rng *rand.Rand, ids []uuid.UUID, n int) []uuid.UUID {
-	if n <= 0 {
-		return nil
-	}
-	if n >= len(ids) {
-		result := make([]uuid.UUID, len(ids))
-		copy(result, ids)
-		rng.Shuffle(len(result), func(i, j int) {
-			result[i], result[j] = result[j], result[i]
-		})
-		return result
-	}
-	shuffled := make([]uuid.UUID, len(ids))
-	copy(shuffled, ids)
-	rng.Shuffle(len(shuffled), func(i, j int) {
-		shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
-	})
-	return shuffled[:n]
-}
 
 func (uc *ExamUseCase) GetAttempt(ctx context.Context, attemptID uuid.UUID) (*domain.Attempt, error) {
 	return uc.attemptRepo.FindByID(ctx, attemptID)

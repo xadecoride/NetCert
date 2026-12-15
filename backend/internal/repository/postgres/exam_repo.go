@@ -78,7 +78,7 @@ func (r *ExamRepository) scanQuestion(scanner interface {
 }, q *domain.Question) error {
 	var refURLs []string
 	var optionsJSON []byte
-	err := scanner.Scan(&q.ID, &q.ExamID, &q.TrackID, &q.QuestionType, &q.Difficulty, &q.BloomLevel, &q.Body, &optionsJSON, &q.Explanation, &refURLs, &q.BlueprintSection, &q.BlueprintWeight, &q.IsActive, &q.CreatedAt, &q.UpdatedAt)
+	err := scanner.Scan(&q.ID, &q.ExamID, &q.TrackID, &q.QuestionType, &q.Difficulty, &q.BloomLevel, &q.Body, &optionsJSON, &q.Explanation, &refURLs, &q.BlueprintSection, &q.BlueprintWeight, &q.IsActive, &q.CreatedAt, &q.UpdatedAt, &q.Subtopic, &q.CommandFamily, &q.Archetype)
 	if err != nil {
 		return err
 	}
@@ -95,7 +95,7 @@ func (r *ExamRepository) scanQuestion(scanner interface {
 }
 
 func (r *ExamRepository) FindQuestionByID(ctx context.Context, id uuid.UUID) (*domain.Question, error) {
-	query := `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at FROM questions WHERE id = $1`
+	query := `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at, subtopic, command_family, archetype FROM questions WHERE id = $1`
 	q := &domain.Question{}
 	if err := r.scanQuestion(r.pool.QueryRow(ctx, query, id), q); err != nil {
 		return nil, err
@@ -104,7 +104,7 @@ func (r *ExamRepository) FindQuestionByID(ctx context.Context, id uuid.UUID) (*d
 }
 
 func (r *ExamRepository) ListQuestions(ctx context.Context, examID uuid.UUID) ([]domain.Question, error) {
-	rows, err := r.pool.Query(ctx, `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at FROM questions WHERE exam_id = $1 AND is_active = true ORDER BY difficulty`, examID)
+	rows, err := r.pool.Query(ctx, `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at, subtopic, command_family, archetype FROM questions WHERE exam_id = $1 AND is_active = true ORDER BY difficulty`, examID)
 	if err != nil {
 		return nil, err
 	}
@@ -161,11 +161,30 @@ func (r *ExamRepository) ListQuestionIDsByType(ctx context.Context, examID uuid.
 
 // GetQuestionsByIDs fetches questions by their IDs preserving input order
 // Returns error if any ID is not found (prevents silent data loss)
+// ListQuestionCandidates returns lightweight taxonomy metadata for variant building.
+func (r *ExamRepository) ListQuestionCandidates(ctx context.Context, examID uuid.UUID) ([]domain.QuestionCandidate, error) {
+	rows, err := r.pool.Query(ctx, `SELECT id, blueprint_section, question_type, subtopic, command_family, archetype FROM questions WHERE exam_id = $1 AND is_active = true`, examID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []domain.QuestionCandidate
+	for rows.Next() {
+		var c domain.QuestionCandidate
+		if err := rows.Scan(&c.ID, &c.Domain, &c.QuestionType, &c.Subtopic, &c.CommandFamily, &c.Archetype); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
 func (r *ExamRepository) GetQuestionsByIDs(ctx context.Context, ids []uuid.UUID) ([]domain.Question, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
-	query := `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at FROM questions WHERE id = ANY($1)`
+	query := `SELECT id, exam_id, track_id, question_type, difficulty, bloom_level, body, options, explanation, reference_urls, blueprint_section, blueprint_weight, is_active, created_at, updated_at, subtopic, command_family, archetype FROM questions WHERE id = ANY($1)`
 	rows, err := r.pool.Query(ctx, query, ids)
 	if err != nil {
 		return nil, err

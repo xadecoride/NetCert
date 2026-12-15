@@ -76,6 +76,22 @@ func (m *mockExamRepository) ListQuestionIDsByType(ctx context.Context, examID u
 	return result, nil
 }
 
+func (m *mockExamRepository) ListQuestionCandidates(ctx context.Context, examID uuid.UUID) ([]domain.QuestionCandidate, error) {
+	var out []domain.QuestionCandidate
+	for _, q := range m.questions[examID] {
+		out = append(out, domain.QuestionCandidate{
+			ID: q.ID, Domain: q.BlueprintSection, Subtopic: q.Subtopic,
+			CommandFamily: q.CommandFamily, Archetype: q.Archetype, QuestionType: q.QuestionType,
+		})
+	}
+	if len(out) == 0 {
+		for _, id := range m.questionIDs[examID] {
+			out = append(out, domain.QuestionCandidate{ID: id})
+		}
+	}
+	return out, nil
+}
+
 func (m *mockExamRepository) GetQuestionsByIDs(ctx context.Context, ids []uuid.UUID) ([]domain.Question, error) {
 	var result []domain.Question
 	for _, examQs := range m.questions {

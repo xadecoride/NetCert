@@ -41,6 +41,9 @@ type Question struct {
 	ReferenceURLs    []string         `json:"reference_urls,omitempty"`
 	BlueprintSection string           `json:"blueprint_section"`
 	BlueprintWeight  float64          `json:"blueprint_weight"`
+	Subtopic         string           `json:"subtopic,omitempty"`
+	CommandFamily    string           `json:"command_family,omitempty"`
+	Archetype        string           `json:"archetype,omitempty"`
 	IsActive         bool             `json:"is_active"`
 	Tags             []string         `json:"tags,omitempty"`
 	CreatedAt        time.Time        `json:"created_at"`
@@ -58,4 +61,15 @@ type QuestionTag struct {
 	QuestionID uuid.UUID `json:"question_id"`
 	Technology string    `json:"technology"`
 	Protocol   string    `json:"protocol"`
+}
+
+// QuestionCandidate — лёгкая мета-запись вопроса для стратифицированной
+// выборки варианта экзамена (variant builder).
+type QuestionCandidate struct {
+	ID             uuid.UUID
+	Domain         string // blueprint_section целиком (метка домена)
+	Subtopic       string
+	CommandFamily  string
+	Archetype      string
+	QuestionType   QuestionType
 }
